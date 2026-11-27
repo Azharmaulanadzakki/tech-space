@@ -1,7 +1,4 @@
 # TechSpace
-
-![Logo TechSpace](./app%20logo.png)
-
 TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TKJ. Aplikasi ini menggabungkan course materi, pre-test/post-test, pelacakan progres, simulasi Smart Home berbasis game, AR, dan **Circuit Designer** dengan simulasi ESP32.
 
 > Repository GitHub: [`tech-space`](https://github.com/Azharmaulanadzakki/tech-space)<br>
