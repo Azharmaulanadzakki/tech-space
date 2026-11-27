@@ -1,1 +1,220 @@
+# TechSpace
 
+![Logo TechSpace](./app%20logo.png)
+
+TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TKJ. Aplikasi ini menggabungkan course materi, pre-test/post-test, pelacakan progres, simulasi Smart Home berbasis game, AR, dan **Circuit Designer** dengan simulasi ESP32.
+
+> Repository GitHub: [`tech-space`](https://github.com/Azharmaulanadzakki/tech-space)<br>
+> Nama paket Dart tetap: `smk_tkj_lms`<br>
+> Bahasa default aplikasi: **Bahasa Indonesia**. Bahasa Inggris dapat diaktifkan dari halaman **Profil**. Panel admin sengaja tetap dalam Bahasa Indonesia.
+
+---
+
+## Fitur
+
+### Untuk siswa
+
+- **Autentikasi** — masuk, daftar, dan reset password melalui Firebase Auth.
+- **Course & materi** — daftar course, detail course, penampil materi teks, PDF, video, dan YouTube.
+- **Pre-test & post-test** — soal acak, timer opsional, pembahasan, dan perbandingan nilai pre/post.
+- **Progres belajar** — bobot aktivitas yang dapat diatur admin, riwayat aktivitas, dan kartu peningkatan nilai.
+- **Game Smart Home (IoT)** — misi pemasangan perangkat, kabel, dan blok logika `JIKA / MAKA / LAINNYA`, lengkap dengan panggung 3D A-Frame dan mode 2D sebagai fallback.
+- **Circuit Designer** — menggambar rangkaian dan mensimulasikannya langsung di perangkat:
+  - tahap 1: baterai, resistor, LED, saklar, lampu;
+  - tahap 2: dioda, potensiometer, kapasitor, dan simulasi waktu dengan backward Euler;
+  - tahap 3: latar breadboard, papan ESP32 (3V3, GND, VIN, GPIO), dan editor program blok (`Atur pin`, `Tunggu`, `Pengulangan`, `Jika`).
+  - Proyek rangkaian disimpan lokal di perangkat, sehingga tetap bisa dipakai tanpa internet.
+- **AR** — penampil model 3D/marker menggunakan A-Frame dan MindAR.
+- **Lokalisasi** — Bahasa Indonesia sebagai fallback, Bahasa Inggris melalui katalog terjemahan. Pilihan bahasa tersimpan di `SharedPreferences`.
+
+### Untuk admin
+
+- Manajemen course, materi, soal, dan test.
+- Manajemen pengguna dan peran (`student`, `teacher`, `admin`, `superadmin`).
+- Pengaturan bobot progres dan status aktif pre-test/post-test.
+- Branding aplikasi dan pengelolaan aset AR.
+
+---
+
+## Teknologi
+
+| Area | Stack |
+|---|---|
+| UI | Flutter, Material 3, font Poppins |
+| State management | `flutter_bloc`, `equatable` |
+| Routing | `go_router` |
+| Backend | Firebase Auth, Cloud Firestore, Firebase Storage, Firebase Hosting |
+| Dependency injection | `get_it` |
+| Penyimpanan lokal | `shared_preferences`, `path_provider` |
+| 3D / AR | WebView, A-Frame, MindAR, model-viewer |
+| Lokalisasi | `flutter_localizations` + katalog internal |
+| Testing | `flutter_test` |
+
+---
+
+## Prasyarat
+
+- Flutter SDK dengan Dart **^3.13.5** (lihat `pubspec.yaml`).
+- Android Studio / Xcode sesuai target build.
+- Akun Firebase dengan project yang sudah aktif.
+- Firebase CLI untuk deploy rules dan hosting.
+- Node.js jika ingin menjalankan skrip seed Firestore.
+
+---
+
+## Menjalankan proyek
+
+```bash
+git clone https://github.com/Azharmaulanadzakki/tech-space.git
+cd tech-space
+flutter pub get
+```
+
+Konfigurasi Firebase sudah ada di repository untuk project `smk-tkj-lms`:
+
+- `android/app/google-services.json`
+- `lib/firebase_options.dart`
+- `firebase.json`
+- `firestore.rules`
+
+Jika memakai project Firebase sendiri, regenerate konfigurasi:
+
+```bash
+flutterfire configure --project=<project-id-baru> --platforms=android,web
+```
+
+Lalu jalankan aplikasi:
+
+```bash
+flutter run
+```
+
+---
+
+## Firestore dan data awal
+
+Aturan keamanan Firestore ada di `firestore.rules`. Deploy dengan:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+Skrip seed ada di folder `seed/` dan memakai `firebase-admin`:
+
+```bash
+cd seed
+npm install
+```
+
+Letakkan file kunci layanan `serviceAccountKey.json` dari Firebase Console di folder `seed/`. File ini **sudah diabaikan oleh Git** dan jangan pernah di-commit.
+
+Skrip yang tersedia:
+
+| Skrip | Fungsi |
+|---|---|
+| `node seed.js` | Course, materi, dan data dasar |
+| `node seed_tests.js` | Soal pre-test |
+| `node seed_posttests.js` | Soal post-test |
+| `node seed_objectives.js` | Objektif misi game |
+| `node seed_media.js` | Media dan aset pendukung |
+| `node seed_settings.js` | Pengaturan aplikasi |
+| `node set_role.js` | Mengubah peran pengguna |
+| `node delete_user.js` | Menghapus pengguna |
+| `node reset_content.js` | Mereset konten uji |
+
+---
+
+## Build dan deploy
+
+```bash
+# Android
+flutter build apk --release
+
+# Web
+flutter build web
+
+# Firebase Hosting
+firebase deploy --only hosting
+```
+
+Konfigurasi hosting di `firebase.json` memakai `build/web` sebagai direktori publik dengan rewrite SPA ke `index.html`.
+
+---
+
+## Pengujian
+
+```bash
+flutter analyze
+flutter test
+```
+
+Status terakhir: **208 test lulus** dan analyzer tidak menemukan isu pada area yang diubah. Pengujian mencakup solver rangkaian, program blok ESP32, penyimpanan proyek, kalkulasi bobot progres, sinkronisasi game, dan sakelar bahasa.
+
+---
+
+## Struktur direktori
+
+```text
+lib/
+├── core/
+│   ├── l10n/              # katalog Bahasa Inggris dan delegate lokalisasi
+│   ├── router/            # GoRouter dan kontrol akses per peran
+│   └── theme/             # warna, tipografi, dan tema
+├── data/                  # datasource Firebase dan penyimpanan lokal
+├── domain/
+│   ├── circuit/           # model, solver, simulator, program ESP32
+│   └── game/              # mesin simulasi Smart Home dan misi
+├── injection_container.dart
+└── presentation/
+    ├── blocs/             # Auth, Course, Progress, Test, Game, Circuit, Language
+    ├── pages/
+    │   ├── admin/
+    │   ├── auth/
+    │   ├── landing/
+    │   └── student/
+    │       ├── circuit/
+    │       ├── game/
+    │       ├── progress/
+    │       └── test/
+    └── widgets/
+
+test/                       # seluruh pengujian unit dan widget
+seed/                       # skrip Node.js untuk Firestore
+assets/ar/                  # A-Frame, MindAR, model-viewer
+android/                    # konfigurasi Android dan ikon launcher
+web/                        # ikon PWA dan manifest
+```
+
+---
+
+## Menambah terjemahan
+
+Teks sumber adalah kalimat Bahasa Indonesia apa adanya. Kuncinya bukan ID terpisah.
+
+```dart
+Text(context.tr('Materi'));
+Text(context.tr('Soal {a} dari {b}', {'a': 1, 'b': 10}));
+```
+
+Tambahkan padanan Inggrisnya ke `lib/core/l10n/catalog_en.dart`:
+
+```dart
+'Soal {a} dari {b}': 'Question {a} of {b}',
+```
+
+Jika belum ada entri, aplikasi menampilkan teks Indonesia sebagai fallback. Untuk kalimat panjang yang lebih enak ditulis berpasangan, gunakan `context.trRaw('Teks Indonesia', 'English text')`.
+
+---
+
+## Catatan
+
+- Nama repository GitHub adalah `tech-space`, hasil rename dari project `flutter_lms_app`.
+- Kunci publishable/anon yang bersifat publik tidak lagi disimpan di README; gunakan konfigurasi Firebase resmi pada file yang sudah disebutkan di atas.
+- Panel admin tidak diterjemahkan ke Bahasa Inggris sesuai keputusan produk.
+- Build APK sengaja tidak dibuat otomatis oleh asisten; jalankan sendiri sesuai kebutuhan.
+
+---
+
+## Lisensi
+
+Belum ditentukan.
