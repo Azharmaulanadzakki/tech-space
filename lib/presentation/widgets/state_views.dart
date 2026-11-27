@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
+
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
@@ -37,7 +39,7 @@ class EmptyView extends StatelessWidget {
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: onAction,
-                child: Text(actionLabel ?? 'Muat ulang'),
+                child: Text(actionLabel ?? context.tr('Muat ulang')),
               ),
             ],
           ],
@@ -68,7 +70,7 @@ class ErrorView extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Coba lagi'),
+              label: Text(context.tr('Coba lagi')),
             ),
           ],
         ),

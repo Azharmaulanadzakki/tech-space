@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/game/course_game.dart';
 import '../../../../domain/game/game_models.dart';
@@ -80,8 +81,8 @@ class _View extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           courseTitle == null
-              ? 'Game Smart Home (IoT)'
-              : 'Simulasi: $courseTitle',
+              ? context.tr('Game Smart Home (IoT)')
+              : context.tr('Simulasi: {title}', {'title': courseTitle}),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -97,7 +98,7 @@ class _View extends StatelessWidget {
           }
           if (state.status == GameLoadStatus.failure) {
             return ErrorView(
-              message: state.error ?? 'Gagal memuat progres game.',
+              message: state.error ?? context.tr('Gagal memuat progres game.'),
               onRetry: () => cubit.load(uid),
             );
           }
@@ -131,7 +132,10 @@ class _View extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$done dari $total misi selesai',
+                        context.tr('{done} dari {total} misi selesai', {
+                          'done': done,
+                          'total': total,
+                        }),
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -150,8 +154,12 @@ class _View extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         average == null
-                            ? 'Selesaikan misi pertama untuk mendapat nilai.'
-                            : 'Rata-rata nilai terbaik: ${average.round()}',
+                            ? context.tr(
+                                'Selesaikan misi pertama untuk mendapat nilai.',
+                              )
+                            : context.tr('Rata-rata nilai terbaik: {n}', {
+                                'n': average.round(),
+                              }),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: Colors.white70,
                         ),
@@ -173,29 +181,39 @@ class _View extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
-                  child: const ExpansionTile(
-                    title: Text('Cara bermain'),
-                    childrenPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: ExpansionTile(
+                    title: Text(context.tr('Cara bermain')),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     expandedCrossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('1. Baca tujuan dan kondisi awal misi.'),
-                      Text('2. Pasang komponen ke dudukannya.'),
+                      Text(context.tr('1. Baca tujuan dan kondisi awal misi.')),
+                      Text(context.tr('2. Pasang komponen ke dudukannya.')),
                       Text(
-                        '3. Sambungkan kabel dari tiap komponen ke pin yang cocok.',
+                        context.tr(
+                          '3. Sambungkan kabel dari tiap komponen ke pin yang cocok.',
+                        ),
                       ),
                       Text(
-                        '4. Susun blok logika: JIKA kondisi MAKA perintah LAINNYA perintah.',
+                        context.tr(
+                          '4. Susun blok logika: JIKA kondisi MAKA perintah LAINNYA perintah.',
+                        ),
                       ),
-                      Text('5. Jalankan simulasi dan amati respons perangkat.'),
                       Text(
-                        '6. Selesaikan semua objektif untuk mendapat nilai dan bintang.',
+                        context.tr(
+                          '5. Jalankan simulasi dan amati respons perangkat.',
+                        ),
+                      ),
+                      Text(
+                        context.tr(
+                          '6. Selesaikan semua objektif untuk mendapat nilai dan bintang.',
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Misi',
+                  context.tr('Misi'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -210,7 +228,7 @@ class _View extends StatelessWidget {
                       if (!progress.isUnlocked(mission, missions)) {
                         showAppSnackBar(
                           context,
-                          'Selesaikan misi sebelumnya dulu.',
+                          context.tr('Selesaikan misi sebelumnya dulu.'),
                         );
                         return;
                       }
@@ -253,19 +271,21 @@ class _CourseBanner extends StatelessWidget {
     final IconData icon;
 
     if (serverDone) {
-      text = 'Simulasi course ini sudah tercatat selesai.';
+      text = context.tr('Simulasi course ini sudah tercatat selesai.');
       color = Colors.green.shade700;
       icon = Icons.check_circle;
     } else if (localDone) {
-      text =
-          'Semua misi selesai. Hasilnya tercatat ke course saat terkirim (butuh internet). '
-          'Ikon awan di pojok kanan atas menunjukkan statusnya.';
+      text = context.tr(
+        'Semua misi selesai. Hasilnya tercatat ke course saat terkirim (butuh internet). '
+        'Ikon awan di pojok kanan atas menunjukkan statusnya.',
+      );
       color = Colors.orange.shade800;
       icon = Icons.cloud_upload_outlined;
     } else {
-      text =
-          'Selesaikan semua misi di bawah untuk menyelesaikan simulasi course ini '
-          'dan membuka post-test.';
+      text = context.tr(
+        'Selesaikan semua misi di bawah untuk menyelesaikan simulasi course ini '
+        'dan membuka post-test.',
+      );
       color = AppColors.primary;
       icon = Icons.flag_outlined;
     }
@@ -350,7 +370,9 @@ class _MissionCard extends StatelessWidget {
                         Text(
                           unlocked
                               ? mission.goal
-                              : 'Selesaikan misi sebelumnya untuk membuka.',
+                              : context.tr(
+                                  'Selesaikan misi sebelumnya untuk membuka.',
+                                ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall,
@@ -360,8 +382,16 @@ class _MissionCard extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(
                               record.completed
-                                  ? 'Nilai terbaik ${record.bestScore} · ${record.attempts} percobaan'
-                                  : '${record.attempts} percobaan, belum selesai',
+                                  ? context.tr(
+                                      'Nilai terbaik {best} · {n} percobaan',
+                                      {
+                                        'best': record.bestScore,
+                                        'n': record.attempts,
+                                      },
+                                    )
+                                  : context.tr('{n} percobaan, belum selesai', {
+                                      'n': record.attempts,
+                                    }),
                               style: theme.textTheme.labelSmall,
                             ),
                           ),

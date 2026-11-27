@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../domain/game/game_models.dart';
 // import '../../../../../domain/game/missions.dart';
-import '../../../../../domain/game/simulation_engine.dart';
 import '../../../../blocs/game/game_cubits.dart';
 
 enum ResultAction { edit, next, leave }
@@ -47,7 +47,9 @@ class ResultSheet extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                completed ? 'Misi selesai!' : 'Belum berhasil',
+                completed
+                    ? context.tr('Misi selesai!')
+                    : context.tr('Belum berhasil'),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -67,15 +69,22 @@ class ResultSheet extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Nilai ${report.score}',
+                context.tr('Nilai {n}', {'n': report.score}),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                'Poin objektif ${report.basePoints}'
-                '${report.penalty > 0 ? ' − ${report.penalty} (${report.mistakes} kesalahan)' : ''}',
+                report.penalty > 0
+                    ? context.tr('Poin objektif {base} − {p} ({n} kesalahan)', {
+                        'base': report.basePoints,
+                        'p': report.penalty,
+                        'n': report.mistakes,
+                      })
+                    : context.tr('Poin objektif {base}', {
+                        'base': report.basePoints,
+                      }),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
@@ -94,7 +103,9 @@ class ResultSheet extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Simulasi course selesai! Post-test terbuka setelah hasil terkirim.',
+                          context.tr(
+                            'Simulasi course selesai! Post-test terbuka setelah hasil terkirim.',
+                          ),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.green.shade800,
                             fontWeight: FontWeight.w600,
@@ -176,24 +187,28 @@ class ResultSheet extends StatelessWidget {
                 if (next != null)
                   FilledButton(
                     onPressed: () => Navigator.pop(context, ResultAction.next),
-                    child: Text('Misi berikutnya: ${next?.title}'),
+                    child: Text(
+                      context.tr('Misi berikutnya: {title}', {
+                        'title': next?.title ?? '',
+                      }),
+                    ),
                   ),
                 if (next != null) const SizedBox(height: 8),
                 OutlinedButton(
                   onPressed: () => Navigator.pop(context, ResultAction.leave),
-                  child: const Text('Kembali ke daftar misi'),
+                  child: Text(context.tr('Kembali ke daftar misi')),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => Navigator.pop(context, ResultAction.edit),
-                  child: const Text(
-                    'Perbaiki rakitan untuk nilai lebih tinggi',
+                  child: Text(
+                    context.tr('Perbaiki rakitan untuk nilai lebih tinggi'),
                   ),
                 ),
               ] else
                 FilledButton(
                   onPressed: () => Navigator.pop(context, ResultAction.edit),
-                  child: const Text('Perbaiki rakitan'),
+                  child: Text(context.tr('Perbaiki rakitan')),
                 ),
             ],
           ),

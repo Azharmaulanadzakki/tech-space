@@ -4,9 +4,10 @@ import '../../repositories/progress_repository.dart';
 import '../../repositories/settings_repository.dart';
 import 'progress_calculator.dart';
 
-/// Menyimpan skor post-test ke progress course, menghitung ulang persentase,
-/// dan menandai course selesai jika persentase mencapai 100.
-/// Aman dipanggil ulang dengan skor yang sama.
+/// Menyimpan skor post-test ke progress course, menghitung ulang persentase
+/// dengan bobot course ini, dan menandai course selesai jika persentase
+/// mencapai 100. Tidak mensyaratkan pre-test. Aman dipanggil ulang dengan
+/// skor yang sama.
 class RecordPostTestScoreUseCase {
   const RecordPostTestScoreUseCase(
     this._courses,
@@ -29,7 +30,7 @@ class RecordPostTestScoreUseCase {
     final course = await _courses.getCourseById(courseId);
     final materials = await _courses.getPublishedMaterials(courseId);
     final all = await _progress.getUserProgress(userId);
-    final weights = await _settings.getProgressWeights();
+    final weights = course.weights ?? await _settings.getProgressWeights();
     final base = all[courseId] ?? CourseProgress(courseId: courseId);
     final now = DateTime.now();
 

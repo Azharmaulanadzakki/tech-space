@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/quiz_test.dart';
 import '../../../../blocs/test/test_bloc.dart';
@@ -70,8 +71,8 @@ class QuizView extends StatelessWidget {
                       color: current
                           ? AppColors.primary
                           : answered
-                              ? AppColors.primary.withAlpha(40)
-                              : Colors.white,
+                          ? AppColors.primary.withAlpha(40)
+                          : Colors.white,
                       border: Border.all(
                         color: (current || answered)
                             ? AppColors.primary
@@ -95,7 +96,10 @@ class QuizView extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               children: [
                 Text(
-                  'Soal ${state.index + 1} dari ${questions.length}',
+                  context.tr('Soal {a} dari {b}', {
+                    'a': state.index + 1,
+                    'b': questions.length,
+                  }),
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
@@ -108,8 +112,10 @@ class QuizView extends StatelessWidget {
                   ),
                   child: Text(
                     question.text,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600, height: 1.4),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -118,10 +124,12 @@ class QuizView extends StatelessWidget {
                     label: String.fromCharCode(65 + i),
                     text: question.options[i],
                     selected: selected == i,
-                    onTap: () => bloc.add(TestOptionSelected(
-                      questionId: question.id,
-                      optionIndex: i,
-                    )),
+                    onTap: () => bloc.add(
+                      TestOptionSelected(
+                        questionId: question.id,
+                        optionIndex: i,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 10),
                 ],
@@ -146,7 +154,7 @@ class QuizView extends StatelessWidget {
                   onPressed: isFirst
                       ? null
                       : () => bloc.add(TestIndexChanged(state.index - 1)),
-                  child: const Text('Sebelumnya'),
+                  child: Text(context.tr('Sebelumnya')),
                 ),
               ),
               const SizedBox(width: 12),
@@ -156,7 +164,11 @@ class QuizView extends StatelessWidget {
                   onPressed: isLast
                       ? () => _submit(context)
                       : () => bloc.add(TestIndexChanged(state.index + 1)),
-                  child: Text(isLast ? 'Kirim Jawaban' : 'Berikutnya'),
+                  child: Text(
+                    isLast
+                        ? context.tr('Kirim Jawaban')
+                        : context.tr('Berikutnya'),
+                  ),
                 ),
               ),
             ],
@@ -197,10 +209,8 @@ class _TimerChip extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 '$m:$s',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: color, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -247,8 +257,9 @@ class _OptionTile extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 15,
-                  backgroundColor:
-                      selected ? AppColors.primary : const Color(0xFFE2E8F0),
+                  backgroundColor: selected
+                      ? AppColors.primary
+                      : const Color(0xFFE2E8F0),
                   child: Text(
                     label,
                     style: theme.textTheme.labelLarge?.copyWith(

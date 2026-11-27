@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/l10n.dart';
+
 Future<bool> confirmSubmitDialog(
   BuildContext context, {
   required int unanswered,
@@ -7,21 +9,23 @@ Future<bool> confirmSubmitDialog(
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Kirim jawaban?'),
+      title: Text(ctx.tr('Kirim jawaban?')),
       content: Text(
         unanswered > 0
-            ? 'Masih ada $unanswered soal yang belum dijawab. '
-                'Jawaban tidak bisa diubah setelah dikirim.'
-            : 'Jawaban tidak bisa diubah setelah dikirim.',
+            ? ctx.tr(
+                'Masih ada {n} soal yang belum dijawab. Jawaban tidak bisa diubah setelah dikirim.',
+                {'n': unanswered},
+              )
+            : ctx.tr('Jawaban tidak bisa diubah setelah dikirim.'),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Periksa lagi'),
+          child: Text(ctx.tr('Periksa lagi')),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Kirim'),
+          child: Text(ctx.tr('Kirim')),
         ),
       ],
     ),
@@ -33,19 +37,22 @@ Future<bool> confirmLeaveDialog(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Keluar dari test?'),
-      content: const Text(
-        'Jawaban yang belum dikirim tidak tersimpan. '
-        'Kamu bisa melanjutkan nanti, tetapi waktu tetap berjalan jika test ini memakai timer.',
+      title: Text(ctx.tr('Keluar dari test?')),
+      content: Text(
+        ctx.tr(
+          'Jawaban yang belum dikirim tidak tersimpan. '
+          'Kamu bisa melanjutkan nanti, tetapi waktu tetap berjalan jika test ini memakai timer.',
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Lanjut mengerjakan'),
+          child: Text(ctx.tr('Lanjut mengerjakan')),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Keluar'),
+          // Project-wide 'Keluar' means "Log out"; here it means leaving the test.
+          child: Text(ctx.trRaw('Keluar', 'Leave')),
         ),
       ],
     ),

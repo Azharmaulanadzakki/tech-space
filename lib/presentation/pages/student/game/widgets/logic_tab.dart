@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/game/game_models.dart';
 import '../../../../../domain/game/game_session.dart';
@@ -48,9 +49,11 @@ class LogicTab extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Aturan dibaca dari atas ke bawah tiap 0,1 detik. Jika dua aturan memberi '
-              'perintah ke perangkat yang sama, aturan paling bawah menang. Perangkat '
-              'tanpa perintah mempertahankan keadaannya.',
+              context.tr(
+                'Aturan dibaca dari atas ke bawah tiap 0,1 detik. Jika dua aturan memberi '
+                'perintah ke perangkat yang sama, aturan paling bawah menang. Perangkat '
+                'tanpa perintah mempertahankan keadaannya.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -62,7 +65,9 @@ class LogicTab extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
-                child: const Text('Belum ada aturan. Tekan Tambah aturan.'),
+                child: Text(
+                  context.tr('Belum ada aturan. Tekan Tambah aturan.'),
+                ),
               ),
             for (var i = 0; i < rules.length; i++)
               Container(
@@ -104,9 +109,15 @@ class LogicTab extends StatelessWidget {
                           cubit.removeRule(i);
                         }
                       },
-                      itemBuilder: (context) => const [
-                        PopupMenuItem(value: 'edit', child: Text('Edit')),
-                        PopupMenuItem(value: 'delete', child: Text('Hapus')),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'edit',
+                          child: Text(context.tr('Edit')),
+                        ),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text(context.tr('Hapus')),
+                        ),
                       ],
                     ),
                   ],
@@ -117,8 +128,10 @@ class LogicTab extends StatelessWidget {
               icon: const Icon(Icons.add),
               label: Text(
                 state.session.canAddRule
-                    ? 'Tambah aturan'
-                    : 'Batas ${GameSession.maxRules} aturan tercapai',
+                    ? context.tr('Tambah aturan')
+                    : context.tr('Batas {n} aturan tercapai', {
+                        'n': GameSession.maxRules,
+                      }),
               ),
             ),
           ],

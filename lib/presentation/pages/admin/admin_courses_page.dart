@@ -60,8 +60,9 @@ class AdminCoursesPage extends StatelessWidget {
                 children: [
                   Text(
                     'Course (${rows.length})',
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -75,8 +76,8 @@ class AdminCoursesPage extends StatelessWidget {
                       onTap: () => context
                           .push('/admin/course/${row.course.id}')
                           .then((_) {
-                        if (context.mounted) _reloadAll(context);
-                      }),
+                            if (context.mounted) _reloadAll(context);
+                          }),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -124,16 +125,18 @@ class _CourseRowCard extends StatelessWidget {
                       backgroundColor: theme.colorScheme.primaryContainer,
                       child: Text(
                         '${course.order}',
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         course.title.isEmpty ? '(tanpa judul)' : course.title,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     const Icon(Icons.chevron_right),
@@ -149,9 +152,20 @@ class _CourseRowCard extends StatelessWidget {
                             label: 'Dipublikasikan',
                             color: Colors.green.shade700,
                           )
-                        : StatusPill(label: 'Draft', color: Colors.orange.shade800),
+                        : StatusPill(
+                            label: 'Draft',
+                            color: Colors.orange.shade800,
+                          ),
                     if (course.hasGame)
-                      const StatusPill(label: 'Simulasi 3D', color: Colors.indigo),
+                      const StatusPill(
+                        label: 'Simulasi 3D',
+                        color: Colors.indigo,
+                      ),
+                    if (course.weights != null)
+                      const StatusPill(
+                        label: 'Bobot khusus',
+                        color: Colors.teal,
+                      ),
                   ],
                 ),
                 const SizedBox(height: 10),

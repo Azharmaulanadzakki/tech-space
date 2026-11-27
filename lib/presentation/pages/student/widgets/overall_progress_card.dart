@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class OverallProgressCard extends StatelessWidget {
   const OverallProgressCard({
@@ -59,7 +60,7 @@ class OverallProgressCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Progress Pembelajaran',
+                  L10n.t('Progress Pembelajaran'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -67,9 +68,16 @@ class OverallProgressCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '$completed dari $total course selesai',
-                  style:
-                      theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                  L10n.t(
+                    '{completed} dari {total} course selesai',
+                    {
+                      'completed': completed.toString(),
+                      'total': total.toString(),
+                    },
+                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.white70,
+                  ),
                 ),
               ],
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/validators.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../widgets/app_snackbar.dart';
@@ -43,7 +44,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Lupa Password')),
+        appBar: AppBar(title: Text(context.tr('Lupa Password'))),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -55,13 +56,15 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'Masukkan email akunmu. Kami akan mengirim link untuk mengatur ulang password.',
+                      Text(
+                        context.tr(
+                          'Masukkan email akunmu. Kami akan mengirim link untuk mengatur ulang password.',
+                        ),
                       ),
                       const SizedBox(height: 24),
                       AppTextField(
                         controller: _emailCtrl,
-                        label: 'Email',
+                        label: context.tr('Email'),
                         icon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.done,
@@ -79,7 +82,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                                   width: 20,
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Text('Kirim Link Reset'),
+                              : Text(context.tr('Kirim Link Reset')),
                         ),
                       ),
                     ],

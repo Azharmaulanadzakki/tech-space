@@ -25,12 +25,13 @@ class GetCourseDetailUseCase {
     final course = await _courses.getCourseById(courseId);
     final materials = await _courses.getPublishedMaterials(courseId);
     final raw = (await _progress.getUserProgress(userId))[courseId];
-    final weights = await _settings.getProgressWeights();
+    final weights = course.weights ?? await _settings.getProgressWeights();
 
     return CourseDetail(
       item: CourseItem(
         course: course,
         materialCount: materials.length,
+        weights: weights,
         progress: raw == null
             ? null
             : _calculator.withPercentage(

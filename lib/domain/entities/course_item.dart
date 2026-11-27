@@ -1,6 +1,9 @@
+
 import 'package:equatable/equatable.dart';
+
 import 'course.dart';
 import 'course_progress.dart';
+import 'progress_weights.dart';
 
 enum CourseStatus { notStarted, inProgress, completed }
 
@@ -22,17 +25,21 @@ extension PostTestLockX on PostTestLock {
   }
 }
 
-/// Gabungan course + jumlah materi + progress siswa.
+/// Gabungan course + jumlah materi + progress siswa + bobot yang berlaku.
 class CourseItem extends Equatable {
   const CourseItem({
     required this.course,
     required this.materialCount,
     this.progress,
+    this.weights = ProgressWeights.defaults,
   });
 
   final Course course;
   final int materialCount;
   final CourseProgress? progress;
+
+  /// Bobot yang berlaku untuk course ini (khusus course atau bawaan).
+  final ProgressWeights weights;
 
   int get percentage =>
       (progress?.progressPercentage ?? 0).clamp(0, 100).round();
@@ -47,21 +54,30 @@ class CourseItem extends Equatable {
     return CourseStatus.notStarted;
   }
 
-  /// Syarat pertama yang belum terpenuhi, atau = PostTestLock.none jika semua terpenuhi.
+  /// Post-test tidak mewajibkan siswa mengerjakan pre-test.
+  ///
+  /// Syarat yang masih berlaku:
+  /// 1. Semua materi selesai jika bobot materi lebih dari 0.
+  /// 2. Simulasi game selesai jika course memiliki game
+  ///    dan bobot game lebih dari 0.
+  ///
+  /// Pre-test bersifat opsional dan tidak mengunci post-test.
   PostTestLock get postTestLock {
-    final p = progress;
-    if (!(p?.preTestCompleted ?? false)) return PostTestLock.preTest;
+    final materialsRequired = weights.materials > 0 && materialCount > 0;
 
-    final allMaterialsDone =
-        materialCount == 0 || materialsDone >= materialCount;
-    if (!allMaterialsDone) return PostTestLock.materials;
+    if (materialsRequired && materialsDone < materialCount) {
+      return PostTestLock.materials;
+    }
 
-    if (course.hasGame && !(p?.gameCompleted ?? false)) {
+    final gameRequired = course.hasGame && weights.game > 0;
+
+    if (gameRequired && !(progress?.gameCompleted ?? false)) {
       return PostTestLock.game;
     }
+
     return PostTestLock.none;
   }
 
   @override
-  List<Object?> get props => [course, materialCount, progress];
+  List<Object?> get props => [course, materialCount, progress, weights];
 }

@@ -96,6 +96,13 @@ import 'presentation/blocs/game/game_sync_cubit.dart';
 
 import 'domain/usecases/game/game_results_usecases.dart';
 
+import 'data/circuit/circuit_store_entry.dart';
+import 'domain/circuit/circuit_store.dart';
+
+import 'data/settings/language_store_prefs.dart';
+import 'domain/settings/language_store.dart';
+import 'presentation/blocs/language/language_cubit.dart';
+
 final sl = GetIt.instance;
 
 /// Dipanggil setelah Firebase berhasil diinisialisasi.
@@ -222,7 +229,9 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetProgressOverviewUseCase(sl(), sl()));
 
   // Use cases: tes siswa
-  sl.registerLazySingleton(() => GetTestOverviewUseCase(sl(), sl(), sl()));
+  sl.registerLazySingleton(
+    () => GetTestOverviewUseCase(sl(), sl(), sl(), sl()),
+  );
 
   sl.registerLazySingleton(() => GetAttemptQuestionsUseCase(sl()));
 
@@ -320,7 +329,7 @@ void initDependencies() {
     ),
   );
 
-    sl.registerFactory(
+  sl.registerFactory(
     () => AdminStudentDetailCubit(
       getStudent: sl(),
       getOverview: sl(),
@@ -380,4 +389,10 @@ void initDependencies() {
   sl.registerFactory(() => GameSyncCubit(sl(), sl()));
 
   sl.registerLazySingleton(() => GetStudentGameResultsUseCase(sl()));
+
+  sl.registerLazySingleton<CircuitStore>(() => PlatformCircuitStore());
+
+  // Bahasa antarmuka
+  sl.registerLazySingleton<LanguageStore>(() => PrefsLanguageStore());
+  sl.registerFactory(() => LanguageCubit(sl()));
 }

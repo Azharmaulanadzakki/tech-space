@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../domain/game/game_models.dart';
 import '../../../../../domain/game/simulation_engine.dart';
 
@@ -26,15 +27,15 @@ class SmartHomeStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: Color(0xFF0F172A),
+    return ColoredBox(
+      color: const Color(0xFF0F172A),
       child: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'Panggung 3D hanya tersedia di aplikasi Android.',
+            context.tr('Panggung 3D hanya tersedia di aplikasi Android.'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white),
+            style: const TextStyle(color: Colors.white),
           ),
         ),
       ),

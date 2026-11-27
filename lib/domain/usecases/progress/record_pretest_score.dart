@@ -5,7 +5,7 @@ import '../../repositories/settings_repository.dart';
 import 'progress_calculator.dart';
 
 /// Menyimpan skor pre-test ke progress course dan menghitung ulang
-/// persentase. Aman dipanggil ulang dengan skor yang sama.
+/// persentase dengan bobot course ini. Aman dipanggil ulang dengan skor yang sama.
 class RecordPreTestScoreUseCase {
   const RecordPreTestScoreUseCase(
     this._courses,
@@ -27,7 +27,7 @@ class RecordPreTestScoreUseCase {
     final course = await _courses.getCourseById(courseId);
     final materials = await _courses.getPublishedMaterials(courseId);
     final all = await _progress.getUserProgress(userId);
-    final weights = await _settings.getProgressWeights();
+    final weights = course.weights ?? await _settings.getProgressWeights();
     final base = all[courseId] ?? CourseProgress(courseId: courseId);
 
     var updated = base.copyWith(preTestCompleted: true, preTestScore: score);

@@ -128,6 +128,7 @@ class SaveCourseUseCase {
         objectives: objectives,
         hasGame: course.hasGame,
         missionIds: course.hasGame ? course.missionIds : const [],
+        weights: course.weights,
         isPublished: course.isPublished,
       ),
     );

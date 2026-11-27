@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/quiz_test.dart';
 
@@ -23,11 +24,11 @@ class TestIntroView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final countText = test.questionCount > 0
-        ? '${test.questionCount} soal'
-        : 'Semua soal yang tersedia';
+        ? context.tr('{n} soal', {'n': test.questionCount})
+        : context.tr('Semua soal yang tersedia');
     final timeText = test.hasTimer
-        ? '${test.durationMinutes} menit'
-        : 'Tanpa batas waktu';
+        ? context.tr('{n} menit', {'n': test.durationMinutes})
+        : context.tr('Tanpa batas waktu');
 
     return Scaffold(
       appBar: AppBar(title: Text(test.type.label)),
@@ -58,19 +59,19 @@ class TestIntroView extends StatelessWidget {
           const SizedBox(height: 20),
           _InfoRow(icon: Icons.format_list_numbered, text: countText),
           _InfoRow(icon: Icons.timer_outlined, text: timeText),
-          const _InfoRow(icon: Icons.shuffle, text: 'Urutan soal diacak'),
-          const _InfoRow(
+          _InfoRow(icon: Icons.shuffle, text: context.tr('Urutan soal diacak')),
+          _InfoRow(
             icon: Icons.lock_outline,
-            text: 'Jawaban tidak bisa diubah setelah dikirim',
+            text: context.tr('Jawaban tidak bisa diubah setelah dikirim'),
           ),
-          const _InfoRow(
+          _InfoRow(
             icon: Icons.looks_one_outlined,
-            text: 'Hanya bisa dikerjakan satu kali',
+            text: context.tr('Hanya bisa dikerjakan satu kali'),
           ),
           if (test.hasTimer)
-            const _InfoRow(
+            _InfoRow(
               icon: Icons.hourglass_bottom,
-              text: 'Waktu tetap berjalan walau aplikasi ditutup',
+              text: context.tr('Waktu tetap berjalan walau aplikasi ditutup'),
             ),
           if (resume) ...[
             const SizedBox(height: 8),
@@ -80,8 +81,10 @@ class TestIntroView extends StatelessWidget {
                 color: Colors.orange.withAlpha(30),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
-                'Kamu punya sesi yang belum selesai. Tekan Lanjutkan untuk meneruskannya.',
+              child: Text(
+                context.tr(
+                  'Kamu punya sesi yang belum selesai. Tekan Lanjutkan untuk meneruskannya.',
+                ),
               ),
             ),
           ],
@@ -94,7 +97,7 @@ class TestIntroView extends StatelessWidget {
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(resume ? 'Lanjutkan' : 'Mulai'),
+                : Text(resume ? context.tr('Lanjutkan') : context.tr('Mulai')),
           ),
         ],
       ),

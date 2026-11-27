@@ -52,7 +52,7 @@ class ArScannerPage extends StatelessWidget {
                 const SizedBox(height: 20),
                 if (items.isEmpty)
                   const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
+                    padding: EdgeInsets.symmetric(vertical: 40),
                     child: Center(
                       child: Text('Belum ada model AR yang tersedia.'),
                     ),
@@ -67,6 +67,9 @@ class ArScannerPage extends StatelessWidget {
 
                 const SizedBox(height: 12),
                 const _GameTile(),
+
+                const SizedBox(height: 12),
+                const _DesignerTile(),
               ],
             ),
           );
@@ -235,55 +238,98 @@ class _GameTile extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.primary.withAlpha(20),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.sports_esports_outlined, color: AppColors.primary),
-          
-          //   child: Column(
-          //     crossAxisAlignment: CrossAxisAlignment.start,
-          //     children: [
-          //       Text(
-          //         'Game Smart Home (IoT)',
-          //         style: theme.textTheme.titleSmall?.copyWith(
-          //           fontWeight: FontWeight.bold,
-          //         ),
-          //       ),
-          //       Text(
-          //         'Rakit, sambung kabel, dan program rumah pintar.',
-          //         style: theme.textTheme.bodySmall,
-          //       ),
-          //     ],
-          //   ),
-          // ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          Row(
+            children: [
+              const Icon(
+                Icons.sports_esports_outlined,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
                   'Game Smart Home (IoT)',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                Text(
-                  'Rakit, sambung kabel, dan program rumah pintar.',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
+          const SizedBox(height: 8),
+          Text(
+            'Rakit, sambung kabel, dan program rumah pintar.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
           SizedBox(
-            width: 90,
+            width: double.infinity,
             child: FilledButton(
               onPressed: () => context.push('/game'),
-              child: const Text('Main'),
+              child: const Text('Main Game'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DesignerTile extends StatelessWidget {
+  const _DesignerTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withAlpha(20),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.developer_board,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Circuit Designer',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Rancang dan simulasikan rangkaian listrik: LED, resistor, saklar, dan lampu.',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => context.push('/designer'),
+              child: const Text('Buka Circuit Designer'),
             ),
           ),
         ],

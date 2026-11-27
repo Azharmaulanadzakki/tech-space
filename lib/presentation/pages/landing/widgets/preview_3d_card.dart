@@ -19,7 +19,13 @@ class Preview3dCard extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: 16 / 10,
         child: Container(
-          color: AppColors.dark,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF065F46), Color(0xFF10B981), Color(0xFFA7F3D0)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -27,10 +33,18 @@ class Preview3dCard extends StatelessWidget {
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Icon(Icons.developer_board, color: AppColors.accent, size: 44),
+                  Icon(
+                    Icons.developer_board,
+                    color: Colors.white,
+                    size: 44,
+                  ),
                   Icon(Icons.memory, color: Colors.white, size: 44),
-                  Icon(Icons.storage, color: AppColors.accent, size: 44),
-                  Icon(Icons.power_settings_new, color: Colors.greenAccent, size: 44),
+                  Icon(Icons.storage, color: Colors.white, size: 44),
+                  Icon(
+                    Icons.power_settings_new,
+                    color: Colors.white,
+                    size: 44,
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -49,15 +63,19 @@ class Preview3dCard extends StatelessWidget {
                 children: [
                   for (final mode in _modes)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withAlpha(25),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         mode,
-                        style: theme.textTheme.labelMedium
-                            ?.copyWith(color: Colors.white),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                 ],

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/l10n/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -49,7 +51,7 @@ class _CourseDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Course')),
+      appBar: AppBar(title: Text(context.tr('Detail Course'))),
       body: BlocBuilder<CourseDetailBloc, CourseDetailState>(
         builder: (context, state) {
           final detail = state.detail;
@@ -109,6 +111,8 @@ class _DetailContent extends StatelessWidget {
     final postDone = progress?.postTestCompleted ?? false;
 
     final lock = item.postTestLock;
+    final showPre = item.weights.preTest > 0 || preDone;
+    final showPost = item.weights.postTest > 0 || postDone;
     final postUnlocked = lock == PostTestLock.none;
 
     final pre = progress?.preTestScore;
@@ -202,10 +206,10 @@ class _DetailContent extends StatelessWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        _MiniStat(label: 'Pre-test', value: _fmt(pre)),
-                        _MiniStat(label: 'Post-test', value: _fmt(post)),
+                        _MiniStat(label: context.tr('Pre-test'), value: _fmt(pre)),
+                        _MiniStat(label: context.tr('Post-test'), value: _fmt(post)),
                         _MiniStat(
-                          label: 'Peningkatan',
+                          label: context.tr('Peningkatan'),
                           value: improvement == null
                               ? '-'
                               : '${improvement >= 0 ? '+' : ''}${improvement.round()}',
@@ -221,25 +225,27 @@ class _DetailContent extends StatelessWidget {
               ],
 
               // Pre-test
-              const SizedBox(height: 24),
-              const _SectionTitle('Pre-Test'),
-              ActivityTile(
-                icon: Icons.quiz_outlined,
-                title: 'Pre-Test',
-                subtitle: preDone
-                    ? 'Nilai: ${_fmt(pre)}'
-                    : 'Ukur pengetahuan awalmu',
-                state: preDone ? ActivityState.done : ActivityState.available,
-                onTap: () => context
-                    .push('/course/${course.id}/test/pre')
-                    .then((_) => onReturn()),
-              ),
+              if (showPre) ...[
+                const SizedBox(height: 24),
+                const _SectionTitle('Pre-Test'),
+                ActivityTile(
+                  icon: Icons.quiz_outlined,
+                  title: context.tr('Pre-Test'),
+                  subtitle: preDone
+                      ? 'Nilai: ${_fmt(pre)}'
+                      : 'Ukur pengetahuan awalmu',
+                  state: preDone ? ActivityState.done : ActivityState.available,
+                  onTap: () => context
+                      .push('/course/${course.id}/test/pre')
+                      .then((_) => onReturn()),
+                ),
+              ],
 
               // Materi
               const SizedBox(height: 24),
               _SectionTitle('Materi (${detail.materials.length})'),
               if (detail.materials.isEmpty)
-                const Text('Belum ada materi untuk course ini.')
+                Text(context.tr('Belum ada materi untuk course ini.'))
               else
                 for (var i = 0; i < detail.materials.length; i++) ...[
                   MaterialTile(
@@ -261,7 +267,7 @@ class _DetailContent extends StatelessWidget {
                 const _SectionTitle('Simulasi 3D'),
                 ActivityTile(
                   icon: Icons.home_work_outlined,
-                  title: 'Simulasi Smart Home (IoT)',
+                  title: context.tr('Simulasi Smart Home (IoT)'),
                   subtitle: gameDone
                       ? 'Simulasi selesai${progress?.gameScore == null ? '' : ' · nilai ${_fmt(progress?.gameScore)}'}'
                       : 'Rakit, sambung kabel, dan program rumah pintar',
@@ -275,31 +281,33 @@ class _DetailContent extends StatelessWidget {
               ],
 
               // Post-test
-              const SizedBox(height: 24),
-              const _SectionTitle('Post-Test'),
-              ActivityTile(
-                icon: Icons.fact_check_outlined,
-                title: 'Post-Test',
-                subtitle: postDone
-                    ? 'Nilai: ${_fmt(post)}'
-                    : postUnlocked
-                    ? 'Ukur peningkatan belajarmu'
-                    : lock.message,
-                state: postDone
-                    ? ActivityState.done
-                    : postUnlocked
-                    ? ActivityState.available
-                    : ActivityState.locked,
-                onTap: () {
-                  if (!postUnlocked && !postDone) {
-                    _soon(context, '${lock.message}.');
-                    return;
-                  }
-                  context
-                      .push('/course/${course.id}/test/post')
-                      .then((_) => onReturn());
-                },
-              ),
+              if (showPost) ...[
+                const SizedBox(height: 24),
+                const _SectionTitle('Post-Test'),
+                ActivityTile(
+                  icon: Icons.fact_check_outlined,
+                  title: context.tr('Post-Test'),
+                  subtitle: postDone
+                      ? 'Nilai: ${_fmt(post)}'
+                      : postUnlocked
+                      ? 'Ukur peningkatan belajarmu'
+                      : lock.message,
+                  state: postDone
+                      ? ActivityState.done
+                      : postUnlocked
+                      ? ActivityState.available
+                      : ActivityState.locked,
+                  onTap: () {
+                    if (!postUnlocked && !postDone) {
+                      _soon(context, '${lock.message}.');
+                      return;
+                    }
+                    context
+                        .push('/course/${course.id}/test/post')
+                        .then((_) => onReturn());
+                  },
+                ),
+              ],
             ],
           ),
         ),

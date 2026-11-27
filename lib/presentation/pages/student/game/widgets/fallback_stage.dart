@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../domain/game/game_models.dart';
 import '../../../../../domain/game/game_session.dart';
 import '../../../../../domain/game/simulation_engine.dart';
@@ -35,13 +36,18 @@ class FallbackStage extends StatelessWidget {
             children: [
               const Icon(Icons.info_outline, color: Colors.white70, size: 18),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Panggung 3D tidak tersedia. Mode 2D aktif, misi tetap bisa dimainkan.',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  context.tr(
+                    'Panggung 3D tidak tersedia. Mode 2D aktif, misi tetap bisa dimainkan.',
+                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
               ),
-              TextButton(onPressed: onRetry, child: const Text('Coba 3D')),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(context.tr('Coba 3D')),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -49,10 +55,18 @@ class FallbackStage extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _Pill('Suhu ${obs[EnvVar.temperature]!.toStringAsFixed(1)}°C'),
-              _Pill('Cahaya ${obs[EnvVar.light]!.round()} lux'),
               _Pill(
-                obs[EnvVar.motion]! > 0.5 ? 'Ada gerakan' : 'Tidak ada gerakan',
+                context.tr('Suhu {n}°C', {
+                  'n': obs[EnvVar.temperature]!.toStringAsFixed(1),
+                }),
+              ),
+              _Pill(
+                context.tr('Cahaya {n} lux', {'n': obs[EnvVar.light]!.round()}),
+              ),
+              _Pill(
+                obs[EnvVar.motion]! > 0.5
+                    ? context.tr('Ada gerakan')
+                    : context.tr('Tidak ada gerakan'),
               ),
             ],
           ),
@@ -79,8 +93,12 @@ class FallbackStage extends StatelessWidget {
                         ),
                         Text(
                           circuit.isInstalled(d.id)
-                              ? 'Terpasang · ${circuit.isWired(d.id) ? 'kabel ke ${circuit.pinOf(d.id)}' : 'belum ada kabel'}'
-                              : 'Di rak',
+                              ? (circuit.isWired(d.id)
+                                    ? context.tr('Terpasang · kabel ke {pin}', {
+                                        'pin': circuit.pinOf(d.id),
+                                      })
+                                    : context.tr('Terpasang · belum ada kabel'))
+                              : context.tr('Di rak'),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.white60,
                           ),

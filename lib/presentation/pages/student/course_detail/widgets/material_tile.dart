@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/course_material.dart';
 
@@ -90,7 +91,7 @@ class MaterialTile extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            materialTypeLabel(material.type),
+                            context.tr(materialTypeLabel(material.type)),
                             style: theme.textTheme.bodySmall,
                           ),
                         ],

@@ -4,6 +4,8 @@ import '../../../core/errors/failures.dart';
 import '../../entities/ar_asset_kind.dart';
 import '../../repositories/ar_storage_repository.dart';
 
+/// Mengunggah berkas ke penyimpanan (model, marker, gambar, dan PDF).
+/// Ekstensi, ukuran, dan isi berkas diperiksa sebelum dikirim.
 class UploadArAssetUseCase {
   const UploadArAssetUseCase(this._repo);
 
@@ -31,6 +33,12 @@ class UploadArAssetUseCase {
         'Di Sketchfab pilih format "glTF Binary (.glb)".',
       );
     }
+    if (kind == ArAssetKind.pdf && !_isPdf(bytes)) {
+      throw const Failure(
+        'File ini bukan PDF yang valid (isinya tidak diawali "%PDF"). '
+        'Pastikan file benar-benar PDF, bukan dokumen lain yang diganti ekstensinya.',
+      );
+    }
 
     final path =
         '${kind.folder}/${DateTime.now().millisecondsSinceEpoch}_${_safeName(fileName)}';
@@ -51,6 +59,13 @@ class UploadArAssetUseCase {
       b[0] == 0x67 &&
       b[1] == 0x6C &&
       b[2] == 0x54 &&
+      b[3] == 0x46;
+
+  static bool _isPdf(Uint8List b) =>
+      b.length >= 5 &&
+      b[0] == 0x25 &&
+      b[1] == 0x50 &&
+      b[2] == 0x44 &&
       b[3] == 0x46;
 
   static String _safeName(String name) {

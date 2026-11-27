@@ -36,6 +36,8 @@ import '../../presentation/pages/student/game/stage_demo_page.dart';
 import '../../presentation/pages/student/material_viewer/material_viewer_page.dart';
 import '../../presentation/pages/student/progress/progress_detail_page.dart';
 import '../../presentation/pages/student/test/test_page.dart';
+import '../../presentation/pages/student/circuit/circuit_editor_page.dart';
+import '../../presentation/pages/student/circuit/circuit_home_page.dart';
 
 /// Membuat GoRouter me-refresh redirect setiap status login berubah.
 class GoRouterRefreshStream extends ChangeNotifier {
@@ -123,9 +125,15 @@ GoRouter createRouter({
     },
     routes: [
       GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
-      GoRoute(path: '/landing', builder: (context, state) => const LandingPage()),
+      GoRoute(
+        path: '/landing',
+        builder: (context, state) => const LandingPage(),
+      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
-      GoRoute(path: '/register', builder: (context, state) => const RegisterPage()),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterPage(),
+      ),
       GoRoute(
         path: '/forgot-password',
         builder: (context, state) => const ForgotPasswordPage(),
@@ -193,10 +201,7 @@ GoRouter createRouter({
       ),
 
       // ---------- Siswa: game ----------
-      GoRoute(
-        path: '/game',
-        builder: (context, state) => const GameHomePage(),
-      ),
+      GoRoute(path: '/game', builder: (context, state) => const GameHomePage()),
       GoRoute(
         path: '/game/stage-demo',
         builder: (context, state) => const StageDemoPage(),
@@ -210,6 +215,15 @@ GoRouter createRouter({
             courseContext: extra is GameCourseContext ? extra : null,
           );
         },
+      ),
+      GoRoute(
+        path: '/designer',
+        builder: (context, state) => const CircuitHomePage(),
+      ),
+      GoRoute(
+        path: '/designer/:id',
+        builder: (context, state) =>
+            CircuitEditorPage(docId: state.pathParameters['id']!),
       ),
 
       // ---------- Admin ----------

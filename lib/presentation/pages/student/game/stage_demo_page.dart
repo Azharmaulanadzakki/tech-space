@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/game/circuit.dart';
 import '../../../../domain/game/game_models.dart';
 import '../../../../domain/game/missions.dart';
@@ -29,8 +30,9 @@ class _StageDemoPageState extends State<StageDemoPage> {
   int _speed = 1;
   bool _useRules = true;
   bool _stageFailed = false;
-  String _message =
-      'Pilih perangkat di rak, lalu ketuk dudukan yang berkedip hijau di panggung.';
+  String _message = L10n.t(
+    'Pilih perangkat di rak, lalu ketuk dudukan yang berkedip hijau di panggung.',
+  );
 
   @override
   void dispose() {
@@ -56,7 +58,9 @@ class _StageDemoPageState extends State<StageDemoPage> {
       _mission = mission;
       _circuit = Circuit.empty(mission);
       _selected = null;
-      _message = 'Pilih perangkat di rak, lalu ketuk dudukan yang berkedip hijau di panggung.';
+      _message = L10n.t(
+        'Pilih perangkat di rak, lalu ketuk dudukan yang berkedip hijau di panggung.',
+      );
     });
   }
 
@@ -73,7 +77,7 @@ class _StageDemoPageState extends State<StageDemoPage> {
       setState(() {
         _resetRun();
         _circuit = change.circuit;
-        _message = 'Perangkat dilepas dari $slotName.';
+        _message = L10n.t('Perangkat dilepas dari {slot}.', {'slot': slotName});
       });
       return;
     }
@@ -81,7 +85,9 @@ class _StageDemoPageState extends State<StageDemoPage> {
     final id = _selected;
     if (id == null) {
       setState(
-        () => _message = 'Pilih perangkat di rak dulu, baru ketuk dudukan.',
+        () => _message = L10n.t(
+          'Pilih perangkat di rak dulu, baru ketuk dudukan.',
+        ),
       );
       return;
     }
@@ -92,7 +98,7 @@ class _StageDemoPageState extends State<StageDemoPage> {
         _resetRun();
         _circuit = change.circuit;
         _selected = null;
-        _message = 'Terpasang di $slotName.';
+        _message = L10n.t('Terpasang di {slot}.', {'slot': slotName});
       } else {
         _message = change.issue!.message;
       }
@@ -102,8 +108,9 @@ class _StageDemoPageState extends State<StageDemoPage> {
   void _autoWire() {
     var circuit = _circuit;
     for (final device in _mission.devices) {
-      if (!circuit.isInstalled(device.id) || circuit.isWired(device.id))
+      if (!circuit.isInstalled(device.id) || circuit.isWired(device.id)) {
         continue;
+      }
       for (final pin in _mission.pins) {
         final change = circuit.connect(device.id, pin.id);
         if (change.ok) {
@@ -115,7 +122,7 @@ class _StageDemoPageState extends State<StageDemoPage> {
     setState(() {
       _resetRun();
       _circuit = circuit;
-      _message = 'Kabel disambung otomatis ke pin yang cocok.';
+      _message = L10n.t('Kabel disambung otomatis ke pin yang cocok.');
     });
   }
 
@@ -131,7 +138,7 @@ class _StageDemoPageState extends State<StageDemoPage> {
       _report = report;
       _tick = 0;
       _frame = report.snapshots.first;
-      _message = 'Simulasi berjalan...';
+      _message = L10n.t('Simulasi berjalan...');
     });
 
     _timer = Timer.periodic(Duration(milliseconds: (100 / _speed).round()), (
@@ -143,8 +150,12 @@ class _StageDemoPageState extends State<StageDemoPage> {
         timer.cancel();
         setState(() {
           _message = report.completed
-              ? 'Selesai. Semua objektif terpenuhi, nilai ${report.score}.'
-              : 'Selesai. Belum semua objektif terpenuhi, nilai ${report.score}.';
+              ? L10n.t('Selesai. Semua objektif terpenuhi, nilai {n}.', {
+                  'n': report.score,
+                })
+              : L10n.t('Selesai. Belum semua objektif terpenuhi, nilai {n}.', {
+                  'n': report.score,
+                });
         });
         return;
       }
@@ -165,7 +176,7 @@ class _StageDemoPageState extends State<StageDemoPage> {
     final report = _report;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Demo Panggung 3D')),
+      appBar: AppBar(title: Text(context.tr('Demo Panggung 3D'))),
       body: Column(
         children: [
           Expanded(
@@ -209,18 +220,23 @@ class _StageDemoPageState extends State<StageDemoPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
-                        'Panggung 3D gagal. Simulasi tetap berjalan, hasilnya ada di bawah.',
+                        context.tr(
+                          'Panggung 3D gagal. Simulasi tetap berjalan, hasilnya ada di bawah.',
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.error,
                         ),
                       ),
                     ),
                   const SizedBox(height: 8),
-                  Text('Rak komponen', style: theme.textTheme.titleSmall),
+                  Text(
+                    context.tr('Rak komponen'),
+                    style: theme.textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 4),
                   if (trayDevices.isEmpty)
                     Text(
-                      'Semua perangkat sudah terpasang.',
+                      context.tr('Semua perangkat sudah terpasang.'),
                       style: theme.textTheme.bodySmall,
                     )
                   else
@@ -244,30 +260,30 @@ class _StageDemoPageState extends State<StageDemoPage> {
                     children: [
                       OutlinedButton(
                         onPressed: _autoWire,
-                        child: const Text('Sambung kabel otomatis'),
+                        child: Text(context.tr('Sambung kabel otomatis')),
                       ),
                       FilledButton(
                         onPressed: _run,
-                        child: const Text('Jalankan simulasi'),
+                        child: Text(context.tr('Jalankan simulasi')),
                       ),
                       OutlinedButton(
                         onPressed: () => _pickMission(_mission),
-                        child: const Text('Reset'),
+                        child: Text(context.tr('Reset')),
                       ),
                     ],
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Pakai aturan acuan'),
-                    subtitle: const Text(
-                      'Matikan untuk melihat rumah tanpa logika.',
+                    title: Text(context.tr('Pakai aturan acuan')),
+                    subtitle: Text(
+                      context.tr('Matikan untuk melihat rumah tanpa logika.'),
                     ),
                     value: _useRules,
                     onChanged: (v) => setState(() => _useRules = v),
                   ),
                   Row(
                     children: [
-                      const Text('Kecepatan'),
+                      Text(context.tr('Kecepatan')),
                       const SizedBox(width: 12),
                       for (final s in const [1, 2, 4]) ...[
                         ChoiceChip(
@@ -282,10 +298,18 @@ class _StageDemoPageState extends State<StageDemoPage> {
                   if (frame != null) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Detik ${frame.seconds.toStringAsFixed(1)} · '
-                      'suhu ${frame.observed[EnvVar.temperature]!.toStringAsFixed(1)}°C · '
-                      'cahaya ${frame.observed[EnvVar.light]!.round()} lux · '
-                      'gerakan ${frame.observed[EnvVar.motion]! > 0.5 ? 'ya' : 'tidak'}',
+                      context.tr(
+                        'Detik {s} · suhu {temp}°C · cahaya {light} lux · gerakan {motion}',
+                        {
+                          's': frame.seconds.toStringAsFixed(1),
+                          'temp': frame.observed[EnvVar.temperature]!
+                              .toStringAsFixed(1),
+                          'light': frame.observed[EnvVar.light]!.round(),
+                          'motion': frame.observed[EnvVar.motion]! > 0.5
+                              ? context.tr('ya')
+                              : context.tr('tidak'),
+                        },
+                      ),
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 4),
@@ -328,7 +352,10 @@ class _StageDemoPageState extends State<StageDemoPage> {
                         ],
                       ),
                     for (final w in report.warnings)
-                      Text('Peringatan: $w', style: theme.textTheme.bodySmall),
+                      Text(
+                        context.tr('Peringatan: {w}', {'w': w}),
+                        style: theme.textTheme.bodySmall,
+                      ),
                   ],
                 ],
               ),

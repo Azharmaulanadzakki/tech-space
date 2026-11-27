@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/game/course_game.dart';
 import '../../../../injection_container.dart';
 import '../../../blocs/auth/auth_bloc.dart';
@@ -28,10 +29,11 @@ class CourseGamePage extends StatelessWidget {
 
           if (detail == null) {
             return Scaffold(
-              appBar: AppBar(title: const Text('Simulasi')),
+              appBar: AppBar(title: Text(context.tr('Simulasi'))),
               body: state.status == CourseDetailStatus.failure
                   ? ErrorView(
-                      message: state.error ?? 'Gagal memuat course.',
+                      message:
+                          state.error ?? context.tr('Gagal memuat course.'),
                       onRetry: () => context.read<CourseDetailBloc>().add(
                         CourseDetailRequested(userId: uid, courseId: courseId),
                       ),
@@ -43,10 +45,10 @@ class CourseGamePage extends StatelessWidget {
           final course = detail.item.course;
           if (!course.hasGame) {
             return Scaffold(
-              appBar: AppBar(title: const Text('Simulasi')),
-              body: const EmptyView(
+              appBar: AppBar(title: Text(context.tr('Simulasi'))),
+              body: EmptyView(
                 icon: Icons.sports_esports_outlined,
-                message: 'Course ini tidak memakai simulasi.',
+                message: context.tr('Course ini tidak memakai simulasi.'),
               ),
             );
           }

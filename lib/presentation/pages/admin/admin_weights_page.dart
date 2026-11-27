@@ -22,7 +22,7 @@ class AdminWeightsPage extends StatelessWidget {
         },
       )..init(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Bobot Progress')),
+        appBar: AppBar(title: const Text('Bobot Progress Bawaan')),
         body: BlocConsumer<AdminFormCubit<ProgressWeights>,
             AdminFormState<ProgressWeights>>(
           listenWhen: (prev, curr) =>
@@ -153,9 +153,11 @@ class _WeightsFormState extends State<_WeightsForm> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(
-              'Bobot menentukan seberapa besar tiap aktivitas menyumbang persentase '
-              'progress course. Angkanya tidak harus berjumlah 100, hasilnya otomatis '
-              'dinormalkan. Course tanpa simulasi 3D tidak memakai bobot game.',
+              'Bobot bawaan dipakai oleh semua course yang tidak punya bobot khusus.'
+              'Untuk course dengan bobot khusus, atur di halaman edit course. Angkanya'
+              'tidak harus berjumlah 100, hasilnya otomatis dinormalkan. Bobot 0 berarti' 
+              'aktivitas itu tidak dihitung dan tidak wajib. Course tanpa simulasi tidak'
+              'memakai bobot simulasi game.',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),

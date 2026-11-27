@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/app_language.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../blocs/auth/auth_bloc.dart';
+import '../../blocs/language/language_cubit.dart';
 import '../../widgets/app_snackbar.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -11,16 +14,18 @@ class ProfilePage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Keluar?'),
-        content: const Text('Kamu harus login lagi untuk melanjutkan belajar.'),
+        title: Text(ctx.tr('Keluar?')),
+        content: Text(
+          ctx.tr('Kamu harus login lagi untuk melanjutkan belajar.'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
+            child: Text(ctx.tr('Batal')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Keluar'),
+            child: Text(ctx.tr('Keluar')),
           ),
         ],
       ),
@@ -63,17 +68,23 @@ class ProfilePage extends StatelessWidget {
             Text(
               name,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 4),
             Text(user?.email ?? '', textAlign: TextAlign.center),
             const SizedBox(height: 12),
             Center(
               child: Chip(
-                label: Text(user?.isAdmin == true ? 'Admin' : 'Siswa'),
+                label: Text(
+                  user?.isAdmin == true ? context.tr('Admin') : context.tr('Siswa'),
+                ),
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
+            const _LanguageCard(),
+            const SizedBox(height: 24),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
@@ -83,10 +94,73 @@ class ProfilePage extends StatelessWidget {
               ),
               onPressed: () => _confirmLogout(context),
               icon: const Icon(Icons.logout),
-              label: const Text('Keluar'),
+              label: Text(context.tr('Keluar')),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Pemilih bahasa antarmuka. Pilihan langsung berlaku dan tersimpan.
+class _LanguageCard extends StatelessWidget {
+  const _LanguageCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final current = context.watch<LanguageCubit>().state;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.translate, size: 20, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Text(
+                context.tr('Bahasa aplikasi'),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            context.tr(
+              'Ganti bahasa antarmuka. Pilihan tersimpan di perangkat ini.',
+            ),
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final language in AppLanguage.values)
+                ChoiceChip(
+                  label: Text(
+                    language == AppLanguage.indonesian
+                        ? context.tr('Bahasa Indonesia')
+                        : language.label,
+                  ),
+                  selected: language == current,
+                  onSelected: (_) => context
+                      .read<LanguageCubit>()
+                      .select(language),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

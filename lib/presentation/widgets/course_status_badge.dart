@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../domain/entities/course_item.dart';
 
 String courseStatusLabel(CourseStatus status) {
@@ -38,7 +39,7 @@ class CourseStatusBadge extends StatelessWidget {
         border: Border.all(color: color),
       ),
       child: Text(
-        courseStatusLabel(status),
+        context.tr(courseStatusLabel(status)),
         style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(color: color, fontWeight: FontWeight.w600),
       ),

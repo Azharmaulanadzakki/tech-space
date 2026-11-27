@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../domain/game/game_models.dart';
 import '../../../../blocs/game/game_cubits.dart';
 import 'device_icons.dart';
@@ -25,11 +26,13 @@ class WireTab extends StatelessWidget {
         ];
 
         if (installed.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24),
               child: Text(
-                'Pasang perangkat dulu di tab Pasang, baru kabelnya bisa disambung.',
+                context.tr(
+                  'Pasang perangkat dulu di tab Pasang, baru kabelnya bisa disambung.',
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -45,7 +48,9 @@ class WireTab extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Pilih pin papan kontrol untuk tiap perangkat. Jenis pin harus cocok.',
+              context.tr(
+                'Pilih pin papan kontrol untuk tiap perangkat. Jenis pin harus cocok.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -77,7 +82,11 @@ class WireTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Butuh pin: ${device.kind.acceptedPins.map((p) => p.label).join(' atau ')}',
+                      context.tr('Butuh pin: {pins}', {
+                        'pins': device.kind.acceptedPins
+                            .map((p) => p.label)
+                            .join(context.tr('atau')),
+                      }),
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),
@@ -102,7 +111,7 @@ class WireTab extends StatelessWidget {
             if (used.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                'Pin terpakai: ${used.join(', ')}',
+                context.tr('Pin terpakai: {pins}', {'pins': used.join(', ')}),
                 style: theme.textTheme.bodySmall,
               ),
             ],

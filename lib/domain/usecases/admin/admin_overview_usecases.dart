@@ -12,7 +12,8 @@ import '../../repositories/settings_repository.dart';
 import '../progress/progress_calculator.dart';
 
 /// Ringkasan seluruh kelas dalam beberapa query saja (bukan satu per siswa).
-/// Persentase progress dihitung dengan bobot terbaru, sama seperti tampilan siswa.
+/// Persentase progress dihitung dengan bobot yang berlaku untuk tiap course,
+/// sama seperti tampilan siswa.
 class GetClassOverviewUseCase {
   const GetClassOverviewUseCase(
     this._admin,
@@ -30,7 +31,7 @@ class GetClassOverviewUseCase {
     final students = await _admin.getStudents();
     final courses = await _courses.getPublishedCourses();
     final counts = await _courses.getPublishedMaterialCounts();
-    final weights = await _settings.getProgressWeights();
+    final fallback = await _settings.getProgressWeights();
     final records = await _admin.getAllProgress();
 
     final byUser = <String, Map<String, CourseProgress>>{};
@@ -41,29 +42,32 @@ class GetClassOverviewUseCase {
     final summaries = <StudentSummary>[];
     for (final student in students) {
       final mine = byUser[student.uid] ?? const <String, CourseProgress>{};
+      final items = <CourseItem>[];
 
-      final items = [
-        for (final c in courses)
-          CourseItem(
-            course: c,
-            materialCount: counts[c.id] ?? 0,
-            progress: mine[c.id] == null
-                ? null
-                : _calculator.withPercentage(
-                    progress: mine[c.id]!,
-                    totalMaterials: counts[c.id] ?? 0,
-                    hasGame: c.hasGame,
-                    weights: weights,
-                  ),
-          ),
-      ];
+      for (final c in courses) {
+        final weights = c.weights ?? fallback;
+        final materialCount = counts[c.id] ?? 0;
+        final raw = mine[c.id];
 
-      summaries.add(
-        StudentSummary(
-          user: student,
-          overview: ProgressOverview(items: items, history: const []),
-        ),
-      );
+        items.add(CourseItem(
+          course: c,
+          materialCount: materialCount,
+          weights: weights,
+          progress: raw == null
+              ? null
+              : _calculator.withPercentage(
+                  progress: raw,
+                  totalMaterials: materialCount,
+                  hasGame: c.hasGame,
+                  weights: weights,
+                ),
+        ));
+      }
+
+      summaries.add(StudentSummary(
+        user: student,
+        overview: ProgressOverview(items: items, history: const []),
+      ));
     }
 
     return ClassOverview(
@@ -99,21 +103,17 @@ class GetClassOverviewUseCase {
     return CourseStats(
       course: course,
       studentCount: items.length,
-      startedCount: items
-          .where((i) => i.status != CourseStatus.notStarted)
-          .length,
-      completedCount: items
-          .where((i) => i.status == CourseStatus.completed)
-          .length,
+      startedCount:
+          items.where((i) => i.status != CourseStatus.notStarted).length,
+      completedCount:
+          items.where((i) => i.status == CourseStatus.completed).length,
       averagePercent: items.isEmpty
           ? 0
           : items.fold<int>(0, (sum, i) => sum + i.percentage) / items.length,
       averagePre: average(
-        items.map((i) => i.progress?.preTestScore).whereType<double>(),
-      ),
+          items.map((i) => i.progress?.preTestScore).whereType<double>()),
       averagePost: average(
-        items.map((i) => i.progress?.postTestScore).whereType<double>(),
-      ),
+          items.map((i) => i.progress?.postTestScore).whereType<double>()),
       averageImprovement: average(deltas),
     );
   }
@@ -150,9 +150,7 @@ class SaveProgressWeightsUseCase {
 
     for (final v in values) {
       if (v.isNaN || v.isInfinite || v < 0) {
-        throw const Failure(
-          'Bobot harus berupa angka dan tidak boleh negatif.',
-        );
+        throw const Failure('Bobot harus berupa angka dan tidak boleh negatif.');
       }
     }
     if (values.fold<double>(0, (a, b) => a + b) <= 0) {

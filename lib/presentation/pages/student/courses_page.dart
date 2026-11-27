@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/entities/course_item.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/courses/courses_bloc.dart';
@@ -51,7 +52,7 @@ class _CoursesPageState extends State<CoursesPage> {
           if (items == null) {
             if (state.status == CoursesStatus.failure) {
               return ErrorView(
-                message: state.error ?? 'Gagal memuat daftar course.',
+                message: state.error ?? context.tr('Gagal memuat daftar course.'),
                 onRetry: _load,
               );
             }
@@ -61,7 +62,7 @@ class _CoursesPageState extends State<CoursesPage> {
           if (items.isEmpty) {
             return EmptyView(
               icon: Icons.school_outlined,
-              message: 'Belum ada course yang tersedia.',
+              message: context.tr('Belum ada course yang tersedia.'),
               onAction: _load,
             );
           }
@@ -77,7 +78,7 @@ class _CoursesPageState extends State<CoursesPage> {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  'Course',
+                  context.tr('Kursus'),
                   style: theme.textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
@@ -87,14 +88,14 @@ class _CoursesPageState extends State<CoursesPage> {
                   child: Row(
                     children: [
                       _FilterChip(
-                        label: 'Semua',
+                        label: context.tr('Semua'),
                         selected: _filter == null,
                         onTap: () => setState(() => _filter = null),
                       ),
                       for (final s in CourseStatus.values) ...[
                         const SizedBox(width: 8),
                         _FilterChip(
-                          label: courseStatusLabel(s),
+                          label: context.tr(courseStatusLabel(s)),
                           selected: _filter == s,
                           onTap: () => setState(() => _filter = s),
                         ),
@@ -104,9 +105,13 @@ class _CoursesPageState extends State<CoursesPage> {
                 ),
                 const SizedBox(height: 16),
                 if (filtered.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: Center(child: Text('Tidak ada course di kategori ini.')),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 48),
+                    child: Center(
+                      child: Text(
+                        context.tr('Tidak ada course di kategori ini.'),
+                      ),
+                    ),
                   )
                 else
                   for (final item in filtered) ...[

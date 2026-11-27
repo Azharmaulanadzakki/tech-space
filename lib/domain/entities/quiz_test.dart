@@ -1,10 +1,13 @@
 import 'package:equatable/equatable.dart';
 
+import '../../core/l10n/l10n.dart';
+
 enum TestType { pre, post }
 
 extension TestTypeX on TestType {
   String get value => this == TestType.pre ? 'pre' : 'post';
-  String get label => this == TestType.pre ? 'Pre-Test' : 'Post-Test';
+  String get label =>
+      this == TestType.pre ? L10n.t('Pre-Test') : L10n.t('Post-Test');
 }
 
 TestType testTypeFromValue(String? value) =>
@@ -36,6 +39,13 @@ class QuizTest extends Equatable {
   bool get hasTimer => durationMinutes > 0;
 
   @override
-  List<Object?> get props =>
-      [id, courseId, type, title, questionCount, durationMinutes, isActive];
+  List<Object?> get props => [
+    id,
+    courseId,
+    type,
+    title,
+    questionCount,
+    durationMinutes,
+    isActive,
+  ];
 }

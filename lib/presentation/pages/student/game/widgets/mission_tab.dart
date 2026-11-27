@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../domain/game/game_models.dart';
 import '../../../../blocs/game/game_cubits.dart';
 
@@ -22,18 +23,30 @@ class MissionTab extends StatelessWidget {
         final wired = s.circuit.wires.length;
 
         final steps = <(String, bool, String)>[
-          ('Baca tujuan misi', true, ''),
-          ('Pasang komponen', installed == total, '$installed/$total'),
-          ('Hubungkan kabel', wired == total, '$wired/$total'),
-          ('Susun blok logika', s.rules.isNotEmpty, '${s.rules.length} aturan'),
-          ('Jalankan simulasi', s.runs > 0, s.runs == 0 ? '' : '${s.runs}x'),
+          (context.tr('Baca tujuan misi'), true, ''),
+          (
+            context.tr('Pasang komponen'),
+            installed == total,
+            '$installed/$total',
+          ),
+          (context.tr('Hubungkan kabel'), wired == total, '$wired/$total'),
+          (
+            context.tr('Susun blok logika'),
+            s.rules.isNotEmpty,
+            context.tr('{n} aturan', {'n': s.rules.length}),
+          ),
+          (
+            context.tr('Jalankan simulasi'),
+            s.runs > 0,
+            s.runs == 0 ? '' : '${s.runs}x',
+          ),
         ];
 
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Tujuan',
+              context.tr('Tujuan'),
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -42,7 +55,7 @@ class MissionTab extends StatelessWidget {
             Text(mission.goal),
             const SizedBox(height: 12),
             Text(
-              'Kondisi awal',
+              context.tr('Kondisi awal'),
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -51,7 +64,7 @@ class MissionTab extends StatelessWidget {
             Text(mission.initialState),
             const SizedBox(height: 16),
             Text(
-              'Langkah',
+              context.tr('Langkah'),
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -78,7 +91,7 @@ class MissionTab extends StatelessWidget {
               ),
             const SizedBox(height: 16),
             Text(
-              'Yang dinilai',
+              context.tr('Yang dinilai'),
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),

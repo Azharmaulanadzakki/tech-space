@@ -41,11 +41,8 @@ class BrandLogo extends StatelessWidget {
           imageUrl: link,
           fit: BoxFit.contain,
           placeholder: (context, url) => const SizedBox.shrink(),
-          errorWidget: (context, url, error) => Icon(
-            Icons.memory,
-            color: AppColors.primary,
-            size: size * 0.58,
-          ),
+          errorWidget: (context, url, error) =>
+              Icon(Icons.memory, color: AppColors.primary, size: size * 0.58),
         ),
       ),
     );
@@ -62,15 +59,20 @@ class _DefaultLogo extends StatelessWidget {
     return Container(
       width: size,
       height: size,
+      padding: EdgeInsets.all(size * 0.1),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.accent, AppColors.primary],
+          colors: [Color(0xFF065F46), Color(0xFF10B981), Color(0xFFA7F3D0)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(size * 0.28),
       ),
-      child: Icon(Icons.memory, color: Colors.white, size: size * 0.58),
+      child: Image.asset(
+        'assets/images/app_glyph.png',
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+      ),
     );
   }
 }

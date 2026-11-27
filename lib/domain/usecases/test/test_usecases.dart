@@ -13,15 +13,23 @@ import '../../repositories/test_repository.dart';
 import '../progress/record_posttest_score.dart';
 import '../progress/record_pretest_score.dart';
 import 'test_grader.dart';
+import '../../repositories/settings_repository.dart';
 
 /// Test aktif + percobaan siswa. Null jika course belum punya test.
 /// Untuk post-test yang belum pernah dimulai, syarat pembukaan dicek di sini.
+/// Pre-test hanya diwajibkan jika bobotnya pada course ini lebih dari 0.
 class GetTestOverviewUseCase {
-  const GetTestOverviewUseCase(this._tests, this._courses, this._progress);
+  const GetTestOverviewUseCase(
+    this._tests,
+    this._courses,
+    this._progress,
+    this._settings,
+  );
 
   final TestRepository _tests;
   final CourseRepository _courses;
   final ProgressRepository _progress;
+  final SettingsRepository _settings;
 
   Future<TestOverview?> call({
     required String userId,
@@ -38,11 +46,13 @@ class GetTestOverviewUseCase {
       final course = await _courses.getCourseById(courseId);
       final materials = await _courses.getPublishedMaterials(courseId);
       final progress = (await _progress.getUserProgress(userId))[courseId];
+      final weights = course.weights ?? await _settings.getProgressWeights();
 
       final item = CourseItem(
         course: course,
         materialCount: materials.length,
         progress: progress,
+        weights: weights,
       );
       final lock = item.postTestLock;
       if (lock != PostTestLock.none) lockMessage = lock.message;
@@ -51,6 +61,7 @@ class GetTestOverviewUseCase {
     return TestOverview(test: test, attempt: attempt, lockMessage: lockMessage);
   }
 }
+
 
 /// Soal milik sebuah attempt, sesuai urutan yang tersimpan.
 class GetAttemptQuestionsUseCase {
@@ -71,7 +82,7 @@ class GetAttemptQuestionsUseCase {
 /// Memulai test baru (soal diacak) atau melanjutkan sesi yang belum selesai.
 class BeginTestUseCase {
   BeginTestUseCase(this._tests, [Random? random])
-      : _random = random ?? Random();
+    : _random = random ?? Random();
 
   final TestRepository _tests;
   final Random _random;
@@ -102,7 +113,9 @@ class BeginTestUseCase {
 
     // Sesi baru.
     if (overview.lockMessage != null) {
-      throw Failure('${test.type.label} belum bisa dibuka. ${overview.lockMessage}.');
+      throw Failure(
+        '${test.type.label} belum bisa dibuka. ${overview.lockMessage}.',
+      );
     }
     if (pool.isEmpty) {
       throw const Failure('Soal untuk test ini belum tersedia.');
@@ -251,7 +264,9 @@ class GetTestResultUseCase {
     double? preScore;
     var completed = false;
     if (attempt.type == TestType.post) {
-      final progress = (await _progress.getUserProgress(userId))[attempt.courseId];
+      final progress = (await _progress.getUserProgress(
+        userId,
+      ))[attempt.courseId];
       preScore = progress?.preTestScore;
       completed = progress?.isCompleted ?? false;
     }

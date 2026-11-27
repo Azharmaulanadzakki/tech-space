@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/game/game_models.dart';
 import '../../../../blocs/game/game_cubits.dart';
@@ -25,7 +26,7 @@ class InstallTab extends StatelessWidget {
     if (free.isEmpty) {
       showAppSnackBar(
         context,
-        'Tidak ada dudukan kosong untuk perangkat ini.',
+        context.tr('Tidak ada dudukan kosong untuk perangkat ini.'),
         isError: true,
       );
       return;
@@ -39,7 +40,7 @@ class InstallTab extends StatelessWidget {
           children: [
             ListTile(
               title: Text(
-                'Pasang ${device.displayName} di...',
+                context.tr('Pasang {name} di...', {'name': device.displayName}),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -73,8 +74,10 @@ class InstallTab extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(
-              'Pilih komponen, lalu ketuk dudukan hijau di panggung 3D. '
-              'Atau tekan Pasang. Ketuk dudukan yang terisi untuk melepasnya.',
+              context.tr(
+                'Pilih komponen, lalu ketuk dudukan hijau di panggung 3D. '
+                'Atau tekan Pasang. Ketuk dudukan yang terisi untuk melepasnya.',
+              ),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -122,8 +125,13 @@ class InstallTab extends StatelessWidget {
                               ),
                               Text(
                                 slotLabel == null
-                                    ? 'Di rak · butuh ${device.kind.slotKind.label.toLowerCase()}'
-                                    : 'Terpasang di $slotLabel',
+                                    ? context.tr('Di rak · butuh {kind}', {
+                                        'kind': device.kind.slotKind.label
+                                            .toLowerCase(),
+                                      })
+                                    : context.tr('Terpasang di {slot}', {
+                                        'slot': slotLabel,
+                                      }),
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
@@ -131,7 +139,9 @@ class InstallTab extends StatelessWidget {
                         ),
                         if (slotId == null) ...[
                           IconButton(
-                            tooltip: selected ? 'Batalkan pilihan' : 'Pilih',
+                            tooltip: selected
+                                ? context.tr('Batalkan pilihan')
+                                : context.tr('Pilih'),
                             icon: Icon(
                               selected
                                   ? Icons.check_circle
@@ -142,12 +152,12 @@ class InstallTab extends StatelessWidget {
                           ),
                           TextButton(
                             onPressed: () => _pickSlot(context, device),
-                            child: const Text('Pasang'),
+                            child: Text(context.tr('Pasang')),
                           ),
                         ] else
                           TextButton(
                             onPressed: () => cubit.uninstall(device.id),
-                            child: const Text('Lepas'),
+                            child: Text(context.tr('Lepas')),
                           ),
                       ],
                     ),

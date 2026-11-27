@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/entities/course_item.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/dashboard/dashboard_bloc.dart';
@@ -51,7 +52,7 @@ class HomePage extends StatelessWidget {
           if (data == null) {
             if (state.status == DashboardStatus.failure) {
               return ErrorView(
-                message: state.error ?? 'Gagal memuat dashboard.',
+                message: state.error ?? context.tr('Gagal memuat dashboard.'),
                 onRetry: () => _load(context),
               );
             }
@@ -61,7 +62,7 @@ class HomePage extends StatelessWidget {
           if (data.items.isEmpty) {
             return EmptyView(
               icon: Icons.school_outlined,
-              message: 'Belum ada course yang tersedia.',
+              message: context.tr('Belum ada course yang tersedia.'),
               onAction: () => _load(context),
             );
           }
@@ -77,13 +78,15 @@ class HomePage extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  'Halo, ${firstName.isEmpty ? 'Siswa' : firstName} ',
+                  context.tr('Halo, {nama} ', {
+                    'nama': firstName.isEmpty ? context.tr('Siswa') : firstName,
+                  }),
                   style: theme.textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Ayo lanjutkan belajarmu hari ini.',
+                  context.tr('Ayo lanjutkan belajarmu hari ini.'),
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 20),
@@ -100,7 +103,7 @@ class HomePage extends StatelessWidget {
                       Expanded(
                         child: StatCard(
                           icon: Icons.check_circle_outline,
-                          label: 'Course selesai',
+                          label: context.tr('Course selesai'),
                           value: '${data.completedCount}',
                         ),
                       ),
@@ -108,7 +111,7 @@ class HomePage extends StatelessWidget {
                       Expanded(
                         child: StatCard(
                           icon: Icons.play_circle_outline,
-                          label: 'Sedang berjalan',
+                          label: context.tr('Sedang berjalan'),
                           value: '${data.inProgressCount}',
                         ),
                       ),
@@ -116,7 +119,7 @@ class HomePage extends StatelessWidget {
                       Expanded(
                         child: StatCard(
                           icon: Icons.emoji_events_outlined,
-                          label: 'Nilai terbaru',
+                          label: context.tr('Nilai terbaru'),
                           value: latest == null ? '-' : '${latest.round()}',
                         ),
                       ),
@@ -127,8 +130,8 @@ class HomePage extends StatelessWidget {
                   const SizedBox(height: 24),
                   Text(
                     current.status == CourseStatus.notStarted
-                        ? 'Mulai Course Pertamamu'
-                        : 'Lanjutkan Belajar',
+                        ? context.tr('Mulai Course Pertamamu')
+                        : context.tr('Lanjutkan Belajar'),
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
@@ -144,14 +147,14 @@ class HomePage extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Rekomendasi Course',
+                          context.tr('Rekomendasi Course'),
                           style: theme.textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                       ),
                       TextButton(
                         onPressed: onSeeAllCourses,
-                        child: const Text('Lihat semua'),
+                        child: Text(context.tr('Lihat semua')),
                       ),
                     ],
                   ),

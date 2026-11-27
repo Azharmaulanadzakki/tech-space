@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../blocs/game/game_sync_cubit.dart';
 
 /// Ikon status sinkronisasi di AppBar. Ketuk untuk melihat rincian.
@@ -17,23 +18,29 @@ class SyncAction extends StatelessWidget {
         final String tooltip;
 
         if (state.syncing) {
-          tooltip = 'Mengirim hasil...';
+          tooltip = context.tr('Mengirim hasil...');
           icon = const SizedBox(
             width: 20,
             height: 20,
             child: CircularProgressIndicator(strokeWidth: 2),
           );
         } else if (state.blocked > 0) {
-          tooltip = '${state.blocked} hasil ditolak server';
+          tooltip = context.tr('{n} hasil ditolak server', {
+            'n': state.blocked,
+          });
           icon = Icon(Icons.error_outline, color: Colors.red.shade700);
         } else if (state.pending > 0) {
-          tooltip = '${state.pending} hasil menunggu dikirim';
+          tooltip = context.tr('{n} hasil menunggu dikirim', {
+            'n': state.pending,
+          });
           icon = Badge(
             label: Text('${state.pending}'),
-            child: Icon(state.offline ? Icons.cloud_off : Icons.cloud_upload_outlined),
+            child: Icon(
+              state.offline ? Icons.cloud_off : Icons.cloud_upload_outlined,
+            ),
           );
         } else {
-          tooltip = 'Semua hasil sudah terkirim';
+          tooltip = context.tr('Semua hasil sudah terkirim');
           icon = Icon(Icons.cloud_done_outlined, color: Colors.green.shade700);
         }
 
@@ -69,20 +76,26 @@ class _SyncSheet extends StatelessWidget {
         final String body;
 
         if (state.syncing) {
-          title = 'Mengirim hasil...';
-          body = 'Mohon tunggu sebentar.';
+          title = context.tr('Mengirim hasil...');
+          body = context.tr('Mohon tunggu sebentar.');
         } else if (state.blocked > 0) {
-          title = '${state.blocked} hasil ditolak server';
-          body = 'Hasil ini tetap tersimpan di perangkat. Tekan Kirim sekarang untuk mencoba lagi. '
-              'Jika tetap ditolak, hubungi guru.';
+          title = context.tr('{n} hasil ditolak server', {'n': state.blocked});
+          body = context.tr(
+            'Hasil ini tetap tersimpan di perangkat. Tekan Kirim sekarang untuk mencoba lagi. '
+            'Jika tetap ditolak, hubungi guru.',
+          );
         } else if (state.pending > 0) {
-          title = '${state.pending} hasil menunggu dikirim';
+          title = context.tr('{n} hasil menunggu dikirim', {
+            'n': state.pending,
+          });
           body = state.offline
-              ? 'Perangkat sedang offline. Hasil aman di perangkat dan dikirim otomatis saat kamu membuka game dengan internet.'
-              : 'Hasil tersimpan di perangkat dan belum terkirim.';
+              ? context.tr(
+                  'Perangkat sedang offline. Hasil aman di perangkat dan dikirim otomatis saat kamu membuka game dengan internet.',
+                )
+              : context.tr('Hasil tersimpan di perangkat dan belum terkirim.');
         } else {
-          title = 'Semua hasil sudah terkirim';
-          body = 'Tidak ada hasil yang menunggu.';
+          title = context.tr('Semua hasil sudah terkirim');
+          body = context.tr('Tidak ada hasil yang menunggu.');
         }
 
         return SafeArea(
@@ -94,7 +107,9 @@ class _SyncSheet extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(body),
@@ -102,7 +117,9 @@ class _SyncSheet extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     state.lastError!,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
                   ),
                 ],
                 if (state.pending > 0 || state.blocked > 0) ...[
@@ -110,8 +127,11 @@ class _SyncSheet extends StatelessWidget {
                   FilledButton(
                     onPressed: state.syncing
                         ? null
-                        : () => context.read<GameSyncCubit>().sync(userId, manual: true),
-                    child: const Text('Kirim sekarang'),
+                        : () => context.read<GameSyncCubit>().sync(
+                            userId,
+                            manual: true,
+                          ),
+                    child: Text(context.tr('Kirim sekarang')),
                   ),
                 ],
               ],

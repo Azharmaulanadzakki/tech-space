@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/validators.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../widgets/app_snackbar.dart';
@@ -49,7 +50,7 @@ class _RegisterPageState extends State<RegisterPage> {
         showAppSnackBar(context, state.error!, isError: true);
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Buat Akun')),
+        appBar: AppBar(title: Text(context.tr('Buat Akun'))),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -63,7 +64,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     children: [
                       AppTextField(
                         controller: _nameCtrl,
-                        label: 'Nama lengkap',
+                        label: context.tr('Nama lengkap'),
                         icon: Icons.person_outline,
                         textInputAction: TextInputAction.next,
                         validator: (v) =>
@@ -72,7 +73,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       const SizedBox(height: 16),
                       AppTextField(
                         controller: _emailCtrl,
-                        label: 'Email',
+                        label: context.tr('Email'),
                         icon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
@@ -81,7 +82,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       const SizedBox(height: 16),
                       AppTextField(
                         controller: _passCtrl,
-                        label: 'Password',
+                        label: context.tr('Password'),
                         icon: Icons.lock_outline,
                         isPassword: true,
                         textInputAction: TextInputAction.next,
@@ -90,7 +91,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       const SizedBox(height: 16),
                       AppTextField(
                         controller: _confirmCtrl,
-                        label: 'Konfirmasi password',
+                        label: context.tr('Konfirmasi password'),
                         icon: Icons.lock_outline,
                         isPassword: true,
                         textInputAction: TextInputAction.done,
@@ -109,7 +110,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                   width: 20,
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Text('Daftar'),
+                              : Text(context.tr('Daftar')),
                         ),
                       ),
                     ],

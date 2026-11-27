@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 
 String _fmt(double v) =>
@@ -23,16 +24,16 @@ class ImprovementCard extends StatelessWidget {
     final String deltaText;
     if (delta == null) {
       deltaColor = Colors.blueGrey;
-      deltaText = 'Nilai pre-test tidak tersedia';
+      deltaText = context.tr('Nilai pre-test tidak tersedia');
     } else if (delta > 0) {
       deltaColor = Colors.green.shade700;
-      deltaText = 'Naik +${_fmt(delta)} poin';
+      deltaText = context.tr('Naik +{n} poin', {'n': _fmt(delta)});
     } else if (delta < 0) {
       deltaColor = Colors.red.shade700;
-      deltaText = 'Turun ${_fmt(delta)} poin';
+      deltaText = context.tr('Turun {n} poin', {'n': _fmt(delta)});
     } else {
       deltaColor = Colors.blueGrey;
-      deltaText = 'Nilai tidak berubah';
+      deltaText = context.tr('Nilai tidak berubah');
     }
 
     return Container(
@@ -46,16 +47,25 @@ class ImprovementCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Perkembangan Belajar',
-            style: theme.textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.bold),
+            context.tr('Perkembangan Belajar'),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 14),
           if (preScore != null) ...[
-            _ScoreBar(label: 'Pre-test', value: preScore, color: Colors.blueGrey),
+            _ScoreBar(
+              label: context.tr('Pre-test'),
+              value: preScore,
+              color: Colors.blueGrey,
+            ),
             const SizedBox(height: 10),
           ],
-          _ScoreBar(label: 'Post-test', value: post, color: AppColors.primary),
+          _ScoreBar(
+            label: context.tr('Post-test'),
+            value: post,
+            color: AppColors.primary,
+          ),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -70,8 +80,8 @@ class ImprovementCard extends StatelessWidget {
                   delta == null || delta == 0
                       ? Icons.remove
                       : delta > 0
-                          ? Icons.trending_up
-                          : Icons.trending_down,
+                      ? Icons.trending_up
+                      : Icons.trending_down,
                   size: 18,
                   color: deltaColor,
                 ),
@@ -130,8 +140,9 @@ class _ScoreBar extends StatelessWidget {
           child: Text(
             _fmt(value),
             textAlign: TextAlign.end,
-            style: theme.textTheme.labelLarge
-                ?.copyWith(fontWeight: FontWeight.bold),
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ],
@@ -160,10 +171,8 @@ class CourseCompletedBanner extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Selamat! Course ini sudah selesai 🎉',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
+              context.tr('Selamat! Course ini sudah selesai 🎉'),
+              style: Theme.of(context).textTheme.titleSmall
                   ?.copyWith(color: color, fontWeight: FontWeight.bold),
             ),
           ),

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'progress_weights.dart';
+
 class Course extends Equatable {
   const Course({
     required this.id,
@@ -12,6 +14,7 @@ class Course extends Equatable {
     this.objectives = const [],
     this.hasGame = false,
     this.missionIds = const [],
+    this.weights,
     this.isPublished = true,
   });
 
@@ -34,6 +37,9 @@ class Course extends Equatable {
   /// Misi simulasi milik course ini. Kosong berarti semua misi.
   final List<String> missionIds;
 
+  /// Bobot progress khusus course ini. Null berarti memakai bobot bawaan.
+  final ProgressWeights? weights;
+
   /// Course yang belum dipublikasikan tidak tampil untuk siswa.
   final bool isPublished;
 
@@ -49,6 +55,7 @@ class Course extends Equatable {
         objectives,
         hasGame,
         missionIds,
+        weights,
         isPublished,
       ];
 }

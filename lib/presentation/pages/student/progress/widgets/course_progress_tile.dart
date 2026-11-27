@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../domain/entities/course_item.dart';
 import '../../../../widgets/course_status_badge.dart';
@@ -9,7 +10,7 @@ class CourseProgressTile extends StatelessWidget {
 
   final CourseItem item;
   final VoidCallback? onTap;
-  
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -72,11 +73,17 @@ class CourseProgressTile extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _Mini(label: 'Pre-test', value: scoreText(pre)),
-                    _Mini(label: 'Post-test', value: scoreText(post)),
-                    _Mini(label: 'Peningkatan', value: deltaText(improvement)),
+                    _Mini(label: context.tr('Pre-test'), value: scoreText(pre)),
                     _Mini(
-                      label: 'Materi',
+                      label: context.tr('Post-test'),
+                      value: scoreText(post),
+                    ),
+                    _Mini(
+                      label: context.tr('Peningkatan'),
+                      value: deltaText(improvement),
+                    ),
+                    _Mini(
+                      label: context.tr('Materi'),
                       value: '${item.materialsDone}/${item.materialCount}',
                     ),
                   ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/game/game_models.dart';
 import '../../../../domain/game/missions.dart';
 import '../../../../domain/usecases/game/game_sync_usecases.dart';
@@ -38,10 +39,10 @@ class MissionPlayPage extends StatelessWidget {
 
     if (mission == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Misi')),
-        body: const EmptyView(
+        appBar: AppBar(title: Text(context.tr('Misi'))),
+        body: EmptyView(
           icon: Icons.sports_esports_outlined,
-          message: 'Misi tidak ditemukan.',
+          message: context.tr('Misi tidak ditemukan.'),
         ),
       );
     }
@@ -136,12 +137,12 @@ class _PlayView extends StatelessWidget {
           child: Column(
             children: [
               Expanded(flex: 5, child: _StageArea(mission: mission)),
-              const TabBar(
+              TabBar(
                 tabs: [
-                  Tab(text: 'Misi'),
-                  Tab(text: 'Pasang'),
-                  Tab(text: 'Kabel'),
-                  Tab(text: 'Logika'),
+                  Tab(text: context.tr('Misi')),
+                  Tab(text: context.tr('Pasang')),
+                  Tab(text: context.tr('Kabel')),
+                  Tab(text: context.tr('Logika')),
                 ],
               ),
               Expanded(flex: 6, child: _Panel(mission: mission)),
@@ -263,9 +264,15 @@ class _RunBar extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Terpasang ${session.circuit.installed.length}/$total · '
-                        'kabel ${session.circuit.wires.length}/$total · '
-                        '${session.rules.length} aturan',
+                        context.tr(
+                          'Terpasang {installed}/{total} · kabel {wired}/{total} · {rules} aturan',
+                          {
+                            'installed': session.circuit.installed.length,
+                            'total': total,
+                            'wired': session.circuit.wires.length,
+                            'rules': session.rules.length,
+                          },
+                        ),
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
@@ -276,7 +283,7 @@ class _RunBar extends StatelessWidget {
                       ),
                       onPressed: cubit.run,
                       icon: const Icon(Icons.play_arrow),
-                      label: const Text('Jalankan simulasi'),
+                      label: Text(context.tr('Jalankan simulasi')),
                     ),
                   ],
                 );
@@ -297,7 +304,10 @@ class _RunBar extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        'Detik $seconds / $duration',
+                        context.tr('Detik {s} / {d}', {
+                          's': seconds,
+                          'd': duration,
+                        }),
                         style: theme.textTheme.labelLarge,
                       ),
                       const Spacer(),
@@ -312,10 +322,10 @@ class _RunBar extends StatelessWidget {
                         ],
                         TextButton(
                           onPressed: cubit.skip,
-                          child: const Text('Lewati'),
+                          child: Text(context.tr('Lewati')),
                         ),
                       ] else
-                        const Text('Menampilkan hasil...'),
+                        Text(context.tr('Menampilkan hasil...')),
                     ],
                   ),
                 ],

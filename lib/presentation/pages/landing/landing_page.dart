@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../widgets/app_logo.dart';
 import 'widgets/feature_card.dart';
@@ -12,10 +13,26 @@ class LandingPage extends StatelessWidget {
   const LandingPage({super.key});
 
   static const _features = [
-    (Icons.menu_book, 'Course Terstruktur', 'Materi dari pengenalan komponen sampai troubleshooting.'),
-    (Icons.quiz, 'Pre-Test & Post-Test', 'Ukur peningkatan belajarmu di setiap course.'),
-    (Icons.memory, 'Simulasi 3D', 'Praktik merakit PC tanpa takut salah pasang.'),
-    (Icons.insights, 'Pantau Progress', 'Lihat nilai dan perkembangan belajarmu.'),
+    (
+      Icons.menu_book,
+      'Course Terstruktur',
+      'Materi dari pengenalan komponen sampai troubleshooting.',
+    ),
+    (
+      Icons.quiz,
+      'Pre-Test & Post-Test',
+      'Ukur peningkatan belajarmu di setiap course.',
+    ),
+    (
+      Icons.memory,
+      'Simulasi 3D',
+      'Praktikum berbasis game tanpa takut salah pasang.',
+    ),
+    (
+      Icons.insights,
+      'Pantau Progress',
+      'Lihat nilai dan perkembangan belajarmu.',
+    ),
   ];
 
   @override
@@ -35,15 +52,21 @@ class LandingPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('Preview Pembelajaran 3D',
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold)),
+                      Text(
+                        context.tr('Preview Pembelajaran 3D'),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       const Preview3dCard(),
                       const SizedBox(height: 32),
-                      Text('Fitur Utama',
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold)),
+                      Text(
+                        context.tr('Fitur Utama'),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       LayoutBuilder(
                         builder: (context, constraints) {
@@ -58,8 +81,8 @@ class LandingPage extends StatelessWidget {
                                   width: width,
                                   child: FeatureCard(
                                     icon: f.$1,
-                                    title: f.$2,
-                                    subtitle: f.$3,
+                                    title: context.tr(f.$2),
+                                    subtitle: context.tr(f.$3),
                                   ),
                                 ),
                             ],
@@ -69,7 +92,7 @@ class LandingPage extends StatelessWidget {
                       const SizedBox(height: 32),
                       FilledButton(
                         onPressed: () => context.push('/register'),
-                        child: const Text('Register'),
+                        child: Text(context.tr('Register')),
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton(
@@ -80,7 +103,7 @@ class LandingPage extends StatelessWidget {
                           ),
                         ),
                         onPressed: () => context.push('/login'),
-                        child: const Text('Login'),
+                        child: Text(context.tr('Login')),
                       ),
                       const SizedBox(height: 24),
                       Text(
@@ -136,15 +159,17 @@ class _Hero extends StatelessWidget {
                       ),
                       const Spacer(),
                       TextButton(
-                        style: TextButton.styleFrom(foregroundColor: Colors.white),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                        ),
                         onPressed: () => context.push('/login'),
-                        child: const Text('Login'),
+                        child: Text(context.tr('Login')),
                       ),
                     ],
                   ),
                   const SizedBox(height: 32),
                   Text(
-                    AppStrings.tagline,
+                    context.trRaw(AppStrings.tagline, AppStrings.taglineEn),
                     style: theme.textTheme.headlineSmall?.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -153,9 +178,15 @@ class _Hero extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    AppStrings.description,
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: Colors.white70, height: 1.5),
+                    context.trRaw(
+                      AppStrings.description,
+                      AppStrings.descriptionEn,
+                    ),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.white10.withAlpha(200),
+                      fontWeight: FontWeight(600),
+                      height: 1.5,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   FilledButton(
@@ -164,7 +195,7 @@ class _Hero extends StatelessWidget {
                       foregroundColor: AppColors.primary,
                     ),
                     onPressed: () => context.push('/register'),
-                    child: const Text('Mulai Belajar'),
+                    child: Text(context.tr('Mulai Belajar')),
                   ),
                 ],
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../injection_container.dart';
 import '../../blocs/ar/ar_cubits.dart';
 import '../../blocs/auth/auth_bloc.dart';
@@ -69,31 +70,31 @@ class _MainShellState extends State<MainShell> {
                 context.read<ArListCubit>().load();
               }
             },
-            destinations: const [
+            destinations: [
               NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: context.tr('Beranda'),
               ),
               NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book),
-                label: 'Course',
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book),
+                label: context.tr('Kursus'),
               ),
               NavigationDestination(
-                icon: Icon(Icons.insights_outlined),
-                selectedIcon: Icon(Icons.insights),
-                label: 'Progress',
+                icon: const Icon(Icons.insights_outlined),
+                selectedIcon: const Icon(Icons.insights),
+                label: context.tr('Progres'),
               ),
               NavigationDestination(
-                icon: Icon(Icons.view_in_ar_outlined),
-                selectedIcon: Icon(Icons.view_in_ar),
-                label: 'AR',
+                icon: const Icon(Icons.view_in_ar_outlined),
+                selectedIcon: const Icon(Icons.view_in_ar),
+                label: 'LAB',
               ),
               NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'Profile',
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person),
+                label: context.tr('Profil'),
               ),
             ],
           ),

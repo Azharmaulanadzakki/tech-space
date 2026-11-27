@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../domain/entities/course.dart';
+import '../../domain/entities/progress_weights.dart';
 
 class CourseModel extends Course {
   const CourseModel({
@@ -14,6 +15,7 @@ class CourseModel extends Course {
     super.objectives,
     super.hasGame,
     super.missionIds,
+    super.weights,
     super.isPublished,
   });
 
@@ -21,6 +23,8 @@ class CourseModel extends Course {
     DocumentSnapshot<Map<String, dynamic>> doc,
   ) {
     final d = doc.data() ?? <String, dynamic>{};
+    final rawWeights = d['progressWeights'];
+
     return CourseModel(
       id: doc.id,
       title: (d['title'] as String?) ?? '',
@@ -34,6 +38,10 @@ class CourseModel extends Course {
       hasGame: (d['hasGame'] as bool?) ?? false,
       missionIds:
           (d['missionIds'] as List?)?.whereType<String>().toList() ?? const [],
+      // Bobot yang rusak dianggap tidak ada, jadi course memakai bobot bawaan.
+      weights: rawWeights is Map
+          ? ProgressWeights.tryParse(Map<String, dynamic>.from(rawWeights))
+          : null,
       isPublished: (d['isPublished'] as bool?) ?? false,
     );
   }

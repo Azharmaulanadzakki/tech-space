@@ -12,6 +12,7 @@ import '../models/course_model.dart';
 import '../models/course_progress_model.dart';
 import '../models/quiz_test_model.dart';
 import '../models/user_model.dart';
+import '../../domain/entities/progress_weights.dart';
 
 /// Operasi Firestore khusus admin. Rules menolak semua operasi ini
 /// untuk akun yang bukan admin.
@@ -88,14 +89,41 @@ class AdminRemoteDataSource {
       'updatedAt': _now,
     };
 
+    final String id;
     if (c.id.isEmpty) {
       final ref = _col(FirestorePaths.courses).doc();
-      await ref.set({...data, 'createdAt': _now});
-      return ref.id;
+      await ref.set({
+        ...data,
+        if (c.weights != null) 'progressWeights': c.weights!.toMap(),
+        'createdAt': _now,
+      });
+      id = ref.id;
+    } else {
+      await _col(FirestorePaths.courses).doc(c.id).update({
+        ...data,
+        // Null berarti memakai bobot bawaan, jadi field khusus dihapus.
+        'progressWeights': c.weights == null
+            ? FieldValue.delete()
+            : c.weights!.toMap(),
+      });
+      id = c.id;
     }
 
-    await _col(FirestorePaths.courses).doc(c.id).update(data);
-    return c.id;
+    // Baca ulang dari server: memastikan bobot benar-benar tersimpan.
+    final saved = await _col(FirestorePaths.courses)
+        .doc(id)
+        .get(const GetOptions(source: Source.server));
+    final raw = saved.data()?['progressWeights'];
+    final stored = raw is Map
+        ? ProgressWeights.tryParse(Map<String, dynamic>.from(raw))
+        : null;
+
+    if (stored != c.weights) {
+      throw const Failure(
+        'Bobot course tidak tersimpan di server. Periksa koneksi dan Security Rules, lalu coba lagi.',
+      );
+    }
+    return id;
   }
 
   Future<void> setCoursePublished(String courseId, bool published) {

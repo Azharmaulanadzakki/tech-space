@@ -151,14 +151,14 @@ class _Content extends StatelessWidget {
                   value: scoreText(overview.averagePost),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: StatCard(
-                  icon: Icons.trending_up,
-                  label: 'Rata-rata peningkatan',
-                  value: deltaText(overview.averageImprovement),
-                ),
-              ),
+              // const SizedBox(width: 12),
+              // Expanded(
+              //   child: StatCard(
+              //     icon: Icons.trending_up,
+              //     label: 'Rata-rata peningkatan',
+              //     value: deltaText(overview.averageImprovement),
+              //   ),
+              // ),
             ],
           ),
         ),

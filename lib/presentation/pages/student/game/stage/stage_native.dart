@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../domain/game/game_models.dart';
 import '../../../../../domain/game/simulation_engine.dart';
 import '../../../../widgets/app_snackbar.dart';
@@ -96,8 +97,10 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
       if (!mounted || run != _run) return;
       if (missing.isNotEmpty) {
         _fail(
-          'Pustaka A-Frame belum terpasang di aplikasi (assets/ar/aframe.min.js). '
-          'Periksa berkas dan pubspec.yaml, lalu jalankan ulang flutter run.',
+          context.tr(
+            'Pustaka A-Frame belum terpasang di aplikasi (assets/ar/aframe.min.js). '
+            'Periksa berkas dan pubspec.yaml, lalu jalankan ulang flutter run.',
+          ),
         );
         return;
       }
@@ -120,10 +123,14 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
       if (!mounted || run != _run) return;
 
       _timeout = Timer(const Duration(seconds: 30), () {
-        if (!_ready) _fail('Panggung 3D tidak siap dalam 30 detik.');
+        if (!_ready) {
+          _fail(context.tr('Panggung 3D tidak siap dalam 30 detik.'));
+        }
       });
     } catch (e) {
-      if (mounted && run == _run) _fail('Gagal menyiapkan panggung 3D: $e');
+      if (mounted && run == _run) {
+        _fail(context.tr('Gagal menyiapkan panggung 3D: {e}', {'e': e}));
+      }
     }
   }
 
@@ -139,7 +146,11 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
               'webview error ${error.errorCode} ${error.description} (utama=${error.isForMainFrame})',
             );
             if (error.isForMainFrame ?? false) {
-              _fail('Halaman panggung gagal dimuat: ${error.description}.');
+              _fail(
+                context.tr('Halaman panggung gagal dimuat: {e}.', {
+                  'e': error.description,
+                }),
+              );
             }
           },
         ),
@@ -169,14 +180,20 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
       case 'webgl':
         if (decoded['ok'] == false) {
           _fail(
-            'WebGL tidak tersedia di WebView perangkat ini. Perbarui "Android System '
-            'WebView" dan Chrome lewat Play Store.',
+            context.tr(
+              'WebGL tidak tersedia di WebView perangkat ini. Perbarui "Android System '
+              'WebView" dan Chrome lewat Play Store.',
+            ),
           );
         }
       case 'libError':
-        _fail('A-Frame tidak aktif di halaman panggung.');
+        _fail(context.tr('A-Frame tidak aktif di halaman panggung.'));
       case 'sceneError':
-        _fail('Adegan 3D gagal dibuat: ${decoded['message'] ?? '-'}');
+        _fail(
+          context.tr('Adegan 3D gagal dibuat: {e}', {
+            'e': decoded['message'] ?? '-',
+          }),
+        );
       case 'ready':
         _timeout?.cancel();
         setState(() => _ready = true);
@@ -263,15 +280,20 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
 
   Future<void> _copyLogs() async {
     final text = StringBuffer()
-      ..writeln('Misi: ${widget.mission.id}')
-      ..writeln('Siap: $_ready')
+      ..writeln(context.tr('Misi: {id}', {'id': widget.mission.id}))
+      ..writeln(context.tr('Siap: {ready}', {'ready': _ready}))
       ..writeln('Error: ${_error ?? '-'}')
       ..writeln('--- log ---');
     for (final line in _logs) {
       text.writeln(line);
     }
     await Clipboard.setData(ClipboardData(text: text.toString()));
-    if (mounted) showAppSnackBar(context, 'Diagnosis disalin. Tempel ke chat.');
+    if (mounted) {
+      showAppSnackBar(
+        context,
+        context.tr('Diagnosis disalin. Tempel ke chat.'),
+      );
+    }
   }
 
   @override
@@ -286,18 +308,18 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
               : WebViewWidget(controller: controller),
         ),
         if (!_ready && _error == null)
-          const Positioned.fill(
+          Positioned.fill(
             child: ColoredBox(
-              color: Color(0xFF0F172A),
+              color: const Color(0xFF0F172A),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(color: Colors.white),
-                    SizedBox(height: 12),
+                    const CircularProgressIndicator(color: Colors.white),
+                    const SizedBox(height: 12),
                     Text(
-                      'Menyiapkan panggung 3D...',
-                      style: TextStyle(color: Colors.white),
+                      context.tr('Menyiapkan panggung 3D...'),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ],
                 ),
@@ -331,7 +353,7 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
                           _failedNotified = false;
                           unawaited(_start());
                         },
-                        child: const Text('Coba lagi'),
+                        child: Text(context.tr('Coba lagi')),
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
@@ -340,7 +362,7 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
                         ),
                         onPressed: _copyLogs,
                         icon: const Icon(Icons.copy),
-                        label: const Text('Salin diagnosis'),
+                        label: Text(context.tr('Salin diagnosis')),
                       ),
                     ],
                   ),
@@ -352,7 +374,7 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
           top: 4,
           right: 4,
           child: IconButton(
-            tooltip: 'Salin diagnosis',
+            tooltip: context.tr('Salin diagnosis'),
             icon: const Icon(Icons.bug_report_outlined, color: Colors.white70),
             onPressed: _copyLogs,
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../domain/entities/course_item.dart';
 import 'course_status_badge.dart';
 import 'course_thumbnail.dart';
@@ -64,11 +65,15 @@ class CourseCard extends StatelessWidget {
                         _Info(icon: Icons.signal_cellular_alt, text: course.level),
                         _Info(
                           icon: Icons.schedule,
-                          text: '${course.duration} menit',
+                          text: context.tr('{n} menit', {
+                            'n': course.duration,
+                          }),
                         ),
                         _Info(
                           icon: Icons.menu_book_outlined,
-                          text: '${item.materialCount} materi',
+                          text: context.tr('{n} materi', {
+                            'n': item.materialCount,
+                          }),
                         ),
                       ],
                     ),

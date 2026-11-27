@@ -16,8 +16,8 @@ class MarkMaterialCompletedUseCase {
   final SettingsRepository _settings;
   final ProgressCalculator _calculator;
 
-  /// Menandai satu materi selesai, menghitung ulang persentase,
-  /// lalu menyimpannya. Mengembalikan progress terbaru.
+  /// Menandai satu materi selesai, menghitung ulang persentase dengan bobot
+  /// course ini, lalu menyimpannya. Mengembalikan progress terbaru.
   Future<CourseProgress> call({
     required String userId,
     required Course course,
@@ -25,7 +25,7 @@ class MarkMaterialCompletedUseCase {
     required String materialId,
     CourseProgress? current,
   }) async {
-    final weights = await _settings.getProgressWeights();
+    final weights = course.weights ?? await _settings.getProgressWeights();
     final now = DateTime.now();
     final base = current ?? CourseProgress(courseId: course.id);
     final publishedIds = materials.map((m) => m.id).toSet();

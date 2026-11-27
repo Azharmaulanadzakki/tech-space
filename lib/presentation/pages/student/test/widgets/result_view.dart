@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../widgets/improvement_card.dart';
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/quiz_test.dart';
 import '../../../../../domain/entities/test_result.dart';
@@ -22,11 +23,14 @@ class ResultView extends StatelessWidget {
     final score = result.score;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Hasil ${type.label}')),
+      appBar: AppBar(title: Text(context.tr('Hasil {n}', {'n': type.label}))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          _ScoreCard(score: score, label: 'Nilai ${type.label}'),
+          _ScoreCard(
+            score: score,
+            label: context.tr('Nilai {n}', {'n': type.label}),
+          ),
           const SizedBox(height: 16),
           IntrinsicHeight(
             child: Row(
@@ -36,7 +40,7 @@ class ResultView extends StatelessWidget {
                   child: _Stat(
                     icon: Icons.check_circle_outline,
                     color: Colors.green.shade600,
-                    label: 'Benar',
+                    label: context.tr('Benar'),
                     value: '${result.correctCount}',
                   ),
                 ),
@@ -45,7 +49,7 @@ class ResultView extends StatelessWidget {
                   child: _Stat(
                     icon: Icons.cancel_outlined,
                     color: Colors.red.shade600,
-                    label: 'Salah',
+                    label: context.tr('Salah'),
                     value: '${result.wrongCount}',
                   ),
                 ),
@@ -54,7 +58,7 @@ class ResultView extends StatelessWidget {
                   child: _Stat(
                     icon: Icons.list_alt,
                     color: AppColors.primary,
-                    label: 'Total soal',
+                    label: context.tr('Total soal'),
                     value: '${result.items.length}',
                   ),
                 ),
@@ -81,14 +85,18 @@ class ResultView extends StatelessWidget {
               ),
               child: Text(
                 score < 60
-                    ? 'Tidak apa-apa, ini baru awal. Pelajari materinya, lalu ukur peningkatanmu di post-test.'
-                    : 'Pengetahuan awalmu sudah baik. Tetap pelajari materinya untuk memperdalam.',
+                    ? context.tr(
+                        'Tidak apa-apa, ini baru awal. Pelajari materinya, lalu ukur peningkatanmu di post-test.',
+                      )
+                    : context.tr(
+                        'Pengetahuan awalmu sudah baik. Tetap pelajari materinya untuk memperdalam.',
+                      ),
               ),
             ),
           ],
           const SizedBox(height: 24),
           Text(
-            'Pembahasan',
+            context.tr('Pembahasan'),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -105,7 +113,7 @@ class ResultView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: FilledButton(
             onPressed: () => context.pop(),
-            child: const Text('Kembali ke Course'),
+            child: Text(context.tr('Kembali ke Course')),
           ),
         ),
       ),
@@ -171,7 +179,7 @@ class _ScoreCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'dari skala 0 sampai 100',
+                  context.tr('dari skala 0 sampai 100'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.white70,
                   ),
@@ -240,13 +248,13 @@ class _ReviewCard extends StatelessWidget {
     final String badge;
     final Color badgeColor;
     if (!item.isAnswered) {
-      badge = 'Tidak dijawab';
+      badge = context.tr('Tidak dijawab');
       badgeColor = Colors.blueGrey;
     } else if (item.isCorrect) {
-      badge = 'Benar';
+      badge = context.tr('Benar');
       badgeColor = Colors.green.shade700;
     } else {
-      badge = 'Salah';
+      badge = context.tr('Salah');
       badgeColor = Colors.red.shade700;
     }
 
@@ -263,7 +271,7 @@ class _ReviewCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Soal $number',
+                context.tr('Soal {n}', {'n': number}),
                 style: theme.textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -317,7 +325,7 @@ class _ReviewCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pembahasan',
+                    context.tr('Pembahasan'),
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: AppColors.primary,
                       fontWeight: FontWeight.bold,

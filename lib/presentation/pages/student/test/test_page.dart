@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/entities/quiz_test.dart';
 import '../../../../injection_container.dart';
 import '../../../blocs/auth/auth_bloc.dart';
@@ -24,8 +25,9 @@ class TestPage extends StatelessWidget {
     final uid = context.read<AuthBloc>().state.user?.uid ?? '';
 
     return BlocProvider(
-      create: (_) => sl<TestBloc>()
-        ..add(TestOpened(userId: uid, courseId: courseId, type: type)),
+      create: (_) =>
+          sl<TestBloc>()
+            ..add(TestOpened(userId: uid, courseId: courseId, type: type)),
       child: _TestView(userId: uid, courseId: courseId, type: type),
     );
   }
@@ -74,7 +76,7 @@ class _TestView extends StatelessWidget {
                 title: type.label,
                 child: EmptyView(
                   icon: Icons.quiz_outlined,
-                  message: state.message ?? 'Test belum tersedia.',
+                  message: state.message ?? context.tr('Test belum tersedia.'),
                 ),
               );
 
@@ -82,7 +84,7 @@ class _TestView extends StatelessWidget {
               return _Shell(
                 title: type.label,
                 child: ErrorView(
-                  message: state.message ?? 'Gagal memuat test.',
+                  message: state.message ?? context.tr('Gagal memuat test.'),
                   onRetry: () => bloc.add(
                     TestOpened(userId: userId, courseId: courseId, type: type),
                   ),
@@ -114,13 +116,17 @@ class _TestView extends StatelessWidget {
                 canPop: false,
                 child: _Shell(
                   title: type.label,
-                  child: const Center(
+                  child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        CircularProgressIndicator(),
-                        SizedBox(height: 16),
-                        Text('Mengirim jawaban dan menghitung nilai...'),
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 16),
+                        Text(
+                          context.tr(
+                            'Mengirim jawaban dan menghitung nilai...',
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -144,6 +150,9 @@ class _Shell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: Text(title)), body: child);
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: child,
+    );
   }
 }

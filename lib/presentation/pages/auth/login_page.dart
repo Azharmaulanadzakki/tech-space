@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/validators.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../widgets/app_snackbar.dart';
@@ -59,7 +60,7 @@ class _LoginPageState extends State<LoginPage> {
                       const Center(child: AppLogo(size: 72)),
                       const SizedBox(height: 16),
                       Text(
-                        'Selamat Datang',
+                        context.tr('Selamat Datang'),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -67,14 +68,14 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Masuk untuk melanjutkan belajar',
+                        context.tr('Masuk untuk melanjutkan belajar'),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 32),
                       AppTextField(
                         controller: _emailCtrl,
-                        label: 'Email',
+                        label: context.tr('Email'),
                         icon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
@@ -83,7 +84,7 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(height: 16),
                       AppTextField(
                         controller: _passCtrl,
-                        label: 'Password',
+                        label: context.tr('Password'),
                         icon: Icons.lock_outline,
                         isPassword: true,
                         textInputAction: TextInputAction.done,
@@ -94,7 +95,7 @@ class _LoginPageState extends State<LoginPage> {
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: () => context.push('/forgot-password'),
-                          child: const Text('Lupa password?'),
+                          child: Text(context.tr('Lupa password?')),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -110,17 +111,17 @@ class _LoginPageState extends State<LoginPage> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Text('Masuk'),
+                              : Text(context.tr('Masuk')),
                         ),
                       ),
                       const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text('Belum punya akun?'),
+                          Text(context.tr('Belum punya akun?')),
                           TextButton(
                             onPressed: () => context.push('/register'),
-                            child: const Text('Daftar'),
+                            child: Text(context.tr('Daftar')),
                           ),
                         ],
                       ),

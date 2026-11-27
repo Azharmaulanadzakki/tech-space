@@ -105,22 +105,22 @@ class _Content extends StatelessWidget {
           enabled: supported,
           onTap: () => context.push('/ar/${item.id}/view'),
         ),
-        const SizedBox(height: 12),
-        _ModeTile(
-          icon: Icons.view_in_ar,
-          title: 'AR tanpa marker',
-          subtitle: 'Letakkan model di meja atau lantai. Butuh HP yang mendukung ARCore.',
-          enabled: supported,
-          onTap: () async {
-            final error = await launchSceneViewer(
-              modelUrl: item.modelUrl,
-              title: item.title,
-            );
-            if (error != null && context.mounted) {
-              showAppSnackBar(context, error, isError: true);
-            }
-          },
-        ),
+        // const SizedBox(height: 12),
+        // _ModeTile(
+        //   icon: Icons.view_in_ar,
+        //   title: 'AR tanpa marker',
+        //   subtitle: 'Letakkan model di meja atau lantai. Butuh HP yang mendukung ARCore.',
+        //   enabled: supported,
+        //   onTap: () async {
+        //     final error = await launchSceneViewer(
+        //       modelUrl: item.modelUrl,
+        //       title: item.title,
+        //     );
+        //     if (error != null && context.mounted) {
+        //       showAppSnackBar(context, error, isError: true);
+        //     }
+        //   },
+        // ),
         const SizedBox(height: 12),
         _ModeTile(
           icon: Icons.center_focus_strong,

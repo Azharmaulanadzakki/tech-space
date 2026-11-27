@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../domain/entities/progress_overview.dart';
@@ -16,12 +17,16 @@ class HistoryList extends StatelessWidget {
     return Column(
       children: [
         for (var i = 0; i < entries.length; i++)
-          _row(entries[i], isLast: i == entries.length - 1),
+          _row(context, entries[i], isLast: i == entries.length - 1),
       ],
     );
   }
 
-  Widget _row(HistoryEntry entry, {required bool isLast}) {
+  Widget _row(
+    BuildContext context,
+    HistoryEntry entry, {
+    required bool isLast,
+  }) {
     final IconData icon;
     final Color color;
     final String title;
@@ -30,19 +35,23 @@ class HistoryList extends StatelessWidget {
       case HistoryType.courseStarted:
         icon = Icons.play_circle_outline;
         color = AppColors.primary;
-        title = 'Memulai course';
+        title = context.tr('Memulai course');
       case HistoryType.preTest:
         icon = Icons.quiz_outlined;
         color = AppColors.primary;
-        title = 'Pre-test selesai · Nilai ${scoreText(entry.score)}';
+        title = context.tr('Pre-test selesai · Nilai {n}', {
+          'n': scoreText(entry.score),
+        });
       case HistoryType.postTest:
         icon = Icons.fact_check_outlined;
         color = AppColors.primary;
-        title = 'Post-test selesai · Nilai ${scoreText(entry.score)}';
+        title = context.tr('Post-test selesai · Nilai {n}', {
+          'n': scoreText(entry.score),
+        });
       case HistoryType.courseCompleted:
         icon = Icons.emoji_events;
         color = Colors.green.shade700;
-        title = 'Course selesai';
+        title = context.tr('Course selesai');
     }
 
     return TimelineRow(

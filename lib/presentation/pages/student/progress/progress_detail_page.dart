@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../domain/entities/course_item.dart';
@@ -42,7 +44,7 @@ class _View extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Progress Course')),
+      appBar: AppBar(title: Text(context.tr('Progress Course'))),
       body: BlocBuilder<ProgressBloc, ProgressState>(
         builder: (context, state) {
           final overview = state.overview;
@@ -50,41 +52,42 @@ class _View extends StatelessWidget {
           if (overview == null) {
             if (state.status == ProgressStatus.failure) {
               return ErrorView(
-                message: state.error ?? 'Gagal memuat progress.',
+                message: state.error ?? context.tr('Gagal memuat progress.'),
                 onRetry: () => _reload(context),
               );
             }
             return const LoadingView();
           }
 
-          final matches =
-              overview.items.where((i) => i.course.id == courseId).toList();
+          final matches = overview.items
+              .where((i) => i.course.id == courseId)
+              .toList();
           if (matches.isEmpty) {
-            return const EmptyView(
+            return EmptyView(
               icon: Icons.school_outlined,
-              message: 'Course tidak tersedia.',
+              message: context.tr('Course tidak tersedia.'),
             );
           }
 
           final item = matches.first;
-          final entries =
-              overview.history.where((h) => h.courseId == courseId).toList();
+          final entries = overview.history
+              .where((h) => h.courseId == courseId)
+              .toList();
 
           return RefreshIndicator(
             onRefresh: () async {
               final bloc = context.read<ProgressBloc>();
               _reload(context);
-              await bloc.stream
-                  .firstWhere((s) => s.status != ProgressStatus.loading);
+              await bloc.stream.firstWhere(
+                (s) => s.status != ProgressStatus.loading,
+              );
             },
             child: _Content(
               item: item,
               entries: entries,
-              onOpenCourse: () => context
-                  .push('/course/$courseId')
-                  .then((_) {
-                    if (context.mounted) _reload(context);
-                  }),
+              onOpenCourse: () => context.push('/course/$courseId').then((_) {
+                if (context.mounted) _reload(context);
+              }),
             ),
           );
         },
@@ -119,12 +122,13 @@ class _Content extends StatelessWidget {
       children: [
         Text(
           course.title,
-          style: theme.textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.bold),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
-          '${course.level} · ${course.duration} menit',
+          '${course.level} · ${context.tr('{n} menit', {'n': course.duration})}',
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
@@ -137,7 +141,7 @@ class _Content extends StatelessWidget {
               Expanded(
                 child: StatCard(
                   icon: Icons.quiz_outlined,
-                  label: 'Pre-test',
+                  label: context.tr('Pre-test'),
                   value: scoreText(pre),
                 ),
               ),
@@ -145,7 +149,7 @@ class _Content extends StatelessWidget {
               Expanded(
                 child: StatCard(
                   icon: Icons.fact_check_outlined,
-                  label: 'Post-test',
+                  label: context.tr('Post-test'),
                   value: scoreText(post),
                 ),
               ),
@@ -153,7 +157,7 @@ class _Content extends StatelessWidget {
               Expanded(
                 child: StatCard(
                   icon: Icons.trending_up,
-                  label: 'Peningkatan',
+                  label: context.tr('Peningkatan'),
                   value: deltaText(improvement),
                 ),
               ),
@@ -172,19 +176,20 @@ class _Content extends StatelessWidget {
         ],
         const SizedBox(height: 24),
         Text(
-          'Perjalanan Belajar',
-          style: theme.textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.bold),
+          context.tr('Perjalanan Belajar'),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 12),
-        CourseTimeline(steps: _buildSteps(item, entries)),
+        CourseTimeline(steps: _buildSteps(context, item, entries)),
         const SizedBox(height: 24),
         FilledButton(
           onPressed: onOpenCourse,
           child: Text(
             item.status == CourseStatus.notStarted
-                ? 'Mulai Course'
-                : 'Buka Course',
+                ? context.tr('Mulai Course')
+                : context.tr('Buka Course'),
           ),
         ),
       ],
@@ -192,7 +197,11 @@ class _Content extends StatelessWidget {
   }
 }
 
-List<TimelineStep> _buildSteps(CourseItem item, List<HistoryEntry> entries) {
+List<TimelineStep> _buildSteps(
+  BuildContext context,
+  CourseItem item,
+  List<HistoryEntry> entries,
+) {
   final p = item.progress;
 
   DateTime? timeOf(HistoryType type) {
@@ -208,55 +217,67 @@ List<TimelineStep> _buildSteps(CourseItem item, List<HistoryEntry> entries) {
       item.materialCount > 0 && item.materialsDone >= item.materialCount;
   final lock = item.postTestLock;
 
+  // Aktivitas berbobot 0 tidak ditampilkan, kecuali sudah pernah dikerjakan.
+  final showPre = item.weights.preTest > 0 || preDone;
+  final showPost = item.weights.postTest > 0 || postDone;
+
   final String postSubtitle;
   if (postDone) {
-    postSubtitle = 'Nilai ${scoreText(p?.postTestScore)}';
+    postSubtitle = context.tr('Nilai {n}', {'n': scoreText(p?.postTestScore)});
   } else if (lock != PostTestLock.none) {
-    postSubtitle = lock.message;
+    postSubtitle = context.tr(lock.message);
   } else {
-    postSubtitle = 'Belum dikerjakan';
+    postSubtitle = context.tr('Belum dikerjakan');
   }
 
   return [
     TimelineStep(
-      title: 'Memulai course',
-      subtitle: p?.startedAt != null ? 'Sudah dimulai' : 'Belum dimulai',
+      title: context.tr('Memulai course'),
+      subtitle: p?.startedAt != null
+          ? context.tr('Sudah dimulai')
+          : context.tr('Belum dimulai'),
       done: p?.startedAt != null,
       time: p?.startedAt,
     ),
+    if (showPre)
+      TimelineStep(
+        title: context.tr('Pre-test'),
+        subtitle: preDone
+            ? context.tr('Nilai {n}', {'n': scoreText(p?.preTestScore)})
+            : context.tr('Belum dikerjakan'),
+        done: preDone,
+        time: timeOf(HistoryType.preTest),
+      ),
     TimelineStep(
-      title: 'Pre-test',
-      subtitle: preDone
-          ? 'Nilai ${scoreText(p?.preTestScore)}'
-          : 'Belum dikerjakan',
-      done: preDone,
-      time: timeOf(HistoryType.preTest),
-    ),
-    TimelineStep(
-      title: 'Materi',
+      title: context.tr('Materi'),
       subtitle: item.materialCount == 0
-          ? 'Belum ada materi'
-          : '${item.materialsDone} dari ${item.materialCount} materi selesai',
+          ? context.tr('Belum ada materi')
+          : context.tr('{a} dari {b} materi selesai', {
+              'a': item.materialsDone,
+              'b': item.materialCount,
+            }),
       done: materialsDone,
     ),
     if (item.course.hasGame)
       TimelineStep(
-        title: 'Simulasi 3D',
-        subtitle:
-            (p?.gameCompleted ?? false) ? 'Simulasi selesai' : 'Belum dimainkan',
+        title: context.tr('Simulasi 3D'),
+        subtitle: (p?.gameCompleted ?? false)
+            ? context.tr('Simulasi selesai')
+            : context.tr('Belum dimainkan'),
         done: p?.gameCompleted ?? false,
       ),
+    if (showPost)
+      TimelineStep(
+        title: context.tr('Post-test'),
+        subtitle: postSubtitle,
+        done: postDone,
+        time: timeOf(HistoryType.postTest),
+      ),
     TimelineStep(
-      title: 'Post-test',
-      subtitle: postSubtitle,
-      done: postDone,
-      time: timeOf(HistoryType.postTest),
-    ),
-    TimelineStep(
-      title: 'Course selesai',
+      title: context.tr('Course selesai'),
       subtitle: item.status == CourseStatus.completed
-          ? 'Selamat, course ini sudah selesai'
-          : 'Selesaikan semua langkah di atas',
+          ? context.tr('Selamat, course ini sudah selesai')
+          : context.tr('Selesaikan semua langkah di atas'),
       done: item.status == CourseStatus.completed,
       time: p?.completedAt,
     ),
@@ -298,8 +319,9 @@ class _HeaderCard extends StatelessWidget {
                 ),
                 Text(
                   '${item.percentage}%',
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -310,9 +332,10 @@ class _HeaderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Progress Course',
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  context.tr('Progress Course'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 CourseStatusBadge(status: item.status),
@@ -353,19 +376,25 @@ class _MaterialsCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Materi',
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  context.tr('Materi'),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               Text(
                 total == 0 ? '-' : '$done / $total',
-                style: theme.textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               if (complete) ...[
                 const SizedBox(width: 6),
-                Icon(Icons.check_circle, size: 20, color: Colors.green.shade600),
+                Icon(
+                  Icons.check_circle,
+                  size: 20,
+                  color: Colors.green.shade600,
+                ),
               ],
             ],
           ),
@@ -406,18 +435,24 @@ class _GameCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Simulasi 3D',
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              context.tr('Simulasi 3D'),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-          Icon(done ? Icons.check_circle : Icons.hourglass_empty,
-              size: 20, color: color),
+          Icon(
+            done ? Icons.check_circle : Icons.hourglass_empty,
+            size: 20,
+            color: color,
+          ),
           const SizedBox(width: 6),
           Text(
-            done ? 'Selesai' : 'Belum',
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: color, fontWeight: FontWeight.w600),
+            done ? context.tr('Selesai') : context.tr('Belum'),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
