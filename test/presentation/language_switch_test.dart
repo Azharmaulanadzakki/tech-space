@@ -9,9 +9,7 @@ import 'package:smk_tkj_lms/domain/settings/language_store.dart';
 import 'package:smk_tkj_lms/presentation/blocs/language/language_cubit.dart';
 
 class _MemoryStore implements LanguageStore {
-  _MemoryStore([this.saved = AppLanguage.indonesian]);
-
-  AppLanguage saved;
+  AppLanguage saved = AppLanguage.indonesian;
   int saveCount = 0;
 
   @override
@@ -44,9 +42,7 @@ Widget _harness(LanguageCubit cubit) {
               children: [
                 Text(context.tr('Keluar')),
                 Text(context.tr('Beranda')),
-                Text(
-                  context.tr('{n} komponen · {m} kabel', {'n': 2, 'm': 3}),
-                ),
+                Text(context.tr('{n} komponen · {m} kabel', {'n': 2, 'm': 3})),
               ],
             ),
           ),
@@ -59,7 +55,9 @@ Widget _harness(LanguageCubit cubit) {
 void main() {
   tearDown(() => L10n.use(AppLanguage.indonesian));
 
-  testWidgets('teks di layar ikut berganti saat bahasa dipilih', (tester) async {
+  testWidgets('teks di layar ikut berganti saat bahasa dipilih', (
+    tester,
+  ) async {
     final store = _MemoryStore();
     final cubit = LanguageCubit(store);
     addTearDown(cubit.close);

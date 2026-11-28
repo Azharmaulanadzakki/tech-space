@@ -1,17 +1,24 @@
+// ignore_for_file: prefer_initializing_formals
+
+import '../../core/l10n/l10n.dart';
 import 'circuit_models.dart';
 import 'circuit_program.dart';
 
 class CircuitTemplate {
   const CircuitTemplate({
     required this.id,
-    required this.title,
-    required this.description,
+    required String title,
+    required String description,
     required this.build,
-  });
+  }) : _title = title,
+       _description = description;
 
   final String id;
-  final String title;
-  final String description;
+  final String _title;
+  final String _description;
+
+  String get title => L10n.t(_title);
+  String get description => L10n.t(_description);
 
   /// Membuat salinan baru dengan ID dan nama yang diberikan.
   final CircuitDoc Function(String docId, String name) build;
@@ -164,8 +171,7 @@ final List<CircuitTemplate> circuitTemplates = [
   CircuitTemplate(
     id: 'esp32-blink',
     title: 'ESP32: LED berkedip',
-    description:
-        'GPIO14 menyalakan LED lewat resistor 330 Ω. Program blok membuat LED berkedip setiap 0,5 detik.',
+    description: 'GPIO14 menyalakan LED lewat resistor 330 Ω. Program blok membuat LED berkedip setiap 0,5 detik.',
     build: (id, name) {
       var doc = CircuitDoc(id: id, name: name)
           .addPart(
@@ -198,8 +204,7 @@ final List<CircuitTemplate> circuitTemplates = [
   CircuitTemplate(
     id: 'esp32-switch',
     title: 'ESP32: saklar ke GPIO',
-    description:
-        'Saklar menghubungkan 3V3 ke GPIO4. Program blok menyalakan LED di GPIO14 selama saklar tertutup.',
+    description: 'Saklar menghubungkan 3V3 ke GPIO4. Program blok menyalakan LED di GPIO14 selama saklar tertutup.',
     build: (id, name) {
       var doc = CircuitDoc(id: id, name: name)
           .addPart(

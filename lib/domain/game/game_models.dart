@@ -1,3 +1,6 @@
+// ignore_for_file: prefer_initializing_formals
+
+import '../../core/l10n/l10n.dart';
 import 'logic_blocks.dart';
 
 /// Jenis pin pada papan kontrol (ESP32 virtual).
@@ -16,9 +19,9 @@ enum EnvVar { temperature, light, motion }
 
 extension EnvVarX on EnvVar {
   String get label => switch (this) {
-    EnvVar.temperature => 'Suhu',
-    EnvVar.light => 'Cahaya',
-    EnvVar.motion => 'Gerakan',
+    EnvVar.temperature => L10n.t('Suhu'),
+    EnvVar.light => L10n.t('Cahaya'),
+    EnvVar.motion => L10n.t('Gerakan'),
   };
 
   String get unit => switch (this) {
@@ -33,10 +36,10 @@ enum SlotKind { sensor, ceiling, wall, door }
 
 extension SlotKindX on SlotKind {
   String get label => switch (this) {
-    SlotKind.sensor => 'Dudukan sensor',
-    SlotKind.ceiling => 'Plafon',
-    SlotKind.wall => 'Dinding',
-    SlotKind.door => 'Pintu',
+    SlotKind.sensor => L10n.t('Dudukan sensor'),
+    SlotKind.ceiling => L10n.t('Plafon'),
+    SlotKind.wall => L10n.t('Dinding'),
+    SlotKind.door => L10n.t('Pintu'),
   };
 }
 
@@ -52,13 +55,13 @@ enum DeviceKind {
 
 extension DeviceKindX on DeviceKind {
   String get label => switch (this) {
-    DeviceKind.tempSensor => 'Sensor Suhu (DHT22)',
-    DeviceKind.motionSensor => 'Sensor Gerak (PIR)',
-    DeviceKind.lightSensor => 'Sensor Cahaya (LDR)',
-    DeviceKind.lamp => 'Lampu',
-    DeviceKind.fan => 'Kipas',
-    DeviceKind.buzzer => 'Buzzer Alarm',
-    DeviceKind.doorLock => 'Kunci Pintu (Servo)',
+    DeviceKind.tempSensor => L10n.t('Sensor Suhu (DHT22)'),
+    DeviceKind.motionSensor => L10n.t('Sensor Gerak (PIR)'),
+    DeviceKind.lightSensor => L10n.t('Sensor Cahaya (LDR)'),
+    DeviceKind.lamp => L10n.t('Lampu'),
+    DeviceKind.fan => L10n.t('Kipas'),
+    DeviceKind.buzzer => L10n.t('Buzzer Alarm'),
+    DeviceKind.doorLock => L10n.t('Kunci Pintu (Servo)'),
   };
 
   bool get isSensor =>
@@ -96,11 +99,11 @@ extension DeviceKindX on DeviceKind {
   };
 
   String stateLabel(bool on) => switch (this) {
-    DeviceKind.lamp => on ? 'Menyala' : 'Mati',
-    DeviceKind.fan => on ? 'Berputar' : 'Mati',
-    DeviceKind.buzzer => on ? 'Berbunyi' : 'Diam',
-    DeviceKind.doorLock => on ? 'Terkunci' : 'Terbuka',
-    _ => on ? 'Aktif' : 'Nonaktif',
+    DeviceKind.lamp => L10n.t(on ? 'Menyala' : 'Mati'),
+    DeviceKind.fan => L10n.t(on ? 'Berputar' : 'Mati'),
+    DeviceKind.buzzer => L10n.t(on ? 'Berbunyi' : 'Diam'),
+    DeviceKind.doorLock => L10n.t(on ? 'Terkunci' : 'Terbuka'),
+    _ => L10n.t(on ? 'Aktif' : 'Nonaktif'),
   };
 }
 
@@ -117,11 +120,13 @@ class DeviceItem {
 
 /// Tempat memasang perangkat di ruangan.
 class MountSlot {
-  const MountSlot(this.id, this.kind, this.label);
+  const MountSlot(this.id, this.kind, String label) : _label = label;
 
   final String id;
   final SlotKind kind;
-  final String label;
+  final String _label;
+
+  String get label => L10n.t(_label);
 }
 
 /// Pin pada papan kontrol.
@@ -177,17 +182,22 @@ class Scenario {
 sealed class Objective {
   const Objective({
     required this.id,
-    required this.title,
+    required String title,
     required this.points,
-    required this.hint,
-  });
+    required String hint,
+  }) : _title = title,
+       _hint = hint;
 
   final String id;
-  final String title;
+  final String _title;
   final int points;
 
+  String get title => L10n.t(_title);
+
   /// Petunjuk yang ditampilkan jika objektif gagal.
-  final String hint;
+  final String _hint;
+
+  String get hint => L10n.t(_hint);
 }
 
 /// Semua perangkat sudah terpasang dan terhubung ke pin.
@@ -258,9 +268,9 @@ class MissionDefinition {
   const MissionDefinition({
     required this.id,
     required this.order,
-    required this.title,
-    required this.goal,
-    required this.initialState,
+    required String title,
+    required String goal,
+    required String initialState,
     required this.devices,
     required this.slots,
     required this.scenario,
@@ -268,17 +278,25 @@ class MissionDefinition {
     required this.reference,
     this.pins = defaultBoardPins,
     this.initialOn = const {},
-  });
+  }) : _title = title,
+       _goal = goal,
+       _initialState = initialState;
 
   final String id;
   final int order;
-  final String title;
+  final String _title;
+
+  String get title => L10n.t(_title);
 
   /// Tujuan misi, tampil di awal.
-  final String goal;
+  final String _goal;
+
+  String get goal => L10n.t(_goal);
 
   /// Kondisi awal rumah, tampil di awal.
-  final String initialState;
+  final String _initialState;
+
+  String get initialState => L10n.t(_initialState);
   final List<DeviceItem> devices;
   final List<MountSlot> slots;
   final List<PinSpec> pins;
@@ -317,18 +335,24 @@ class MissionDefinition {
     void checkUnique(String what, Iterable<String> ids) {
       final seen = <String>{};
       for (final id in ids) {
-        if (!seen.add(id)) problems.add('$what ganda: $id');
+        if (!seen.add(id)) {
+          problems.add(L10n.t('{what} ganda: {id}', {'what': what, 'id': id}));
+        }
       }
     }
 
-    checkUnique('Perangkat', devices.map((d) => d.id));
-    checkUnique('Dudukan', slots.map((s) => s.id));
-    checkUnique('Pin', pins.map((p) => p.id));
-    checkUnique('Objektif', objectives.map((o) => o.id));
+    checkUnique(L10n.t('Perangkat'), devices.map((d) => d.id));
+    checkUnique(L10n.t('Dudukan'), slots.map((s) => s.id));
+    checkUnique(L10n.t('Pin'), pins.map((p) => p.id));
+    checkUnique(L10n.t('Objektif'), objectives.map((o) => o.id));
 
     final total = objectives.fold<int>(0, (sum, o) => sum + o.points);
     if (total != 100) {
-      problems.add('Total poin objektif harus 100 (sekarang $total).');
+      problems.add(
+        L10n.t('Total poin objektif harus 100 (sekarang {total}).', {
+          'total': total,
+        }),
+      );
     }
 
     for (final o in objectives) {
@@ -336,15 +360,22 @@ class MissionDefinition {
         final device = deviceById(o.deviceId);
         if (device == null || !device.kind.isActuator) {
           problems.add(
-            'Objektif ${o.id}: perangkat keluaran ${o.deviceId} tidak ada.',
+            L10n.t('Objektif {id}: perangkat keluaran {device} tidak ada.', {
+              'id': o.id,
+              'device': o.deviceId,
+            }),
           );
         }
         if (o.fromSec > o.toSec || o.toSec > scenario.durationSec) {
-          problems.add('Objektif ${o.id}: rentang waktu tidak valid.');
+          problems.add(
+            L10n.t('Objektif {id}: rentang waktu tidak valid.', {'id': o.id}),
+          );
         }
       } else if (o is EnvBoundObjective) {
         if (o.fromSec > o.toSec || o.toSec > scenario.durationSec) {
-          problems.add('Objektif ${o.id}: rentang waktu tidak valid.');
+          problems.add(
+            L10n.t('Objektif {id}: rentang waktu tidak valid.', {'id': o.id}),
+          );
         }
       }
     }

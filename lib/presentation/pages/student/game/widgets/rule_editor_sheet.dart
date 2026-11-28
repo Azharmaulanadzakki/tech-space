@@ -312,11 +312,15 @@ class _RuleEditorSheetState extends State<RuleEditorSheet> {
                         segments: [
                           ButtonSegment(
                             value: true,
-                            label: Text(kind?.stateLabel(true) ?? 'ON'),
+                            label: Text(
+                              context.tr(kind?.stateLabel(true) ?? 'ON'),
+                            ),
                           ),
                           ButtonSegment(
                             value: false,
-                            label: Text(kind?.stateLabel(false) ?? 'OFF'),
+                            label: Text(
+                              context.tr(kind?.stateLabel(false) ?? 'OFF'),
+                            ),
                           ),
                         ],
                         selected: {act.on},

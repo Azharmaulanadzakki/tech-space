@@ -47,7 +47,7 @@ class _ProgressPageState extends State<ProgressPage> {
           if (overview == null) {
             if (state.status == ProgressStatus.failure) {
               return ErrorView(
-                message: state.error ?? context.tr('Gagal memuat progress.'),
+                message: context.tr(state.error ?? 'Gagal memuat progress.'),
                 onRetry: _load,
               );
             }
@@ -74,7 +74,7 @@ class _ProgressPageState extends State<ProgressPage> {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  'Progress',
+                  context.tr('Progres'),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),

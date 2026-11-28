@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../core/l10n/l10n.dart';
 import 'circuit.dart';
 import 'game_models.dart';
 import 'logic_blocks.dart';
@@ -206,7 +207,7 @@ class SimulationEngine {
 
     for (final rule in rules) {
       if (rule.conditions.isEmpty) {
-        out.add('Ada aturan tanpa kondisi. Aturan itu diabaikan.');
+        out.add(L10n.t('Ada aturan tanpa kondisi. Aturan itu diabaikan.'));
         continue;
       }
 
@@ -214,15 +215,23 @@ class SimulationEngine {
         final d = devices[c.deviceId];
         if (d == null) {
           out.add(
-            'Kondisi memakai perangkat yang tidak dikenal (${c.deviceId}).',
+            L10n.t('Kondisi memakai perangkat yang tidak dikenal ({id}).', {
+              'id': c.deviceId,
+            }),
           );
         } else if (!d.kind.isSensor) {
           out.add(
-            '${d.displayName} bukan sensor, jadi tidak bisa dipakai sebagai kondisi.',
+            L10n.t(
+              '{name} bukan sensor, jadi tidak bisa dipakai sebagai kondisi.',
+              {'name': d.displayName},
+            ),
           );
         } else if (!live(d.id)) {
           out.add(
-            '${d.displayName} belum terpasang atau belum terhubung, kondisinya dianggap salah.',
+            L10n.t(
+              '{name} belum terpasang atau belum terhubung, kondisinya dianggap salah.',
+              {'name': d.displayName},
+            ),
           );
         }
       }
@@ -231,15 +240,22 @@ class SimulationEngine {
         final d = devices[a.deviceId];
         if (d == null) {
           out.add(
-            'Perintah memakai perangkat yang tidak dikenal (${a.deviceId}).',
+            L10n.t('Perintah memakai perangkat yang tidak dikenal ({id}).', {
+              'id': a.deviceId,
+            }),
           );
         } else if (!d.kind.isActuator) {
           out.add(
-            '${d.displayName} adalah sensor, tidak bisa diberi perintah.',
+            L10n.t('{name} adalah sensor, tidak bisa diberi perintah.', {
+              'name': d.displayName,
+            }),
           );
         } else if (!live(d.id)) {
           out.add(
-            '${d.displayName} belum terpasang atau belum terhubung, perintahnya diabaikan.',
+            L10n.t(
+              '{name} belum terpasang atau belum terhubung, perintahnya diabaikan.',
+              {'name': d.displayName},
+            ),
           );
         }
       }

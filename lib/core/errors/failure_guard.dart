@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 
+import '../l10n/l10n.dart';
 import 'failures.dart';
 
 /// Membungkus operasi Firebase: timeout dan error teknis
@@ -15,17 +16,25 @@ Future<T> guardFirebase<T>(
   } on Failure {
     rethrow;
   } on TimeoutException {
-    throw const Failure('Koneksi terlalu lama. Periksa internet lalu coba lagi.');
+    throw Failure(
+      L10n.t('Koneksi terlalu lama. Periksa internet lalu coba lagi.'),
+    );
   } on FirebaseException catch (e) {
     switch (e.code) {
       case 'permission-denied':
-        throw const Failure('Akses ditolak oleh Firestore. Periksa Security Rules.');
+        throw Failure(
+          L10n.t('Akses ditolak oleh Firestore. Periksa Security Rules.'),
+        );
       case 'unavailable':
-        throw const Failure('Server tidak dapat dijangkau. Periksa internet kamu.');
+        throw Failure(
+          L10n.t('Server tidak dapat dijangkau. Periksa internet kamu.'),
+        );
       default:
-        throw Failure('Terjadi kesalahan database (${e.code}).');
+        throw Failure(
+          L10n.t('Terjadi kesalahan database ({code}).', {'code': e.code}),
+        );
     }
   } catch (_) {
-    throw const Failure('Terjadi kesalahan tak terduga. Coba lagi.');
+    throw Failure(L10n.t('Terjadi kesalahan tak terduga. Coba lagi.'));
   }
 }

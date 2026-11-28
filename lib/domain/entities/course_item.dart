@@ -1,6 +1,6 @@
-
 import 'package:equatable/equatable.dart';
 
+import '../../core/l10n/l10n.dart';
 import 'course.dart';
 import 'course_progress.dart';
 import 'progress_weights.dart';
@@ -16,11 +16,11 @@ extension PostTestLockX on PostTestLock {
       case PostTestLock.none:
         return '';
       case PostTestLock.preTest:
-        return 'Kerjakan pre-test dulu';
+        return L10n.t('Kerjakan pre-test dulu');
       case PostTestLock.materials:
-        return 'Selesaikan semua materi dulu';
+        return L10n.t('Selesaikan semua materi dulu');
       case PostTestLock.game:
-        return 'Selesaikan simulasi 3D dulu';
+        return L10n.t('Selesaikan simulasi 3D dulu');
     }
   }
 }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/game/circuit.dart';
 import '../../../domain/game/game_models.dart';
 import '../../../domain/game/game_session.dart';
@@ -61,7 +62,7 @@ class GameHomeCubit extends Cubit<GameHomeState> {
       emit(
         state.copyWith(
           status: GameLoadStatus.failure,
-          error: 'Gagal memuat progres game. Coba lagi.',
+          error: L10n.t('Gagal memuat progres game. Coba lagi.'),
         ),
       );
     }
@@ -117,12 +118,14 @@ class RunOutcome extends Equatable {
   /// Teks status penyimpanan untuk lembar hasil.
   String get statusText {
     if (saveError != null) return saveError!;
-    if (!saved && !queued) return 'Menyimpan hasil...';
-    if (synced) return 'Hasil tersimpan dan terkirim ke server.';
+    if (!saved && !queued) return L10n.t('Menyimpan hasil...');
+    if (synced) return L10n.t('Hasil tersimpan dan terkirim ke server.');
     if (queued) {
-      return 'Hasil tersimpan di perangkat dan akan dikirim ke server saat online.';
+      return L10n.t(
+        'Hasil tersimpan di perangkat dan akan dikirim ke server saat online.',
+      );
     }
-    return 'Hasil tersimpan di perangkat ini.';
+    return L10n.t('Hasil tersimpan di perangkat ini.');
   }
 
   @override
@@ -274,7 +277,10 @@ class GameSessionCubit extends Cubit<GameSessionState> {
       }
     }
     if (occupant != null) {
-      _apply(session.uninstall(occupant), okNotice: 'Perangkat dilepas.');
+      _apply(
+        session.uninstall(occupant),
+        okNotice: L10n.t('Perangkat dilepas.'),
+      );
       return;
     }
 
@@ -282,7 +288,9 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     if (selected == null) {
       emit(
         state.copyWith(
-          notice: 'Pilih perangkat di tab Pasang dulu, lalu ketuk dudukannya.',
+          notice: L10n.t(
+            'Pilih perangkat di tab Pasang dulu, lalu ketuk dudukannya.',
+          ),
         ),
       );
       return;
@@ -378,7 +386,9 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     if (state.session.circuit.installed.isEmpty) {
       emit(
         state.copyWith(
-          notice: 'Pasang minimal satu perangkat dulu sebelum menjalankan simulasi.',
+          notice: L10n.t(
+            'Pasang minimal satu perangkat dulu sebelum menjalankan simulasi.',
+          ),
           noticeIsError: true,
         ),
       );
@@ -495,9 +505,11 @@ class GameSessionCubit extends Cubit<GameSessionState> {
 
     String? problem;
     if (submission.record == null && !submission.queued) {
-      problem = 'Hasil belum tersimpan di perangkat.';
+      problem = L10n.t('Hasil belum tersimpan di perangkat.');
     } else if (!submission.queued) {
-      problem = 'Hasil tersimpan di perangkat, tetapi belum masuk antrean pengiriman.';
+      problem = L10n.t(
+        'Hasil tersimpan di perangkat, tetapi belum masuk antrean pengiriman.',
+      );
     }
 
     emit(

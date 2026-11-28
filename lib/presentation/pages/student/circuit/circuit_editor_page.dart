@@ -51,7 +51,11 @@ class _EditorViewState extends State<_EditorView> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.tr('Ganti nama proyek')),
-        content: TextField(controller: controller, autofocus: true, maxLength: 40),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 40,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -88,7 +92,11 @@ class _EditorViewState extends State<_EditorView> {
       listener: (context, state) {
         final message = state.notice ?? state.error;
         if (message != null) {
-          showAppSnackBar(context, message, isError: state.noticeIsError || state.error != null);
+          showAppSnackBar(
+            context,
+            message,
+            isError: state.noticeIsError || state.error != null,
+          );
         }
       },
       builder: (context, state) {
@@ -100,7 +108,7 @@ class _EditorViewState extends State<_EditorView> {
             appBar: AppBar(title: const Text('Circuit Designer')),
             body: state.status == EditorStatus.failure
                 ? ErrorView(
-                    message: state.error ?? 'Gagal membuka proyek.',
+                    message: state.error ?? context.tr('Gagal membuka proyek.'),
                     onRetry: cubit.load,
                   )
                 : const LoadingView(),
@@ -114,7 +122,9 @@ class _EditorViewState extends State<_EditorView> {
               children: [
                 Text(doc.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text(
-                  state.saved ? context.tr('Tersimpan') : context.tr('Menyimpan...'),
+                  state.saved
+                      ? context.tr('Tersimpan')
+                      : context.tr('Menyimpan...'),
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
               ],
@@ -123,12 +133,16 @@ class _EditorViewState extends State<_EditorView> {
               IconButton(
                 tooltip: context.tr('Urungkan'),
                 icon: const Icon(Icons.undo),
-                onPressed: state.canUndo && !state.simulating ? cubit.undo : null,
+                onPressed: state.canUndo && !state.simulating
+                    ? cubit.undo
+                    : null,
               ),
               IconButton(
                 tooltip: context.tr('Ulangi'),
                 icon: const Icon(Icons.redo),
-                onPressed: state.canRedo && !state.simulating ? cubit.redo : null,
+                onPressed: state.canRedo && !state.simulating
+                    ? cubit.redo
+                    : null,
               ),
               IconButton(
                 tooltip: state.simulating
@@ -136,7 +150,9 @@ class _EditorViewState extends State<_EditorView> {
                     : context.tr('Mulai simulasi'),
                 icon: Icon(
                   state.simulating ? Icons.stop_circle : Icons.play_circle,
-                  color: state.simulating ? Colors.red.shade700 : Colors.green.shade700,
+                  color: state.simulating
+                      ? Colors.red.shade700
+                      : Colors.green.shade700,
                   size: 30,
                 ),
                 onPressed: () => cubit.setSimulating(!state.simulating),
@@ -189,7 +205,10 @@ class _EditorViewState extends State<_EditorView> {
                 Container(
                   width: double.infinity,
                   color: Colors.orange.withAlpha(40),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: Text(
                     context.tr('Ketuk pin tujuan untuk menyambungkan kabel.'),
                   ),

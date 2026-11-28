@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/usecases/game/game_sync_usecases.dart';
 
 class GameSyncState extends Equatable {
@@ -90,7 +91,7 @@ class GameSyncCubit extends Cubit<GameSyncState> {
       emit(
         state.copyWith(
           syncing: false,
-          lastError: 'Gagal menyinkronkan hasil. Coba lagi.',
+          lastError: L10n.t('Gagal menyinkronkan hasil. Coba lagi.'),
         ),
       );
     }

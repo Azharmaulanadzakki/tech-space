@@ -166,7 +166,10 @@ class ResultSheet extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(w, style: theme.textTheme.bodySmall),
+                          child: Text(
+                            context.tr(w),
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ),
                       ],
                     ),
@@ -174,7 +177,7 @@ class ResultSheet extends StatelessWidget {
               ],
               const SizedBox(height: 12),
               Text(
-                outcome.statusText,
+                context.tr(outcome.statusText),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: outcome.saveError != null

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/l10n.dart';
 import '../../domain/entities/quiz_test.dart';
 import '../../domain/game/course_game.dart';
 import '../../presentation/blocs/auth/auth_bloc.dart';
@@ -65,7 +65,7 @@ GoRouter createRouter({
     initialLocation: '/splash',
     refreshListenable: refreshListenable,
     errorBuilder: (context, state) => Scaffold(
-      appBar: AppBar(title: const Text('Halaman tidak ditemukan')),
+      appBar: AppBar(title: Text(context.tr('Halaman tidak ditemukan'))),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -75,13 +75,13 @@ GoRouter createRouter({
               const Icon(Icons.link_off, size: 56),
               const SizedBox(height: 12),
               Text(
-                'Alamat ${state.uri} tidak dikenal.',
+                context.tr('Alamat {uri} tidak dikenal.', {'uri': state.uri}),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => context.go('/home'),
-                child: const Text('Ke beranda'),
+                child: Text(context.tr('Ke beranda')),
               ),
             ],
           ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// Placeholder preview simulasi 3D.
 /// Nanti ganti isi Stack dengan screenshot game:
@@ -33,23 +33,15 @@ class Preview3dCard extends StatelessWidget {
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Icon(
-                    Icons.developer_board,
-                    color: Colors.white,
-                    size: 44,
-                  ),
+                  Icon(Icons.developer_board, color: Colors.white, size: 44),
                   Icon(Icons.memory, color: Colors.white, size: 44),
                   Icon(Icons.storage, color: Colors.white, size: 44),
-                  Icon(
-                    Icons.power_settings_new,
-                    color: Colors.white,
-                    size: 44,
-                  ),
+                  Icon(Icons.power_settings_new, color: Colors.white, size: 44),
                 ],
               ),
               const SizedBox(height: 16),
               Text(
-                'Simulasi Perakitan IoT',
+                context.tr('Simulasi Perakitan IoT'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/entities/user_entity.dart';
 import '../../../domain/usecases/auth/auth_usecases.dart';
 
@@ -16,12 +17,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required RegisterUseCase register,
     required SignOutUseCase signOut,
     required SendPasswordResetUseCase sendPasswordReset,
-  })  : _watchAuthState = watchAuthState,
-        _signIn = signIn,
-        _register = register,
-        _signOut = signOut,
-        _sendPasswordReset = sendPasswordReset,
-        super(const AuthState()) {
+  }) : _watchAuthState = watchAuthState,
+       _signIn = signIn,
+       _register = register,
+       _signOut = signOut,
+       _sendPasswordReset = sendPasswordReset,
+       super(const AuthState()) {
     on<AuthStarted>(_onStarted);
     on<AuthLoginRequested>(_onLogin);
     on<AuthRegisterRequested>(_onRegister);
@@ -57,7 +58,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
   }
 
-  Future<void> _onLogin(AuthLoginRequested event, Emitter<AuthState> emit) async {
+  Future<void> _onLogin(
+    AuthLoginRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(state.copyWith(isLoading: true));
     try {
       await _signIn(email: event.email, password: event.password);
@@ -84,7 +88,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  Future<void> _onLogout(AuthLogoutRequested event, Emitter<AuthState> emit) async {
+  Future<void> _onLogout(
+    AuthLogoutRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     try {
       await _signOut();
     } on Failure catch (f) {
@@ -99,7 +106,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(state.copyWith(isLoading: true));
     try {
       await _sendPasswordReset(event.email);
-      emit(state.copyWith(isLoading: false, info: AppStrings.passwordResetSent));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          info: L10n.t(AppStrings.passwordResetSent),
+        ),
+      );
     } on Failure catch (f) {
       emit(state.copyWith(isLoading: false, error: f.message));
     }

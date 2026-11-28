@@ -4,10 +4,8 @@ import 'package:smk_tkj_lms/core/l10n/catalog_en.dart';
 import 'package:smk_tkj_lms/core/l10n/l10n.dart';
 
 /// Semua penanda `{nama}` di dalam sebuah teks.
-Set<String> _markers(String text) => RegExp(r'\{(\w+)\}')
-    .allMatches(text)
-    .map((m) => m.group(1)!)
-    .toSet();
+Set<String> _markers(String text) =>
+    RegExp(r'\{(\w+)\}').allMatches(text).map((m) => m.group(1)!).toSet();
 
 void main() {
   setUp(() => L10n.use(AppLanguage.indonesian));
@@ -29,7 +27,10 @@ void main() {
 
     test('teks yang belum ada di katalog tetap tampil apa adanya', () {
       L10n.use(AppLanguage.english);
-      expect(L10n.t('Teks yang belum diterjemahkan'), 'Teks yang belum diterjemahkan');
+      expect(
+        L10n.t('Teks yang belum diterjemahkan'),
+        'Teks yang belum diterjemahkan',
+      );
     });
 
     test('penanda diisi menurut argumen', () {
@@ -71,6 +72,12 @@ void main() {
         'Post-test',
         'Edit',
         'Reset',
+        'LED',
+        'ESP32',
+        'ON',
+        'OFF',
+        'Pin {n} {level}',
+        'Marker: {n}',
       };
       final same = englishCatalog.entries
           .where((e) => e.key == e.value)

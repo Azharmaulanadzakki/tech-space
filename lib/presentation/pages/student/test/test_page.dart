@@ -61,7 +61,7 @@ class _TestView extends StatelessWidget {
     return BlocListener<TestBloc, TestState>(
       listenWhen: (prev, curr) => curr.error != null,
       listener: (context, state) =>
-          showAppSnackBar(context, state.error!, isError: true),
+          showAppSnackBar(context, context.tr(state.error!), isError: true),
       child: BlocBuilder<TestBloc, TestState>(
         buildWhen: _shouldRebuild,
         builder: (context, state) {
@@ -76,7 +76,7 @@ class _TestView extends StatelessWidget {
                 title: type.label,
                 child: EmptyView(
                   icon: Icons.quiz_outlined,
-                  message: state.message ?? context.tr('Test belum tersedia.'),
+                  message: context.tr(state.message ?? 'Test belum tersedia.'),
                 ),
               );
 
@@ -84,7 +84,7 @@ class _TestView extends StatelessWidget {
               return _Shell(
                 title: type.label,
                 child: ErrorView(
-                  message: state.message ?? context.tr('Gagal memuat test.'),
+                  message: context.tr(state.message ?? 'Gagal memuat test.'),
                   onRetry: () => bloc.add(
                     TestOpened(userId: userId, courseId: courseId, type: type),
                   ),

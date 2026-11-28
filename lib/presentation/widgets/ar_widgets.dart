@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/entities/ar_item.dart';
 
@@ -42,7 +43,7 @@ Future<void> showMarkerDialog(BuildContext context, ArItem item) {
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('Marker: ${item.title}'),
+      title: Text(ctx.tr('Marker: {n}', {'n': item.title})),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -58,18 +59,22 @@ Future<void> showMarkerDialog(BuildContext context, ArItem item) {
                     height: 160,
                     child: Center(child: CircularProgressIndicator()),
                   ),
-                  errorWidget: (context, url, error) => const SizedBox(
+                  errorWidget: (context, url, error) => SizedBox(
                     height: 160,
-                    child: Center(child: Text('Gambar marker gagal dimuat.')),
+                    child: Center(
+                      child: Text(ctx.tr('Gambar marker gagal dimuat.')),
+                    ),
                   ),
                 ),
               )
             else
-              const Text('Gambar marker belum tersedia.'),
+              Text(ctx.tr('Gambar marker belum tersedia.')),
             const SizedBox(height: 12),
-            const Text(
-              'Arahkan kamera HP ke gambar ini. Tampilkan di layar lain atau '
-              'cetak, pastikan seluruh gambar terlihat dan pencahayaan cukup.',
+            Text(
+              ctx.tr(
+                'Arahkan kamera HP ke gambar ini. Tampilkan di layar lain atau '
+                'cetak, pastikan seluruh gambar terlihat dan pencahayaan cukup.',
+              ),
             ),
           ],
         ),
@@ -77,7 +82,7 @@ Future<void> showMarkerDialog(BuildContext context, ArItem item) {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Tutup'),
+          child: Text(ctx.tr('Tutup')),
         ),
       ],
     ),
@@ -88,12 +93,12 @@ Future<void> showCreditDialog(BuildContext context, ArItem item) {
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Kredit model 3D'),
+      title: Text(ctx.tr('Kredit model 3D')),
       content: SelectableText(item.credit),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Tutup'),
+          child: Text(ctx.tr('Tutup')),
         ),
       ],
     ),

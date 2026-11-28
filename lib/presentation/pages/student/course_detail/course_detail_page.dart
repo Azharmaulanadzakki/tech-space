@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -59,7 +60,7 @@ class _CourseDetailView extends StatelessWidget {
           if (detail == null) {
             if (state.status == CourseDetailStatus.failure) {
               return ErrorView(
-                message: state.error ?? 'Gagal memuat course.',
+                message: state.error ?? context.tr('Gagal memuat course.'),
                 onRetry: () => _reload(context),
               );
             }
@@ -139,19 +140,23 @@ class _DetailContent extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '${course.level} · ${course.duration} menit · ${item.materialCount} materi',
+                context.tr('{level} · {duration} menit · {count} materi', {
+                  'level': course.level,
+                  'duration': course.duration,
+                  'count': item.materialCount,
+                }),
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 20),
 
               // Deskripsi
-              const _SectionTitle('Deskripsi'),
+              _SectionTitle(context.tr('Deskripsi')),
               Text(course.description, style: theme.textTheme.bodyMedium),
 
               // Tujuan pembelajaran
               if (course.objectives.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                const _SectionTitle('Tujuan Pembelajaran'),
+                _SectionTitle(context.tr('Tujuan Pembelajaran')),
                 for (final o in course.objectives)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -172,7 +177,7 @@ class _DetailContent extends StatelessWidget {
 
               // Progress
               const SizedBox(height: 24),
-              const _SectionTitle('Progress'),
+              _SectionTitle(context.tr('Progres')),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -206,8 +211,14 @@ class _DetailContent extends StatelessWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        _MiniStat(label: context.tr('Pre-test'), value: _fmt(pre)),
-                        _MiniStat(label: context.tr('Post-test'), value: _fmt(post)),
+                        _MiniStat(
+                          label: context.tr('Pre-test'),
+                          value: _fmt(pre),
+                        ),
+                        _MiniStat(
+                          label: context.tr('Post-test'),
+                          value: _fmt(post),
+                        ),
                         _MiniStat(
                           label: context.tr('Peningkatan'),
                           value: improvement == null
@@ -227,13 +238,13 @@ class _DetailContent extends StatelessWidget {
               // Pre-test
               if (showPre) ...[
                 const SizedBox(height: 24),
-                const _SectionTitle('Pre-Test'),
+                _SectionTitle(context.tr('Pre-Test')),
                 ActivityTile(
                   icon: Icons.quiz_outlined,
                   title: context.tr('Pre-Test'),
                   subtitle: preDone
-                      ? 'Nilai: ${_fmt(pre)}'
-                      : 'Ukur pengetahuan awalmu',
+                      ? context.tr('Nilai: {n}', {'n': _fmt(pre)})
+                      : context.tr('Ukur pengetahuan awalmu'),
                   state: preDone ? ActivityState.done : ActivityState.available,
                   onTap: () => context
                       .push('/course/${course.id}/test/pre')
@@ -243,7 +254,9 @@ class _DetailContent extends StatelessWidget {
 
               // Materi
               const SizedBox(height: 24),
-              _SectionTitle('Materi (${detail.materials.length})'),
+              _SectionTitle(
+                context.tr('Materi ({n})', {'n': detail.materials.length}),
+              ),
               if (detail.materials.isEmpty)
                 Text(context.tr('Belum ada materi untuk course ini.'))
               else
@@ -264,13 +277,19 @@ class _DetailContent extends StatelessWidget {
               // Game
               if (course.hasGame) ...[
                 const SizedBox(height: 14),
-                const _SectionTitle('Simulasi 3D'),
+                _SectionTitle(context.tr('Simulasi 3D')),
                 ActivityTile(
                   icon: Icons.home_work_outlined,
                   title: context.tr('Simulasi Smart Home (IoT)'),
                   subtitle: gameDone
-                      ? 'Simulasi selesai${progress?.gameScore == null ? '' : ' · nilai ${_fmt(progress?.gameScore)}'}'
-                      : 'Rakit, sambung kabel, dan program rumah pintar',
+                      ? progress?.gameScore == null
+                            ? context.tr('Simulasi selesai')
+                            : context.tr('Simulasi selesai · nilai {n}', {
+                                'n': _fmt(progress?.gameScore),
+                              })
+                      : context.tr(
+                          'Rakit, sambung kabel, dan program rumah pintar',
+                        ),
                   state: gameDone
                       ? ActivityState.done
                       : ActivityState.available,
@@ -283,15 +302,15 @@ class _DetailContent extends StatelessWidget {
               // Post-test
               if (showPost) ...[
                 const SizedBox(height: 24),
-                const _SectionTitle('Post-Test'),
+                _SectionTitle(context.tr('Post-Test')),
                 ActivityTile(
                   icon: Icons.fact_check_outlined,
                   title: context.tr('Post-Test'),
                   subtitle: postDone
-                      ? 'Nilai: ${_fmt(post)}'
+                      ? context.tr('Nilai: {n}', {'n': _fmt(post)})
                       : postUnlocked
-                      ? 'Ukur peningkatan belajarmu'
-                      : lock.message,
+                      ? context.tr('Ukur peningkatan belajarmu')
+                      : context.tr(lock.message),
                   state: postDone
                       ? ActivityState.done
                       : postUnlocked
@@ -299,7 +318,7 @@ class _DetailContent extends StatelessWidget {
                       : ActivityState.locked,
                   onTap: () {
                     if (!postUnlocked && !postDone) {
-                      _soon(context, '${lock.message}.');
+                      _soon(context, '${context.tr(lock.message)}.');
                       return;
                     }
                     context

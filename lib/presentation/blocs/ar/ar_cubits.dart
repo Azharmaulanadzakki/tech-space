@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/entities/ar_item.dart';
 import '../../../domain/usecases/ar/ar_usecases.dart';
 
@@ -57,7 +58,7 @@ class ArListCubit extends Cubit<ArListState> {
       emit(
         state.copyWith(
           status: ArLoadStatus.failure,
-          error: 'Gagal memuat model AR. Coba lagi.',
+          error: L10n.t('Gagal memuat model AR. Coba lagi.'),
         ),
       );
     }
@@ -98,9 +99,9 @@ class ArItemCubit extends Cubit<ArItemState> {
     } catch (_) {
       if (isClosed) return;
       emit(
-        const ArItemState(
+        ArItemState(
           status: ArLoadStatus.failure,
-          error: 'Gagal memuat model AR. Coba lagi.',
+          error: L10n.t('Gagal memuat model AR. Coba lagi.'),
         ),
       );
     }

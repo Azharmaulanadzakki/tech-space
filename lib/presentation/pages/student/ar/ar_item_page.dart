@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/ar_item.dart';
 import '../../../../injection_container.dart';
 import '../../../blocs/ar/ar_cubits.dart';
-import '../../../widgets/app_snackbar.dart';
 import '../../../widgets/ar_widgets.dart';
 import '../../../widgets/state_views.dart';
 import 'ar_viewer_entry.dart';
@@ -22,7 +22,7 @@ class ArItemPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<ArItemCubit>()..load(itemId),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Model AR')),
+        appBar: AppBar(title: Text(context.tr('Model AR'))),
         body: BlocBuilder<ArItemCubit, ArItemState>(
           builder: (context, state) {
             final item = state.item;
@@ -30,7 +30,7 @@ class ArItemPage extends StatelessWidget {
             if (item == null) {
               if (state.status == ArLoadStatus.failure) {
                 return ErrorView(
-                  message: state.error ?? 'Gagal memuat model AR.',
+                  message: state.error ?? context.tr('Gagal memuat model AR.'),
                   onRetry: () => context.read<ArItemCubit>().load(itemId),
                 );
               }
@@ -80,7 +80,7 @@ class _Content extends StatelessWidget {
                   if (item.credit.isNotEmpty)
                     TextButton(
                       onPressed: () => showCreditDialog(context, item),
-                      child: const Text('Kredit model'),
+                      child: Text(context.tr('Kredit model')),
                     ),
                 ],
               ),
@@ -96,12 +96,14 @@ class _Content extends StatelessWidget {
               color: Colors.orange.withAlpha(30),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text('AR hanya tersedia di aplikasi Android.'),
+            child: Text(context.tr('AR hanya tersedia di aplikasi Android.')),
           ),
         _ModeTile(
           icon: Icons.threed_rotation,
-          title: 'Lihat 3D',
-          subtitle: 'Putar dan zoom model. Tanpa kamera dan tanpa marker.',
+          title: context.tr('Lihat 3D'),
+          subtitle: context.tr(
+            'Putar dan zoom model. Tanpa kamera dan tanpa marker.',
+          ),
           enabled: supported,
           onTap: () => context.push('/ar/${item.id}/view'),
         ),
@@ -124,10 +126,12 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 12),
         _ModeTile(
           icon: Icons.center_focus_strong,
-          title: 'AR marker (eksperimental)',
+          title: context.tr('AR marker (eksperimental)'),
           subtitle: hasMarker
-              ? 'Arahkan kamera ke gambar marker. Paling bergantung pada kualitas gambar dan HP.'
-              : 'Model ini belum punya marker.',
+              ? context.tr(
+                  'Arahkan kamera ke gambar marker. Paling bergantung pada kualitas gambar dan HP.',
+                )
+              : context.tr('Model ini belum punya marker.'),
           enabled: supported && hasMarker,
           onTap: () => context.push('/ar/${item.id}/marker'),
         ),
@@ -136,7 +140,7 @@ class _Content extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => showMarkerDialog(context, item),
             icon: const Icon(Icons.image_outlined),
-            label: const Text('Lihat gambar marker'),
+            label: Text(context.tr('Lihat gambar marker')),
           ),
         ],
       ],

@@ -2,11 +2,10 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../../../core/l10n/l10n.dart';
+
 class PdfMaterialView extends StatefulWidget {
-  const PdfMaterialView({
-    super.key,
-    required this.url,
-  });
+  const PdfMaterialView({super.key, required this.url});
 
   final String url;
 
@@ -24,8 +23,7 @@ class _PdfMaterialViewState extends State<PdfMaterialView> {
     super.initState();
 
     final pdfUrl = Uri.encodeComponent(widget.url);
-    final viewerUrl =
-        'https://docs.google.com/gview?embedded=1&url=$pdfUrl';
+    final viewerUrl = 'https://docs.google.com/gview?embedded=1&url=$pdfUrl';
 
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -50,7 +48,9 @@ class _PdfMaterialViewState extends State<PdfMaterialView> {
             if (error.isForMainFrame == true && mounted) {
               setState(() {
                 _isLoading = false;
-                _error = 'Gagal memuat PDF: ${error.description}';
+                _error = L10n.t('Gagal memuat PDF: {error}', {
+                  'error': error.description,
+                });
               });
             }
           },
@@ -65,8 +65,7 @@ class _PdfMaterialViewState extends State<PdfMaterialView> {
 
     if (oldWidget.url != widget.url) {
       final pdfUrl = Uri.encodeComponent(widget.url);
-      final viewerUrl =
-          'https://docs.google.com/gview?embedded=1&url=$pdfUrl';
+      final viewerUrl = 'https://docs.google.com/gview?embedded=1&url=$pdfUrl';
 
       setState(() {
         _isLoading = true;
@@ -80,9 +79,7 @@ class _PdfMaterialViewState extends State<PdfMaterialView> {
   @override
   Widget build(BuildContext context) {
     if (widget.url.trim().isEmpty) {
-      return const Center(
-        child: Text('URL PDF belum tersedia.'),
-      );
+      return Center(child: Text(context.tr('URL PDF belum tersedia.')));
     }
 
     return Stack(
@@ -94,15 +91,9 @@ class _PdfMaterialViewState extends State<PdfMaterialView> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.picture_as_pdf_outlined,
-                    size: 48,
-                  ),
+                  const Icon(Icons.picture_as_pdf_outlined, size: 48),
                   const SizedBox(height: 12),
-                  Text(
-                    _error!,
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(_error!, textAlign: TextAlign.center),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: () {
@@ -117,7 +108,7 @@ class _PdfMaterialViewState extends State<PdfMaterialView> {
 
                       _controller.loadRequest(Uri.parse(viewerUrl));
                     },
-                    child: const Text('Coba Lagi'),
+                    child: Text(context.tr('Coba Lagi')),
                   ),
                 ],
               ),
@@ -126,9 +117,7 @@ class _PdfMaterialViewState extends State<PdfMaterialView> {
         else
           WebViewWidget(controller: _controller),
         if (_isLoading && _error == null)
-          const Center(
-            child: CircularProgressIndicator(),
-          ),
+          const Center(child: CircularProgressIndicator()),
       ],
     );
   }

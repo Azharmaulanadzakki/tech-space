@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../core/constants/firestore_paths.dart';
 import '../../core/errors/failures.dart';
+import '../../core/l10n/l10n.dart';
 import '../models/course_material_model.dart';
 import '../models/course_model.dart';
 
@@ -48,11 +49,13 @@ class CourseRemoteDataSourceImpl implements CourseRemoteDataSource {
 
   @override
   Future<CourseModel> getCourseById(String courseId) async {
-    final snap =
-        await _db.collection(FirestorePaths.courses).doc(courseId).get();
+    final snap = await _db
+        .collection(FirestorePaths.courses)
+        .doc(courseId)
+        .get();
     final data = snap.data();
     if (!snap.exists || data == null || data['isPublished'] != true) {
-      throw const Failure('Course tidak tersedia.');
+      throw Failure(L10n.t('Course tidak tersedia.'));
     }
     return CourseModel.fromFirestore(snap);
   }

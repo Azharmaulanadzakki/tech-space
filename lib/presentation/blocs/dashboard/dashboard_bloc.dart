@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/entities/dashboard_data.dart';
 import '../../../domain/usecases/course/get_dashboard_data.dart';
 
@@ -26,10 +27,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     } on Failure catch (f) {
       emit(state.copyWith(status: DashboardStatus.failure, error: f.message));
     } catch (_) {
-      emit(state.copyWith(
-        status: DashboardStatus.failure,
-        error: 'Gagal memuat dashboard. Coba lagi.',
-      ));
+      emit(
+        state.copyWith(
+          status: DashboardStatus.failure,
+          error: L10n.t('Gagal memuat dashboard. Coba lagi.'),
+        ),
+      );
     }
   }
 }

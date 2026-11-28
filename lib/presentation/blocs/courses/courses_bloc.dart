@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/entities/course_item.dart';
 import '../../../domain/usecases/course/get_course_items.dart';
 
@@ -26,10 +27,12 @@ class CoursesBloc extends Bloc<CoursesEvent, CoursesState> {
     } on Failure catch (f) {
       emit(state.copyWith(status: CoursesStatus.failure, error: f.message));
     } catch (_) {
-      emit(state.copyWith(
-        status: CoursesStatus.failure,
-        error: 'Gagal memuat daftar course. Coba lagi.',
-      ));
+      emit(
+        state.copyWith(
+          status: CoursesStatus.failure,
+          error: L10n.t('Gagal memuat daftar course. Coba lagi.'),
+        ),
+      );
     }
   }
 }

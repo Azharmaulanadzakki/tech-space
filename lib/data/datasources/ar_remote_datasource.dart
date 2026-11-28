@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../core/errors/failures.dart';
+import '../../core/l10n/l10n.dart';
 import '../../domain/entities/ar_item.dart';
 import '../models/ar_item_model.dart';
 
@@ -35,7 +36,9 @@ class ArRemoteDataSource {
 
   Future<ArItem> getItem(String id) async {
     final snap = await _col.doc(id).get();
-    if (!snap.exists) throw const Failure('Model AR tidak ditemukan.');
+    if (!snap.exists) {
+      throw Failure(L10n.t('Model AR tidak ditemukan.'));
+    }
     return ArItemModel.fromFirestore(snap);
   }
 

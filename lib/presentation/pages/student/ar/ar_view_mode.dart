@@ -1,14 +1,16 @@
+import '../../../../core/l10n/l10n.dart';
+
 enum ArViewMode { model3d, marker, selfTest }
 
 extension ArViewModeX on ArViewMode {
   String get title {
     switch (this) {
       case ArViewMode.model3d:
-        return 'Lihat 3D';
+        return L10n.t('Lihat 3D');
       case ArViewMode.marker:
-        return 'AR Marker';
+        return L10n.t('AR Marker');
       case ArViewMode.selfTest:
-        return 'Tes Render';
+        return L10n.t('Tes Render');
     }
   }
 
@@ -19,10 +21,7 @@ extension ArViewModeX on ArViewMode {
       case ArViewMode.selfTest:
         return const ['/lib/model-viewer.min.js'];
       case ArViewMode.marker:
-        return const [
-          '/lib/aframe.min.js',
-          '/lib/mindar-image-aframe.prod.js',
-        ];
+        return const ['/lib/aframe.min.js', '/lib/mindar-image-aframe.prod.js'];
     }
   }
 }

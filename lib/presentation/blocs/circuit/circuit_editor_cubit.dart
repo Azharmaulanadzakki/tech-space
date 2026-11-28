@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/circuit/circuit_models.dart';
 import '../../../domain/circuit/circuit_program.dart';
 import '../../../domain/circuit/circuit_simulator.dart';
@@ -65,14 +66,11 @@ class CircuitEditorState extends Equatable {
   bool get hasCapacitor =>
       doc?.parts.any((p) => p.kind == PartKind.capacitor) ?? false;
 
-  bool get hasEsp32 =>
-      doc?.parts.any((p) => p.kind == PartKind.esp32) ?? false;
+  bool get hasEsp32 => doc?.parts.any((p) => p.kind == PartKind.esp32) ?? false;
 
   /// Ada papan ESP32 yang menjalankan program blok, jadi butuh pewaktu.
   bool get hasRunningProgram =>
-      doc?.parts.any(
-        (p) => p.kind == PartKind.esp32 && p.program.isNotEmpty,
-      ) ??
+      doc?.parts.any((p) => p.kind == PartKind.esp32 && p.program.isNotEmpty) ??
       false;
 
   /// Pewaktu hanya perlu berjalan jika ada kapasitor atau program ESP32.
@@ -209,7 +207,7 @@ class CircuitEditorCubit extends Cubit<CircuitEditorState> {
         emit(
           state.copyWith(
             status: EditorStatus.failure,
-            error: 'Proyek tidak ditemukan.',
+            error: L10n.t('Proyek tidak ditemukan.'),
           ),
         );
       } else {
@@ -220,7 +218,7 @@ class CircuitEditorCubit extends Cubit<CircuitEditorState> {
       emit(
         state.copyWith(
           status: EditorStatus.failure,
-          error: 'Gagal membuka proyek.',
+          error: L10n.t('Gagal membuka proyek.'),
         ),
       );
     }
@@ -244,7 +242,8 @@ class CircuitEditorCubit extends Cubit<CircuitEditorState> {
       if (!isClosed) emit(state.copyWith(saved: true));
     } catch (_) {
       _dirty = true;
-      if (!isClosed) emit(state.copyWith(error: 'Gagal menyimpan proyek.'));
+      if (!isClosed)
+        emit(state.copyWith(error: L10n.t('Gagal menyimpan proyek.')));
     }
   }
 

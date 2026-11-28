@@ -32,8 +32,9 @@ class CourseGamePage extends StatelessWidget {
               appBar: AppBar(title: Text(context.tr('Simulasi'))),
               body: state.status == CourseDetailStatus.failure
                   ? ErrorView(
-                      message:
-                          state.error ?? context.tr('Gagal memuat course.'),
+                      message: context.tr(
+                        state.error ?? 'Gagal memuat course.',
+                      ),
                       onRetry: () => context.read<CourseDetailBloc>().add(
                         CourseDetailRequested(userId: uid, courseId: courseId),
                       ),

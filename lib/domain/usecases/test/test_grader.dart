@@ -1,4 +1,5 @@
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../entities/question.dart';
 import '../../entities/test_result.dart';
 
@@ -34,7 +35,7 @@ class TestGrader {
     for (final q in questions) {
       final key = keys[q.id];
       if (key == null) {
-        throw const Failure('Kunci jawaban belum lengkap. Hubungi admin.');
+        throw Failure(L10n.t('Kunci jawaban belum lengkap. Hubungi admin.'));
       }
 
       final selected = answers[q.id];
@@ -46,12 +47,14 @@ class TestGrader {
         correct++;
       }
 
-      items.add(GradedQuestion(
-        question: q,
-        selectedIndex: selected,
-        correctIndex: key.correctIndex,
-        explanation: key.explanation,
-      ));
+      items.add(
+        GradedQuestion(
+          question: q,
+          selectedIndex: selected,
+          correctIndex: key.correctIndex,
+          explanation: key.explanation,
+        ),
+      );
     }
 
     final raw = totalPoints == 0 ? 0.0 : earnedPoints / totalPoints * 100;

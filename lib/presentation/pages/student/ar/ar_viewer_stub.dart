@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import 'ar_view_mode.dart';
 
 bool get isArPlatformSupported => false;
@@ -7,7 +8,7 @@ bool get isArPlatformSupported => false;
 Future<String?> launchSceneViewer({
   required String modelUrl,
   required String title,
-}) async => 'AR hanya tersedia di aplikasi Android.';
+}) async => L10n.t('AR hanya tersedia di aplikasi Android.');
 
 class ArViewerScreen extends StatelessWidget {
   const ArViewerScreen({super.key, this.itemId, required this.mode});
@@ -19,11 +20,11 @@ class ArViewerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(mode.title)),
-      body: const Center(
+      body: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'Fitur ini hanya tersedia di aplikasi Android.',
+            context.tr('Fitur ini hanya tersedia di aplikasi Android.'),
             textAlign: TextAlign.center,
           ),
         ),

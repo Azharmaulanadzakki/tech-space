@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:equatable/equatable.dart';
 
+import '../../core/l10n/l10n.dart';
 import 'circuit_program.dart';
 
 enum PartKind {
@@ -73,15 +74,15 @@ enum BoardKind { plain, breadboard }
 
 extension PartKindX on PartKind {
   String get label => switch (this) {
-    PartKind.battery => 'Baterai',
-    PartKind.resistor => 'Resistor',
-    PartKind.led => 'LED',
-    PartKind.toggleSwitch => 'Saklar',
-    PartKind.lamp => 'Lampu',
-    PartKind.diode => 'Dioda',
-    PartKind.potentiometer => 'Potensiometer',
-    PartKind.capacitor => 'Kapasitor',
-    PartKind.esp32 => 'ESP32',
+    PartKind.battery => L10n.t('Baterai'),
+    PartKind.resistor => L10n.t('Resistor'),
+    PartKind.led => L10n.t('LED'),
+    PartKind.toggleSwitch => L10n.t('Saklar'),
+    PartKind.lamp => L10n.t('Lampu'),
+    PartKind.diode => L10n.t('Dioda'),
+    PartKind.potentiometer => L10n.t('Potensiometer'),
+    PartKind.capacitor => L10n.t('Kapasitor'),
+    PartKind.esp32 => L10n.t('ESP32'),
   };
 
   int get pinCount => switch (this) {
@@ -103,11 +104,11 @@ enum LedColor { red, green, yellow, blue, white }
 
 extension LedColorX on LedColor {
   String get label => switch (this) {
-    LedColor.red => 'Merah',
-    LedColor.green => 'Hijau',
-    LedColor.yellow => 'Kuning',
-    LedColor.blue => 'Biru',
-    LedColor.white => 'Putih',
+    LedColor.red => L10n.t('Merah'),
+    LedColor.green => L10n.t('Hijau'),
+    LedColor.yellow => L10n.t('Kuning'),
+    LedColor.blue => L10n.t('Biru'),
+    LedColor.white => L10n.t('Putih'),
   };
 
   /// Tegangan maju (volt) saat LED menyala.
@@ -440,7 +441,7 @@ class CircuitDoc extends Equatable {
   /// Alasan kabel tidak bisa dibuat, atau null jika boleh.
   String? wireIssue(PinRef a, PinRef b) {
     if (partById(a.partId) == null || partById(b.partId) == null) {
-      return 'Komponen tidak ditemukan.';
+      return L10n.t('Komponen tidak ditemukan.');
     }
     final partA = partById(a.partId)!;
     final partB = partById(b.partId)!;
@@ -448,13 +449,13 @@ class CircuitDoc extends Equatable {
         a.pin >= partA.kind.pinCount ||
         b.pin < 0 ||
         b.pin >= partB.kind.pinCount) {
-      return 'Pin tidak valid.';
+      return L10n.t('Pin tidak valid.');
     }
-    if (a == b) return 'Pilih dua pin yang berbeda.';
+    if (a == b) return L10n.t('Pilih dua pin yang berbeda.');
     final exists = wires.any(
       (w) => (w.a == a && w.b == b) || (w.a == b && w.b == a),
     );
-    if (exists) return 'Kedua pin itu sudah tersambung.';
+    if (exists) return L10n.t('Kedua pin itu sudah tersambung.');
     return null;
   }
 
@@ -516,7 +517,9 @@ class CircuitDoc extends Equatable {
 
     var doc = CircuitDoc(
       id: id,
-      name: name is String && name.trim().isNotEmpty ? name : 'Tanpa nama',
+      name: name is String && name.trim().isNotEmpty
+          ? name
+          : L10n.t('Tanpa nama'),
       parts: parts,
       board: board ?? BoardKind.plain,
       updatedAt: updated is String ? DateTime.tryParse(updated) : null,

@@ -60,7 +60,7 @@ class OverallProgressCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  L10n.t('Progress Pembelajaran'),
+                  context.tr('Progress Pembelajaran'),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -68,13 +68,10 @@ class OverallProgressCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  L10n.t(
-                    '{completed} dari {total} course selesai',
-                    {
-                      'completed': completed.toString(),
-                      'total': total.toString(),
-                    },
-                  ),
+                  context.tr('{completed} dari {total} course selesai', {
+                    'completed': completed.toString(),
+                    'total': total.toString(),
+                  }),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.white70,
                   ),

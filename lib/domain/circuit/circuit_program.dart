@@ -24,7 +24,7 @@ enum GpioDrive {
 
 extension GpioDriveX on GpioDrive {
   String get label => switch (this) {
-    GpioDrive.input => 'Masuk',
+    GpioDrive.input => L10n.t('Pin masuk'),
     GpioDrive.low => 'LOW',
     GpioDrive.high => 'HIGH',
   };
@@ -96,11 +96,11 @@ sealed class ProgramBlock {
   }
 
   /// Membaca daftar blok dari JSON, melewati bagian yang rusak.
-  static List<ProgramBlock> listFromJson(Object? raw) =>
-      _parseBody(raw, 0);
+  static List<ProgramBlock> listFromJson(Object? raw) => _parseBody(raw, 0);
 
-  static List<dynamic> listToJson(List<ProgramBlock> blocks) =>
-      [for (final b in blocks) b.toJson()];
+  static List<dynamic> listToJson(List<ProgramBlock> blocks) => [
+    for (final b in blocks) b.toJson(),
+  ];
 }
 
 /// Menetapkan satu pin GPIO menjadi HIGH atau LOW.
@@ -114,14 +114,11 @@ final class SetPinBlock extends ProgramBlock {
       SetPinBlock(pin: pin ?? this.pin, high: high ?? this.high);
 
   @override
-  Map<String, dynamic> toJson() => {
-    'type': 'set',
-    'pin': pin,
-    'high': high,
-  };
+  Map<String, dynamic> toJson() => {'type': 'set', 'pin': pin, 'high': high};
 
   @override
-  String get label => 'Pin ${pin + 1} ${high ? 'HIGH' : 'LOW'}';
+  String get label =>
+      L10n.t('Pin {n} {level}', {'n': pin + 1, 'level': high ? 'HIGH' : 'LOW'});
 
   @override
   bool operator ==(Object other) =>
@@ -172,10 +169,7 @@ final class RepeatBlock extends ProgramBlock {
   @override
   String get label => times == 0
       ? L10n.t('Ulangi terus ({n} blok)', {'n': body.length})
-      : L10n.t('Ulangi {n} kali ({m} blok)', {
-          'n': times,
-          'm': body.length,
-        });
+      : L10n.t('Ulangi {n} kali ({m} blok)', {'n': times, 'm': body.length});
 
   @override
   bool operator ==(Object other) =>
@@ -223,15 +217,12 @@ final class IfPinBlock extends ProgramBlock {
   };
 
   @override
-  String get label => L10n.t(
-    'Jika pin {n} {level} ({a}/{b} blok)',
-    {
-      'n': pin + 1,
-      'level': high ? 'HIGH' : 'LOW',
-      'a': thenBody.length,
-      'b': elseBody.length,
-    },
-  );
+  String get label => L10n.t('Jika pin {n} {level} ({a}/{b} blok)', {
+    'n': pin + 1,
+    'level': high ? 'HIGH' : 'LOW',
+    'a': thenBody.length,
+    'b': elseBody.length,
+  });
 
   @override
   bool operator ==(Object other) =>
@@ -269,8 +260,7 @@ class _Frame {
 /// Penafsir program blok. Tidak memblokir: setiap [advance] hanya memakai
 /// waktu simulasi yang diberikan, jadi bisa disinkronkan dengan pewaktu.
 class ProgramRunner {
-  ProgramRunner([List<ProgramBlock> program = const []])
-    : _program = program;
+  ProgramRunner([List<ProgramBlock> program = const []]) : _program = program;
 
   List<ProgramBlock> _program;
   final List<_Frame> _stack = [];

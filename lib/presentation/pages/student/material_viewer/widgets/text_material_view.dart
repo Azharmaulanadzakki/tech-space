@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import 'unavailable_material_view.dart';
 
 class TextMaterialView extends StatelessWidget {
@@ -10,8 +11,8 @@ class TextMaterialView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (content.trim().isEmpty) {
-      return const UnavailableMaterialView(
-        message: 'Isi materi belum tersedia.',
+      return UnavailableMaterialView(
+        message: context.tr('Isi materi belum tersedia.'),
       );
     }
 

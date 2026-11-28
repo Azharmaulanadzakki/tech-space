@@ -34,7 +34,7 @@ class EmptyView extends StatelessWidget {
           children: [
             Icon(icon, size: 64, color: Colors.grey),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Text(context.tr(message), textAlign: TextAlign.center),
             if (onAction != null) ...[
               const SizedBox(height: 16),
               OutlinedButton(
@@ -65,7 +65,7 @@ class ErrorView extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off, size: 64, color: Colors.redAccent),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
+            Text(context.tr(message), textAlign: TextAlign.center),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: onRetry,
@@ -105,12 +105,13 @@ class ComingSoonView extends StatelessWidget {
               Icon(icon, size: 64, color: theme.colorScheme.primary),
               const SizedBox(height: 12),
               Text(
-                title,
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                context.tr(title),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
-              Text(description, textAlign: TextAlign.center),
+              Text(context.tr(description), textAlign: TextAlign.center),
             ],
           ),
         ),

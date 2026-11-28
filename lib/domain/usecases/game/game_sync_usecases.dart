@@ -1,3 +1,4 @@
+import '../../../core/l10n/l10n.dart';
 import '../../game/game_outbox_store.dart';
 import '../../game/game_run_entry.dart';
 import '../../game/game_sync.dart';
@@ -127,7 +128,7 @@ class SyncGameResultsUseCase {
         rejected++;
         await _outbox.update(userId, entry.afterFailure(e.message));
       } catch (_) {
-        lastError = 'Terjadi kesalahan tak terduga saat mengirim.';
+        lastError = L10n.t('Terjadi kesalahan tak terduga saat mengirim.');
         rejected++;
         await _outbox.update(userId, entry.afterFailure(lastError));
       }

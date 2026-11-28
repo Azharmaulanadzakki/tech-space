@@ -108,7 +108,9 @@ class FallbackStage extends StatelessWidget {
                   ),
                   if (d.kind.isActuator)
                     Text(
-                      d.kind.stateLabel(frame.actuators[d.id] == true),
+                      context.tr(
+                        d.kind.stateLabel(frame.actuators[d.id] == true),
+                      ),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

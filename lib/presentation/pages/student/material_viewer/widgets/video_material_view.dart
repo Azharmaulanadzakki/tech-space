@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/utils/external_link.dart';
 import '../../../../../core/utils/media_links.dart';
 import '../../../../widgets/app_snackbar.dart';
@@ -42,13 +43,13 @@ class _VideoMaterialViewState extends State<VideoMaterialView> {
     final controller = _controller;
 
     if (widget.url.trim().isEmpty) {
-      return const UnavailableMaterialView(
-        message: 'Video belum tersedia.',
+      return UnavailableMaterialView(
+        message: context.tr('Video belum tersedia.'),
       );
     }
     if (controller == null) {
       return UnavailableMaterialView(
-        message: 'Link video tidak valid.',
+        message: context.tr('Link video tidak valid.'),
         url: widget.url,
       );
     }
@@ -65,11 +66,15 @@ class _VideoMaterialViewState extends State<VideoMaterialView> {
           onPressed: () async {
             final ok = await openExternalUrl(widget.url);
             if (!ok && context.mounted) {
-              showAppSnackBar(context, 'Link tidak bisa dibuka.', isError: true);
+              showAppSnackBar(
+                context,
+                context.tr('Link tidak bisa dibuka.'),
+                isError: true,
+              );
             }
           },
           icon: const Icon(Icons.open_in_new),
-          label: const Text('Buka di YouTube'),
+          label: Text(context.tr('Buka di YouTube')),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/entities/progress_overview.dart';
 import '../../../domain/usecases/progress/get_progress_overview.dart';
 
@@ -26,10 +27,12 @@ class ProgressBloc extends Bloc<ProgressEvent, ProgressState> {
     } on Failure catch (f) {
       emit(state.copyWith(status: ProgressStatus.failure, error: f.message));
     } catch (_) {
-      emit(state.copyWith(
-        status: ProgressStatus.failure,
-        error: 'Gagal memuat progress. Coba lagi.',
-      ));
+      emit(
+        state.copyWith(
+          status: ProgressStatus.failure,
+          error: L10n.t('Gagal memuat progress. Coba lagi.'),
+        ),
+      );
     }
   }
 }

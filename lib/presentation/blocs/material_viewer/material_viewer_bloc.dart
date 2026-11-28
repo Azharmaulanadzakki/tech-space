@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/entities/course_detail.dart';
 import '../../../domain/entities/course_progress.dart';
 import '../../../domain/usecases/course/get_course_detail.dart';
@@ -15,9 +16,9 @@ class MaterialViewerBloc
   MaterialViewerBloc({
     required GetCourseDetailUseCase getCourseDetail,
     required MarkMaterialCompletedUseCase markCompleted,
-  })  : _getCourseDetail = getCourseDetail,
-        _markCompleted = markCompleted,
-        super(const MaterialViewerState()) {
+  }) : _getCourseDetail = getCourseDetail,
+       _markCompleted = markCompleted,
+       super(const MaterialViewerState()) {
     on<MaterialViewerStarted>(_onStarted);
     on<MaterialViewerNext>(_onNext);
     on<MaterialViewerPrevious>(_onPrevious);
@@ -40,33 +41,42 @@ class MaterialViewerBloc
         userId: event.userId,
         courseId: event.courseId,
       );
-      final index =
-          detail.materials.indexWhere((m) => m.id == event.materialId);
+      final index = detail.materials.indexWhere(
+        (m) => m.id == event.materialId,
+      );
 
       if (index < 0) {
-        emit(state.copyWith(
-          status: MaterialViewerStatus.failure,
-          loadError: 'Materi tidak tersedia.',
-        ));
+        emit(
+          state.copyWith(
+            status: MaterialViewerStatus.failure,
+            loadError: L10n.t('Materi tidak tersedia.'),
+          ),
+        );
         return;
       }
 
-      emit(state.copyWith(
-        status: MaterialViewerStatus.success,
-        detail: detail,
-        index: index,
-        progress: detail.item.progress,
-      ));
+      emit(
+        state.copyWith(
+          status: MaterialViewerStatus.success,
+          detail: detail,
+          index: index,
+          progress: detail.item.progress,
+        ),
+      );
     } on Failure catch (f) {
-      emit(state.copyWith(
-        status: MaterialViewerStatus.failure,
-        loadError: f.message,
-      ));
+      emit(
+        state.copyWith(
+          status: MaterialViewerStatus.failure,
+          loadError: f.message,
+        ),
+      );
     } catch (_) {
-      emit(state.copyWith(
-        status: MaterialViewerStatus.failure,
-        loadError: 'Gagal memuat materi. Coba lagi.',
-      ));
+      emit(
+        state.copyWith(
+          status: MaterialViewerStatus.failure,
+          loadError: L10n.t('Gagal memuat materi. Coba lagi.'),
+        ),
+      );
     }
   }
 
@@ -110,19 +120,23 @@ class MaterialViewerBloc
       final isLast = state.index >= detail.materials.length - 1;
       final allDone = updated.materialProgress >= detail.materials.length;
 
-      emit(state.copyWith(
-        isSaving: false,
-        progress: updated,
-        index: isLast ? state.index : state.index + 1,
-        info: allDone ? 'Semua materi selesai 🎉' : null,
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          progress: updated,
+          index: isLast ? state.index : state.index + 1,
+          info: allDone ? L10n.t('Semua materi selesai 🎉') : null,
+        ),
+      );
     } on Failure catch (f) {
       emit(state.copyWith(isSaving: false, error: f.message));
     } catch (_) {
-      emit(state.copyWith(
-        isSaving: false,
-        error: 'Gagal menyimpan progress. Coba lagi.',
-      ));
+      emit(
+        state.copyWith(
+          isSaving: false,
+          error: L10n.t('Gagal menyimpan progress. Coba lagi.'),
+        ),
+      );
     }
   }
 }

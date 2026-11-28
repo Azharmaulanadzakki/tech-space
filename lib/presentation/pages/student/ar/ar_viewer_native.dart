@@ -15,6 +15,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../../../../core/ar/ar_html.dart';
 import '../../../../core/ar/test_cube_glb.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/entities/ar_item.dart';
 import '../../../../injection_container.dart';
 import '../../../blocs/ar/ar_cubits.dart';
@@ -35,7 +36,9 @@ Future<String?> launchSceneViewer({
   required String modelUrl,
   required String title,
 }) async {
-  if (!Platform.isAndroid) return 'AR tanpa marker hanya tersedia di Android.';
+  if (!Platform.isAndroid) {
+    return L10n.t('AR tanpa marker hanya tersedia di Android.');
+  }
 
   try {
     final uri = Uri.https('arvr.google.com', '/scene-viewer/1.0', {
@@ -52,10 +55,12 @@ Future<String?> launchSceneViewer({
     await intent.launch();
     return null;
   } on PlatformException {
-    return 'Scene Viewer tidak bisa dibuka. Pastikan aplikasi Google dan '
-        '"Layanan Google Play untuk AR" terpasang, dan HP mendukung ARCore.';
+    return L10n.t(
+      'Scene Viewer tidak bisa dibuka. Pastikan aplikasi Google dan '
+      '"Layanan Google Play untuk AR" terpasang, dan HP mendukung ARCore.',
+    );
   } catch (_) {
-    return 'Gagal membuka AR tanpa marker.';
+    return L10n.t('Gagal membuka AR tanpa marker.');
   }
 }
 
@@ -83,7 +88,8 @@ class ArViewerScreen extends StatelessWidget {
             appBar: AppBar(title: Text(mode.title)),
             body: state.status == ArLoadStatus.failure
                 ? ErrorView(
-                    message: state.error ?? 'Gagal memuat model AR.',
+                    message:
+                        state.error ?? context.tr('Gagal memuat model AR.'),
                     onRetry: () => context.read<ArItemCubit>().load(id),
                   )
                 : const LoadingView(),
@@ -146,20 +152,20 @@ class _ArWebScreenState extends State<_ArWebScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
 
-    _steps['lib'] = _Step('Pustaka AR (di dalam aplikasi)');
+    _steps['lib'] = _Step(L10n.t('Pustaka AR (di dalam aplikasi)'));
     _steps['model'] = _Step(
       widget.mode == ArViewMode.selfTest
-          ? 'Model uji (kubus bawaan)'
-          : 'Unduh model 3D',
+          ? L10n.t('Model uji (kubus bawaan)')
+          : L10n.t('Unduh model 3D'),
     );
     if (widget.mode == ArViewMode.marker) {
-      _steps['marker'] = _Step('Unduh marker (.mind)');
-      _steps['camera'] = _Step('Izin kamera');
+      _steps['marker'] = _Step(L10n.t('Unduh marker (.mind)'));
+      _steps['camera'] = _Step(L10n.t('Izin kamera'));
     }
     _steps['render'] = _Step(
       widget.mode == ArViewMode.marker
-          ? 'Kamera dan pelacakan marker'
-          : 'Render 3D',
+          ? L10n.t('Kamera dan pelacakan marker')
+          : L10n.t('Render 3D'),
     );
 
     unawaited(_start());
@@ -238,12 +244,15 @@ class _ArWebScreenState extends State<_ArWebScreen>
       if (stale()) return;
       if (missing.isNotEmpty) {
         throw _Fail(
-          'Pustaka AR belum terpasang di aplikasi (${missing.join(', ')}). '
-          'Salin berkas ke assets/ar/, daftarkan di pubspec.yaml, lalu jalankan '
-          'ulang flutter run (bukan hot restart).',
+          L10n.t(
+            'Pustaka AR belum terpasang di aplikasi ({libs}). '
+            'Salin berkas ke assets/ar/, daftarkan di pubspec.yaml, lalu jalankan '
+            'ulang flutter run (bukan hot restart).',
+            {'libs': missing.join(', ')},
+          ),
         );
       }
-      _setStep('lib', _StepState.done, 'terpasang');
+      _setStep('lib', _StepState.done, L10n.t('terpasang'));
 
       // 2. Model
       File? modelFile;
@@ -253,7 +262,7 @@ class _ArWebScreenState extends State<_ArWebScreen>
         _setStep(
           'model',
           _StepState.done,
-          '${modelBytes.length} byte, dibuat di aplikasi',
+          L10n.t('{n} byte, dibuat di aplikasi', {'n': modelBytes.length}),
         );
       } else {
         modelFile = await _download('model', item!.modelUrl, stale);
@@ -261,8 +270,10 @@ class _ArWebScreenState extends State<_ArWebScreen>
         if (!await ArAssetCache.looksLikeGlb(modelFile)) {
           await ArAssetCache.delete(modelFile);
           throw _Fail(
-            'Berkas model bukan GLB yang valid. Biasanya link menunjuk ke halaman web, '
-            'bukan ke file. Unggah ulang lewat form admin.',
+            L10n.t(
+              'Berkas model bukan GLB yang valid. Biasanya link menunjuk ke halaman web, '
+              'bukan ke file. Unggah ulang lewat form admin.',
+            ),
           );
         }
         _setStep(
@@ -278,7 +289,9 @@ class _ArWebScreenState extends State<_ArWebScreen>
         final markerUrl = item!.markerUrl.trim();
         if (markerUrl.isEmpty) {
           throw _Fail(
-            'Model ini belum punya marker (.mind). Unggah di form admin.',
+            L10n.t(
+              'Model ini belum punya marker (.mind). Unggah di form admin.',
+            ),
           );
         }
         markerFile = await _download('marker', markerUrl, stale);
@@ -293,15 +306,15 @@ class _ArWebScreenState extends State<_ArWebScreen>
         final granted = await _ensureCamera();
         if (stale()) return;
         if (!granted) {
-          _setStep('camera', _StepState.failed, 'izin ditolak');
+          _setStep('camera', _StepState.failed, L10n.t('izin ditolak'));
           setState(() => _phase = _Phase.needsCamera);
           return;
         }
-        _setStep('camera', _StepState.done, 'diizinkan');
+        _setStep('camera', _StepState.done, L10n.t('diizinkan'));
       }
 
       // 4. Halaman AR
-      _setStep('render', _StepState.running, 'menyiapkan halaman');
+      _setStep('render', _StepState.running, L10n.t('menyiapkan halaman'));
       final html = mode == ArViewMode.marker
           ? buildMarkerArHtml(item!)
           : buildModelViewerHtml();
@@ -322,19 +335,21 @@ class _ArWebScreenState extends State<_ArWebScreen>
       await controller.loadRequest(Uri.parse(session.url));
       if (stale()) return;
 
-      _setStep('render', _StepState.running, 'menunggu halaman');
+      _setStep('render', _StepState.running, L10n.t('menunggu halaman'));
       _timeout = Timer(const Duration(seconds: 60), _onTimeout);
     } on _Fail catch (f) {
       if (!stale()) _fail(f.message);
     } on ArDownloadException catch (e) {
       if (!stale()) _fail(e.message);
     } catch (e) {
-      if (!stale()) _fail('Terjadi kesalahan tak terduga: $e');
+      if (!stale()) {
+        _fail(L10n.t('Terjadi kesalahan tak terduga: {e}', {'e': e}));
+      }
     }
   }
 
   Future<File> _download(String key, String url, bool Function() stale) async {
-    _setStep(key, _StepState.running, 'menghubungi server...');
+    _setStep(key, _StepState.running, L10n.t('menghubungi server...'));
     var lastPercent = -1;
 
     return ArAssetCache.fetch(
@@ -345,7 +360,11 @@ class _ArWebScreenState extends State<_ArWebScreen>
         if (percent == lastPercent) return;
         lastPercent = percent;
         _downloadProgress = fraction;
-        _setStep(key, _StepState.running, 'mengunduh $percent%');
+        _setStep(
+          key,
+          _StepState.running,
+          L10n.t('mengunduh {n}%', {'n': percent}),
+        );
       },
     );
   }
@@ -379,7 +398,11 @@ class _ArWebScreenState extends State<_ArWebScreen>
                   'webview error ${error.errorCode} ${error.description} (utama=${error.isForMainFrame})',
                 );
                 if (error.isForMainFrame ?? false) {
-                  _fail('Halaman AR gagal dimuat: ${error.description}.');
+                  _fail(
+                    L10n.t('Halaman AR gagal dimuat: {error}.', {
+                      'error': error.description,
+                    }),
+                  );
                 }
               },
             ),
@@ -411,21 +434,31 @@ class _ArWebScreenState extends State<_ArWebScreen>
       case 'webgl':
         if (decoded['ok'] == false) {
           _fail(
-            'WebGL tidak tersedia di WebView perangkat ini. Perbarui "Android System '
-            'WebView" dan Chrome lewat Play Store.',
+            L10n.t(
+              'WebGL tidak tersedia di WebView perangkat ini. Perbarui "Android System '
+              'WebView" dan Chrome lewat Play Store.',
+            ),
           );
         }
       case 'libReady':
         setState(() => _libReady = true);
       case 'libError':
         _fail(
-          'Pustaka gagal dijalankan di halaman: ${decoded['detail'] ?? '-'}.',
+          L10n.t('Pustaka gagal dijalankan di halaman: {detail}.', {
+            'detail': decoded['detail'] ?? '-',
+          }),
         );
       case 'modelError':
         _fail(
-          'Model gagal dirender (${decoded['reason'] ?? 'tidak diketahui'} ${decoded['message'] ?? ''}). '
-          'Kemungkinan GLB rusak, terlalu besar, atau memakai kompresi (Draco/KTX2) '
-          'yang butuh internet ke gstatic.com.',
+          L10n.t(
+            'Model gagal dirender ({reason} {message}). '
+            'Kemungkinan GLB rusak, terlalu besar, atau memakai kompresi (Draco/KTX2) '
+            'yang butuh internet ke gstatic.com.',
+            {
+              'reason': decoded['reason'] ?? L10n.t('tidak diketahui'),
+              'message': decoded['message'] ?? '',
+            },
+          ),
         );
       case 'modelLoaded':
         _modelLoaded = true;
@@ -433,7 +466,9 @@ class _ArWebScreenState extends State<_ArWebScreen>
           _setStep(
             'render',
             _StepState.running,
-            _cameraReady ? 'model siap' : 'model siap, menunggu kamera',
+            _cameraReady
+                ? L10n.t('model siap')
+                : L10n.t('model siap, menunggu kamera'),
           );
         }
         _maybeReady();
@@ -442,7 +477,9 @@ class _ArWebScreenState extends State<_ArWebScreen>
         _setStep(
           'render',
           _StepState.running,
-          _modelLoaded ? 'kamera siap' : 'kamera siap, menunggu model',
+          _modelLoaded
+              ? L10n.t('kamera siap')
+              : L10n.t('kamera siap, menunggu model'),
         );
         _maybeReady();
       case 'found':
@@ -451,8 +488,10 @@ class _ArWebScreenState extends State<_ArWebScreen>
         setState(() => _found = false);
       case 'arError':
         _fail(
-          'Kamera atau pelacakan gagal dimulai. Pastikan izin kamera aktif dan kamera '
-          'tidak dipakai aplikasi lain. File marker (.mind) juga bisa rusak.',
+          L10n.t(
+            'Kamera atau pelacakan gagal dimulai. Pastikan izin kamera aktif dan kamera '
+            'tidak dipakai aplikasi lain. File marker (.mind) juga bisa rusak.',
+          ),
         );
     }
   }
@@ -468,7 +507,7 @@ class _ArWebScreenState extends State<_ArWebScreen>
       _phase = _Phase.ready;
       final render = _steps['render']!;
       render.state = _StepState.done;
-      render.detail = 'siap';
+      render.detail = L10n.t('siap');
     });
   }
 
@@ -476,13 +515,17 @@ class _ArWebScreenState extends State<_ArWebScreen>
     if (!mounted || _phase != _Phase.loading) return;
 
     final waiting = <String>[
-      if (widget.mode != ArViewMode.marker && !_libReady) 'pustaka renderer',
-      if (!_modelLoaded) 'model 3D',
-      if (widget.mode == ArViewMode.marker && !_cameraReady) 'kamera',
+      if (widget.mode != ArViewMode.marker && !_libReady)
+        L10n.t('pustaka renderer'),
+      if (!_modelLoaded) L10n.t('model 3D'),
+      if (widget.mode == ArViewMode.marker && !_cameraReady) L10n.t('kamera'),
     ];
     _fail(
-      'Waktu habis (60 detik) saat menunggu: ${waiting.isEmpty ? 'halaman' : waiting.join(', ')}. '
-      'Tekan "Salin diagnosis" dan kirim ke pengembang.',
+      L10n.t(
+        'Waktu habis (60 detik) saat menunggu: {waiting}. '
+        'Tekan "Salin diagnosis" dan kirim ke pengembang.',
+        {'waiting': waiting.isEmpty ? L10n.t('halaman') : waiting.join(', ')},
+      ),
     );
   }
 
@@ -519,7 +562,12 @@ class _ArWebScreenState extends State<_ArWebScreen>
     }
 
     await Clipboard.setData(ClipboardData(text: buffer.toString()));
-    if (mounted) showAppSnackBar(context, 'Diagnosis disalin. Tempel ke chat.');
+    if (mounted) {
+      showAppSnackBar(
+        context,
+        context.tr('Diagnosis disalin. Tempel ke chat.'),
+      );
+    }
   }
 
   @override
@@ -539,18 +587,18 @@ class _ArWebScreenState extends State<_ArWebScreen>
               widget.mode == ArViewMode.marker &&
               item.markerImageUrl.isNotEmpty)
             IconButton(
-              tooltip: 'Lihat marker',
+              tooltip: context.tr('Lihat marker'),
               icon: const Icon(Icons.image_outlined),
               onPressed: () => showMarkerDialog(context, item),
             ),
           if (item != null && item.credit.isNotEmpty)
             IconButton(
-              tooltip: 'Kredit model',
+              tooltip: context.tr('Kredit model'),
               icon: const Icon(Icons.info_outline),
               onPressed: () => showCreditDialog(context, item),
             ),
           IconButton(
-            tooltip: 'Salin diagnosis',
+            tooltip: context.tr('Salin diagnosis'),
             icon: const Icon(Icons.bug_report_outlined),
             onPressed: _copyDiagnostics,
           ),
@@ -589,7 +637,7 @@ class _ArWebScreenState extends State<_ArWebScreen>
         if (_phase == _Phase.error)
           Positioned.fill(
             child: _ErrorOverlay(
-              message: _error ?? 'Terjadi kesalahan pada AR.',
+              message: _error ?? context.tr('Terjadi kesalahan pada AR.'),
               onRetry: () => unawaited(_start()),
               onCopy: _copyDiagnostics,
             ),
@@ -625,9 +673,9 @@ class _LoadingOverlay extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Menyiapkan AR',
-                style: TextStyle(
+              Text(
+                context.tr('Menyiapkan AR'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -640,10 +688,12 @@ class _LoadingOverlay extends StatelessWidget {
                 LinearProgressIndicator(value: progress),
               ],
               const SizedBox(height: 16),
-              const Text(
-                'Pertama kali bisa memakan waktu beberapa detik. Berikutnya lebih cepat '
-                'karena file disimpan di HP.',
-                style: TextStyle(color: Colors.white54, fontSize: 12),
+              Text(
+                context.tr(
+                  'Pertama kali bisa memakan waktu beberapa detik. Berikutnya lebih cepat '
+                  'karena file disimpan di HP.',
+                ),
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
           ),
@@ -691,10 +741,13 @@ class _StepRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(step.label, style: const TextStyle(color: Colors.white)),
+                Text(
+                  context.tr(step.label),
+                  style: const TextStyle(color: Colors.white),
+                ),
                 if (step.detail != null && step.detail!.isNotEmpty)
                   Text(
-                    step.detail!,
+                    context.tr(step.detail!),
                     style: const TextStyle(color: Colors.white60, fontSize: 12),
                   ),
               ],
@@ -738,7 +791,7 @@ class _ErrorOverlay extends StatelessWidget {
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(200, 48)),
                 onPressed: onRetry,
-                child: const Text('Coba lagi'),
+                child: Text(context.tr('Coba lagi')),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
@@ -748,7 +801,7 @@ class _ErrorOverlay extends StatelessWidget {
                 ),
                 onPressed: onCopy,
                 icon: const Icon(Icons.copy),
-                label: const Text('Salin diagnosis'),
+                label: Text(context.tr('Salin diagnosis')),
               ),
             ],
           ),
@@ -783,8 +836,12 @@ class _CameraNeeded extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               permanentlyDenied
-                  ? 'Izin kamera ditolak. Aktifkan izin kamera di Pengaturan agar AR marker bisa dipakai.'
-                  : 'AR marker membutuhkan izin kamera untuk mengenali marker.',
+                  ? context.tr(
+                      'Izin kamera ditolak. Aktifkan izin kamera di Pengaturan agar AR marker bisa dipakai.',
+                    )
+                  : context.tr(
+                      'AR marker membutuhkan izin kamera untuk mengenali marker.',
+                    ),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white),
             ),
@@ -793,7 +850,9 @@ class _CameraNeeded extends StatelessWidget {
               style: FilledButton.styleFrom(minimumSize: const Size(200, 48)),
               onPressed: onAction,
               child: Text(
-                permanentlyDenied ? 'Buka Pengaturan' : 'Izinkan Kamera',
+                permanentlyDenied
+                    ? context.tr('Buka Pengaturan')
+                    : context.tr('Izinkan Kamera'),
               ),
             ),
           ],
@@ -817,15 +876,17 @@ class _HintPill extends StatelessWidget {
 
     switch (mode) {
       case ArViewMode.marker:
-        text = found ? 'Marker terdeteksi' : 'Arahkan kamera ke gambar marker';
+        text = found
+            ? context.tr('Marker terdeteksi')
+            : context.tr('Arahkan kamera ke gambar marker');
         icon = found ? Icons.check_circle : Icons.center_focus_strong;
         if (found) color = Colors.green.shade700;
       case ArViewMode.selfTest:
-        text = 'Kubus biru tampil = HP-mu bisa merender 3D';
+        text = context.tr('Kubus biru tampil = HP-mu bisa merender 3D');
         icon = Icons.check_circle;
         color = Colors.green.shade700;
       case ArViewMode.model3d:
-        text = 'Geser untuk memutar, cubit untuk zoom';
+        text = context.tr('Geser untuk memutar, cubit untuk zoom');
         icon = Icons.threed_rotation;
     }
 

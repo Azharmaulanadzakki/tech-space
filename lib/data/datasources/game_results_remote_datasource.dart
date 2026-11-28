@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../core/constants/firestore_paths.dart';
+import '../../core/l10n/l10n.dart';
 import '../../domain/game/game_run_entry.dart';
 import '../../domain/game/game_sync.dart';
 import '../../domain/game/game_result_view.dart';
@@ -59,9 +60,11 @@ class GameResultsRemoteDataSource {
           )
           .timeout(const Duration(seconds: 25));
     } on TimeoutException {
-      throw const GameSyncException(
+      throw GameSyncException(
         GameSyncErrorKind.network,
-        'Koneksi terlalu lama. Hasil akan dikirim saat internet stabil.',
+        L10n.t(
+          'Koneksi terlalu lama. Hasil akan dikirim saat internet stabil.',
+        ),
       );
     } on FirebaseException catch (error) {
       throw _map(error);
@@ -108,21 +111,23 @@ class GameResultsRemoteDataSource {
       case 'aborted':
       case 'unauthenticated':
       case 'network-request-failed':
-        return const GameSyncException(
+        return GameSyncException(
           GameSyncErrorKind.network,
-          'Tidak ada koneksi ke server. Hasil akan dikirim saat online.',
+          L10n.t(
+            'Tidak ada koneksi ke server. Hasil akan dikirim saat online.',
+          ),
         );
       case 'permission-denied':
       case 'invalid-argument':
       case 'failed-precondition':
         return GameSyncException(
           GameSyncErrorKind.rejected,
-          'Server menolak hasil ini (${e.code}).',
+          L10n.t('Server menolak hasil ini ({code}).', {'code': e.code}),
         );
       default:
         return GameSyncException(
           GameSyncErrorKind.unknown,
-          'Gagal mengirim hasil (${e.code}).',
+          L10n.t('Gagal mengirim hasil ({code}).', {'code': e.code}),
         );
     }
   }

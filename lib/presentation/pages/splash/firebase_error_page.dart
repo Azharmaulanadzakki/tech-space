@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/l10n.dart';
+
 /// Ditampilkan jika Firebase gagal diinisialisasi (aplikasi tidak crash).
 class FirebaseErrorPage extends StatelessWidget {
   const FirebaseErrorPage({super.key, required this.message});
@@ -18,7 +20,7 @@ class FirebaseErrorPage extends StatelessWidget {
               const Icon(Icons.error, size: 72, color: Colors.red),
               const SizedBox(height: 16),
               Text(
-                'Firebase gagal terhubung',
+                context.tr('Firebase gagal terhubung'),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),

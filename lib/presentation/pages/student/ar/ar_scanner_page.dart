@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/ar_item.dart';
 import '../../../blocs/ar/ar_cubits.dart';
@@ -23,7 +24,7 @@ class ArScannerPage extends StatelessWidget {
           if (items == null) {
             if (state.status == ArLoadStatus.failure) {
               return ErrorView(
-                message: state.error ?? 'Gagal memuat model AR.',
+                message: state.error ?? context.tr('Gagal memuat model AR.'),
                 onRetry: () => context.read<ArListCubit>().load(),
               );
             }
@@ -37,24 +38,28 @@ class ArScannerPage extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  'AR Scanner',
+                  context.tr('AR Scanner'),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Lihat model 3D komponen komputer: putar di layar, letakkan di meja, atau scan marker.',
+                  context.tr(
+                    'Lihat model 3D komponen komputer: putar di layar, letakkan di meja, atau scan marker.',
+                  ),
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
                 const _SelfTestTile(),
                 const SizedBox(height: 20),
                 if (items.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 40),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 40),
                     child: Center(
-                      child: Text('Belum ada model AR yang tersedia.'),
+                      child: Text(
+                        context.tr('Belum ada model AR yang tersedia.'),
+                      ),
                     ),
                   )
                 else
@@ -101,13 +106,15 @@ class _SelfTestTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tes Render',
+                  context.tr('Tes Render'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
-                  'Cek apakah HP-mu bisa menampilkan 3D (tanpa internet).',
+                  context.tr(
+                    'Cek apakah HP-mu bisa menampilkan 3D (tanpa internet).',
+                  ),
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -115,7 +122,7 @@ class _SelfTestTile extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => context.push('/ar/test'),
-            child: const Text('Coba'),
+            child: Text(context.tr('Coba')),
           ),
         ],
       ),
@@ -178,7 +185,7 @@ class _ArItemCard extends StatelessWidget {
             ),
             onPressed: () => context.push('/ar/${item.id}'),
             icon: const Icon(Icons.view_in_ar),
-            label: const Text('Buka'),
+            label: Text(context.tr('Buka')),
           ),
         ],
       ),
@@ -208,13 +215,15 @@ class _StageDemoTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Demo Panggung 3D (smart home)',
+                  context.tr('Demo Panggung 3D (smart home)'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
-                  'Uji ruangan 3D, pemasangan perangkat, dan simulasi IoT.',
+                  context.tr(
+                    'Uji ruangan 3D, pemasangan perangkat, dan simulasi IoT.',
+                  ),
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -222,7 +231,7 @@ class _StageDemoTile extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => context.push('/game/stage-demo'),
-            child: const Text('Coba'),
+            child: Text(context.tr('Coba')),
           ),
         ],
       ),
@@ -257,7 +266,7 @@ class _GameTile extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Game Smart Home (IoT)',
+                  context.tr('Game Smart Home (IoT)'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -267,7 +276,7 @@ class _GameTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Rakit, sambung kabel, dan program rumah pintar.',
+            context.tr('Rakit, sambung kabel, dan program rumah pintar.'),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -275,7 +284,7 @@ class _GameTile extends StatelessWidget {
             width: double.infinity,
             child: FilledButton(
               onPressed: () => context.push('/game'),
-              child: const Text('Main Game'),
+              child: Text(context.tr('Main Game')),
             ),
           ),
         ],
@@ -285,7 +294,7 @@ class _GameTile extends StatelessWidget {
 }
 
 class _DesignerTile extends StatelessWidget {
-  const _DesignerTile({super.key});
+  const _DesignerTile();
 
   @override
   Widget build(BuildContext context) {
@@ -304,10 +313,7 @@ class _DesignerTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.developer_board,
-                color: AppColors.primary,
-              ),
+              const Icon(Icons.developer_board, color: AppColors.primary),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -321,7 +327,9 @@ class _DesignerTile extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Rancang dan simulasikan rangkaian listrik: LED, resistor, saklar, dan lampu.',
+            context.tr(
+              'Rancang dan simulasikan rangkaian listrik: LED, resistor, saklar, dan lampu.',
+            ),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
@@ -329,7 +337,7 @@ class _DesignerTile extends StatelessWidget {
             width: double.infinity,
             child: FilledButton(
               onPressed: () => context.push('/designer'),
-              child: const Text('Buka Circuit Designer'),
+              child: Text(context.tr('Buka Circuit Designer')),
             ),
           ),
         ],

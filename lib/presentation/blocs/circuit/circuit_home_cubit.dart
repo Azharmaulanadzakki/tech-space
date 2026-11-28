@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../domain/circuit/circuit_models.dart';
 import '../../../domain/circuit/circuit_store.dart';
 import '../../../domain/circuit/circuit_templates.dart';
@@ -39,9 +40,9 @@ class CircuitHomeCubit extends Cubit<CircuitHomeState> {
     } catch (_) {
       if (isClosed) return;
       emit(
-        const CircuitHomeState(
+        CircuitHomeState(
           status: CircuitListStatus.failure,
-          error: 'Gagal memuat proyek. Coba lagi.',
+          error: L10n.t('Gagal memuat proyek. Coba lagi.'),
         ),
       );
     }
@@ -52,7 +53,7 @@ class CircuitHomeCubit extends Cubit<CircuitHomeState> {
     try {
       final doc = CircuitDoc(
         id: _newId(),
-        name: 'Rangkaian ${state.projects.length + 1}',
+        name: L10n.t('Rangkaian {n}', {'n': state.projects.length + 1}),
         updatedAt: DateTime.now(),
       );
       await _store.save(userId, doc);

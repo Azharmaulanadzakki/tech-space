@@ -119,7 +119,7 @@ class _PlayView extends StatelessWidget {
           listenWhen: (prev, curr) => curr.notice != null,
           listener: (context, state) => showAppSnackBar(
             context,
-            state.notice!,
+            context.tr(state.notice!),
             isError: state.noticeIsError,
           ),
         ),

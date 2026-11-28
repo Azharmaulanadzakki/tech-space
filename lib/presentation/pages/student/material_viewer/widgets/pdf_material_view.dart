@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../../core/l10n/l10n.dart';
 
 class PdfMaterialView extends StatelessWidget {
   const PdfMaterialView({super.key, required this.url});
@@ -13,8 +14,9 @@ class PdfMaterialView extends StatelessWidget {
     if (uri == null ||
         !uri.hasScheme ||
         !{'http', 'https'}.contains(uri.scheme)) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('URL PDF tidak valid.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('URL PDF tidak valid.'))),
+      );
       return;
     }
 
@@ -27,15 +29,20 @@ class PdfMaterialView extends StatelessWidget {
 
       if (!opened && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('PDF gagal dibuka. Periksa URL atau akses file.'),
+          SnackBar(
+            content: Text(
+              context.tr('PDF gagal dibuka. Periksa URL atau akses file.'),
+            ),
           ),
         );
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Gagal membuka PDF: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.tr('Gagal membuka PDF: {e}', {'e': e})),
+          ),
+        );
       }
     }
   }
@@ -43,7 +50,7 @@ class PdfMaterialView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (url.trim().isEmpty) {
-      return const Center(child: Text('URL PDF belum tersedia.'));
+      return Center(child: Text(context.tr('URL PDF belum tersedia.')));
     }
 
     return Center(
@@ -54,20 +61,20 @@ class PdfMaterialView extends StatelessWidget {
           children: [
             const Icon(Icons.picture_as_pdf, size: 64, color: Colors.red),
             const SizedBox(height: 16),
-            const Text(
-              'Materi PDF',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            Text(
+              context.tr('Materi PDF'),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Buka dokumen untuk membaca materi.',
+            Text(
+              context.tr('Buka dokumen untuk membaca materi.'),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: () => _openPdf(context),
               icon: const Icon(Icons.open_in_new),
-              label: const Text('Buka PDF'),
+              label: Text(context.tr('Buka PDF')),
             ),
           ],
         ),

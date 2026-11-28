@@ -278,7 +278,9 @@ class _BlockRow extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: nested ? AppColors.primary.withAlpha(90) : const Color(0xFFD5E6DF),
+          color: nested
+              ? AppColors.primary.withAlpha(90)
+              : const Color(0xFFD5E6DF),
         ),
       ),
       child: Row(
@@ -329,7 +331,10 @@ class _BlockRow extends StatelessWidget {
 
 // ---------- dialog penyunting blok ----------
 
-Future<SetPinBlock?> _askSetPin(BuildContext context, SetPinBlock? current) async {
+Future<SetPinBlock?> _askSetPin(
+  BuildContext context,
+  SetPinBlock? current,
+) async {
   var pin = current?.pin ?? esp32GpioPins.first;
   var high = current?.high ?? true;
 
@@ -519,11 +524,14 @@ Future<RepeatBlock?> _askRepeat(
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(ctx.tr('Batal')),
+          ),
           FilledButton(
             onPressed: () =>
                 Navigator.pop(ctx, RepeatBlock(times: times, body: body)),
-            child: const Text('Simpan'),
+            child: Text(ctx.tr('Simpan')),
           ),
         ],
       ),
@@ -597,7 +605,10 @@ Future<IfPinBlock?> _askIf(BuildContext context, IfPinBlock? current) async {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(ctx.tr('Batal')),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(
               ctx,
@@ -608,7 +619,7 @@ Future<IfPinBlock?> _askIf(BuildContext context, IfPinBlock? current) async {
                 elseBody: elseBody,
               ),
             ),
-            child: const Text('Simpan'),
+            child: Text(ctx.tr('Simpan')),
           ),
         ],
       ),

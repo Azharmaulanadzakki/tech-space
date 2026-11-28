@@ -52,7 +52,7 @@ class _View extends StatelessWidget {
           if (overview == null) {
             if (state.status == ProgressStatus.failure) {
               return ErrorView(
-                message: state.error ?? context.tr('Gagal memuat progress.'),
+                message: context.tr(state.error ?? 'Gagal memuat progress.'),
                 onRetry: () => _reload(context),
               );
             }

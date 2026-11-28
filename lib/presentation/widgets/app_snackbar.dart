@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
+
 void showAppSnackBar(
   BuildContext context,
   String message, {
@@ -9,7 +11,7 @@ void showAppSnackBar(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text(context.tr(message)),
         behavior: SnackBarBehavior.floating,
         backgroundColor: isError ? Theme.of(context).colorScheme.error : null,
       ),

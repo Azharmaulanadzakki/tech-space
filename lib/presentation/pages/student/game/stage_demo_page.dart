@@ -100,7 +100,7 @@ class _StageDemoPageState extends State<StageDemoPage> {
         _selected = null;
         _message = L10n.t('Terpasang di {slot}.', {'slot': slotName});
       } else {
-        _message = change.issue!.message;
+        _message = L10n.t(change.issue!.message);
       }
     });
   }
@@ -320,7 +320,7 @@ class _StageDemoPageState extends State<StageDemoPage> {
                           if (d.kind.isActuator)
                             Chip(
                               label: Text(
-                                '${d.displayName}: ${d.kind.stateLabel(frame.actuators[d.id] == true)}',
+                                '${d.displayName}: ${context.tr(d.kind.stateLabel(frame.actuators[d.id] == true))}',
                               ),
                             ),
                       ],

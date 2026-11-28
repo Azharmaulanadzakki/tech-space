@@ -4,9 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:smk_tkj_lms/presentation/pages/student/material_viewer/widgets/pdf_material_view.dart';
 import 'package:smk_tkj_lms/presentation/pages/student/material_viewer/widgets/text_material_view.dart';
 import 'package:smk_tkj_lms/presentation/pages/student/material_viewer/widgets/video_material_view.dart';
-import 'widgets/pdf_material_view.dart' hide PdfMaterialView;
-import 'widgets/text_material_view.dart';
-import 'widgets/video_material_view.dart';
+
+import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/entities/course_material.dart';
 import '../../../../injection_container.dart';
 import '../../../blocs/auth/auth_bloc.dart';
@@ -14,9 +13,6 @@ import '../../../blocs/material_viewer/material_viewer_bloc.dart';
 import '../../../widgets/app_snackbar.dart';
 import '../../../widgets/state_views.dart';
 import '../course_detail/widgets/material_tile.dart';
-import 'pdf_material_view.dart' hide PdfMaterialView;
-import 'text_material_view.dart';
-import 'video_material_view.dart';
 
 class MaterialViewerPage extends StatelessWidget {
   const MaterialViewerPage({
@@ -34,11 +30,13 @@ class MaterialViewerPage extends StatelessWidget {
 
     return BlocProvider(
       create: (_) => sl<MaterialViewerBloc>()
-        ..add(MaterialViewerStarted(
-          userId: uid,
-          courseId: courseId,
-          materialId: materialId,
-        )),
+        ..add(
+          MaterialViewerStarted(
+            userId: uid,
+            courseId: courseId,
+            materialId: materialId,
+          ),
+        ),
       child: _MaterialViewerView(
         userId: uid,
         courseId: courseId,
@@ -64,8 +62,10 @@ class _MaterialViewerView extends StatelessWidget {
     // sehingga pemutar video lama ikut ditutup.
     final key = ValueKey(material.id);
     return switch (material.type) {
-      MaterialKind.text =>
-        TextMaterialView(key: key, content: material.content),
+      MaterialKind.text => TextMaterialView(
+        key: key,
+        content: material.content,
+      ),
       MaterialKind.video => VideoMaterialView(key: key, url: material.mediaUrl),
       MaterialKind.pdf => PdfMaterialView(key: key, url: material.mediaUrl),
     };
@@ -91,21 +91,23 @@ class _MaterialViewerView extends StatelessWidget {
 
           if (state.status == MaterialViewerStatus.failure) {
             return Scaffold(
-              appBar: AppBar(title: const Text('Materi')),
+              appBar: AppBar(title: Text(context.tr('Materi'))),
               body: ErrorView(
-                message: state.loadError ?? 'Gagal memuat materi.',
-                onRetry: () => bloc.add(MaterialViewerStarted(
-                  userId: userId,
-                  courseId: courseId,
-                  materialId: materialId,
-                )),
+                message: state.loadError ?? context.tr('Gagal memuat materi.'),
+                onRetry: () => bloc.add(
+                  MaterialViewerStarted(
+                    userId: userId,
+                    courseId: courseId,
+                    materialId: materialId,
+                  ),
+                ),
               ),
             );
           }
 
           if (state.status == MaterialViewerStatus.loading || detail == null) {
             return Scaffold(
-              appBar: AppBar(title: const Text('Materi')),
+              appBar: AppBar(title: Text(context.tr('Materi'))),
               body: const LoadingView(),
             );
           }
@@ -116,13 +118,17 @@ class _MaterialViewerView extends StatelessWidget {
           final isLast = state.index == materials.length - 1;
           final isDone =
               state.progress?.completedMaterialIds.contains(material.id) ??
-                  false;
+              false;
 
           final String primaryLabel;
           if (isDone) {
-            primaryLabel = isLast ? 'Kembali ke Course' : 'Berikutnya';
+            primaryLabel = isLast
+                ? context.tr('Kembali ke Course')
+                : context.tr('Berikutnya');
           } else {
-            primaryLabel = isLast ? 'Tandai Selesai' : 'Tandai Selesai & Lanjut';
+            primaryLabel = isLast
+                ? context.tr('Tandai Selesai')
+                : context.tr('Tandai Selesai & Lanjut');
           }
 
           void onPrimary() {
@@ -165,17 +171,25 @@ class _MaterialViewerView extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Materi ${state.index + 1} dari ${materials.length}'
-                            ' · ${materialTypeLabel(material.type)}',
+                            context.tr('Materi {n} dari {total} · {type}', {
+                              'n': state.index + 1,
+                              'total': materials.length,
+                              'type': context.tr(
+                                materialTypeLabel(material.type),
+                              ),
+                            }),
                             style: theme.textTheme.bodySmall,
                           ),
                           if (isDone) ...[
                             const Spacer(),
-                            Icon(Icons.check_circle,
-                                size: 18, color: Colors.green.shade600),
+                            Icon(
+                              Icons.check_circle,
+                              size: 18,
+                              color: Colors.green.shade600,
+                            ),
                             const SizedBox(width: 4),
                             Text(
-                              'Selesai',
+                              context.tr('Selesai'),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: Colors.green.shade700,
                                 fontWeight: FontWeight.w600,
@@ -187,8 +201,9 @@ class _MaterialViewerView extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         material.title,
-                        style: theme.textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -212,7 +227,7 @@ class _MaterialViewerView extends StatelessWidget {
                         onPressed: (isFirst || state.isSaving)
                             ? null
                             : () => bloc.add(const MaterialViewerPrevious()),
-                        child: const Text('Sebelumnya'),
+                        child: Text(context.tr('Sebelumnya')),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -224,8 +239,9 @@ class _MaterialViewerView extends StatelessWidget {
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : Text(primaryLabel),
                       ),

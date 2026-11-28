@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/entities/course_item.dart';
 
 class ContinueCourseCard extends StatelessWidget {
@@ -29,25 +30,34 @@ class ContinueCourseCard extends StatelessWidget {
         children: [
           Text(
             item.course.title,
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
-            '${item.course.level} · ${item.course.duration} menit',
+            context.tr('{level} · {duration} menit', {
+              'level': item.course.level,
+              'duration': item.course.duration,
+            }),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
           Row(
             children: [
               Text(
-                '${item.materialsDone} / ${item.materialCount} materi',
+                context.tr('{a} / {b} materi', {
+                  'a': item.materialsDone,
+                  'b': item.materialCount,
+                }),
                 style: theme.textTheme.bodySmall,
               ),
               const Spacer(),
               Text(
                 '${item.percentage}%',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -62,7 +72,11 @@ class ContinueCourseCard extends StatelessWidget {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: onTap,
-            child: Text(isNew ? 'Mulai Belajar' : 'Lanjutkan Belajar'),
+            child: Text(
+              isNew
+                  ? context.tr('Mulai Belajar')
+                  : context.tr('Lanjutkan Belajar'),
+            ),
           ),
         ],
       ),

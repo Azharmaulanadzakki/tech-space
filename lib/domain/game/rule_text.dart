@@ -1,3 +1,4 @@
+import '../../core/l10n/l10n.dart';
 import 'game_models.dart';
 import 'logic_blocks.dart';
 
@@ -11,8 +12,12 @@ String describeCondition(MissionDefinition mission, Condition c) {
   if (device != null && device.kind == DeviceKind.motionSensor) {
     final high = c.op.test(1, c.threshold);
     final low = c.op.test(0, c.threshold);
-    if (high && !low) return '$name mendeteksi gerakan';
-    if (!high && low) return '$name tidak mendeteksi gerakan';
+    if (high && !low) {
+      return L10n.t('{name} mendeteksi gerakan', {'name': name});
+    }
+    if (!high && low) {
+      return L10n.t('{name} tidak mendeteksi gerakan', {'name': name});
+    }
   }
 
   final unit = device?.kind.senses?.unit ?? '';
@@ -28,7 +33,9 @@ String describeAction(MissionDefinition mission, RuleAction a) {
 
 /// Teks aturan untuk ditampilkan di kartu.
 String describeRule(MissionDefinition mission, Rule rule) {
-  final joiner = rule.joiner == Joiner.and ? ' DAN ' : ' ATAU ';
+  final joiner = rule.joiner == Joiner.and
+      ? ' ${L10n.t('DAN')} '
+      : ' ${L10n.t('ATAU')} ';
   final conditions = rule.conditions
       .map((c) => describeCondition(mission, c))
       .join(joiner);
@@ -36,11 +43,14 @@ String describeRule(MissionDefinition mission, Rule rule) {
       ? '-'
       : rule.thenActions.map((a) => describeAction(mission, a)).join(', ');
 
-  final buffer = StringBuffer('JIKA $conditions\nMAKA $then');
+  final buffer = StringBuffer(
+    '${L10n.t('JIKA')} $conditions\n${L10n.t('MAKA')} $then',
+  );
   if (rule.elseActions.isNotEmpty) {
-    buffer.write(
-      '\nLAINNYA ${rule.elseActions.map((a) => describeAction(mission, a)).join(', ')}',
-    );
+    final other = rule.elseActions
+        .map((a) => describeAction(mission, a))
+        .join(', ');
+    buffer.write('\n${L10n.t('LAINNYA')} $other');
   }
   return buffer.toString();
 }

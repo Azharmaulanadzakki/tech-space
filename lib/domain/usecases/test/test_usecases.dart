@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../../../core/errors/failures.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../entities/course_item.dart';
 import '../../entities/question.dart';
 import '../../entities/quiz_test.dart';
@@ -62,7 +63,6 @@ class GetTestOverviewUseCase {
   }
 }
 
-
 /// Soal milik sebuah attempt, sesuai urutan yang tersimpan.
 class GetAttemptQuestionsUseCase {
   const GetAttemptQuestionsUseCase(this._tests);
@@ -98,7 +98,7 @@ class BeginTestUseCase {
     // Melanjutkan sesi yang belum selesai.
     if (existing != null) {
       if (existing.status != AttemptStatus.inProgress) {
-        throw const Failure('Test ini sudah dikerjakan.');
+        throw Failure(L10n.t('Test ini sudah dikerjakan.'));
       }
       final byId = {for (final q in pool) q.id: q};
       final questions = [
@@ -106,7 +106,7 @@ class BeginTestUseCase {
           if (byId.containsKey(id)) byId[id]!,
       ];
       if (questions.isEmpty) {
-        throw const Failure('Soal untuk test ini tidak tersedia.');
+        throw Failure(L10n.t('Soal untuk test ini tidak tersedia.'));
       }
       return TestSession(attempt: existing, questions: questions);
     }
@@ -114,11 +114,14 @@ class BeginTestUseCase {
     // Sesi baru.
     if (overview.lockMessage != null) {
       throw Failure(
-        '${test.type.label} belum bisa dibuka. ${overview.lockMessage}.',
+        L10n.t('{type} belum bisa dibuka. {reason}.', {
+          'type': test.type.label,
+          'reason': overview.lockMessage,
+        }),
       );
     }
     if (pool.isEmpty) {
-      throw const Failure('Soal untuk test ini belum tersedia.');
+      throw Failure(L10n.t('Soal untuk test ini belum tersedia.'));
     }
 
     final shuffled = [...pool]..shuffle(_random);
@@ -247,7 +250,7 @@ class GetTestResultUseCase {
   }) async {
     final questions = await _attemptQuestions(attempt);
     if (questions.isEmpty) {
-      throw const Failure('Soal untuk test ini tidak tersedia.');
+      throw Failure(L10n.t('Soal untuk test ini tidak tersedia.'));
     }
 
     if (attempt.status == AttemptStatus.submitted) {

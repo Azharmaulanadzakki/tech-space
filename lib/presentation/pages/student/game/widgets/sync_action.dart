@@ -116,7 +116,7 @@ class _SyncSheet extends StatelessWidget {
                 if (state.lastError != null) ...[
                   const SizedBox(height: 8),
                   Text(
-                    state.lastError!,
+                    context.tr(state.lastError!),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.error,
                     ),

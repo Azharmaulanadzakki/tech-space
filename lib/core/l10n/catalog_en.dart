@@ -560,4 +560,400 @@ const Map<String, String> englishCatalog = {
   '{n} hasil ditolak server': '{n} results rejected by the server',
   '{n} hasil menunggu dikirim': '{n} results waiting to be sent',
   '{n} percobaan, belum selesai': '{n} attempts, not completed',
+
+  // ---------- router / auth / repository messages ----------
+  'Halaman tidak ditemukan': 'Page not found',
+  'Alamat {uri} tidak dikenal.': 'Unknown address: {uri}.',
+  'Ke beranda': 'Go home',
+  'Email atau password salah.': 'Incorrect email or password.',
+  'Format email tidak valid.': 'Invalid email format.',
+  'Email sudah terdaftar. Silakan login.':
+      'This email is already registered. Please sign in.',
+  'Password terlalu lemah (minimal 6 karakter).':
+      'Password is too weak (at least 6 characters).',
+  'Akun ini dinonaktifkan. Hubungi admin.':
+      'This account is disabled. Contact the admin.',
+  'Terlalu banyak percobaan. Coba lagi beberapa saat.':
+      'Too many attempts. Try again in a moment.',
+  'Tidak ada koneksi internet.': 'No internet connection.',
+  'Login Email/Password belum diaktifkan di Firebase Console.':
+      'Email/password sign-in is not enabled in the Firebase Console.',
+  'Koneksi terlalu lama. Periksa internet lalu coba lagi.':
+      'Connection timed out. Check your internet connection and try again.',
+  'Autentikasi gagal ({code}).': 'Authentication failed ({code}).',
+  'Akses ditolak oleh Firestore. Periksa Security Rules.':
+      'Access denied by Firestore. Check the security rules.',
+  'Server tidak dapat dijangkau. Periksa internet kamu.':
+      'The server is unreachable. Check your internet connection.',
+  'Terjadi kesalahan tak terduga. Coba lagi.':
+      'An unexpected error occurred. Try again.',
+  'Terjadi kesalahan database ({code}).': 'A database error occurred ({code}).',
+
+  // ---------- bloc status messages ----------
+  'Gagal memuat model AR.': 'Failed to load the AR model.',
+  'Gagal memuat model AR. Coba lagi.':
+      'Failed to load the AR model. Try again.',
+  'Model AR tidak ditemukan.': 'AR model not found.',
+  'Gagal memuat proyek. Coba lagi.': 'Failed to load projects. Try again.',
+  'Proyek tidak ditemukan.': 'Project not found.',
+  'Gagal membuka proyek.': 'Failed to open the project.',
+  'Gagal menyimpan proyek.': 'Failed to save the project.',
+  'Rangkaian {n}': 'Circuit {n}',
+  'Gagal memuat course. Coba lagi.': 'Failed to load the course. Try again.',
+  'Gagal memuat daftar course. Coba lagi.':
+      'Failed to load the course list. Try again.',
+  'Gagal memuat dashboard. Coba lagi.':
+      'Failed to load the dashboard. Try again.',
+  'Gagal memuat progress. Coba lagi.': 'Failed to load progress. Try again.',
+  'Gagal memuat progres game. Coba lagi.':
+      'Failed to load game progress. Try again.',
+  'Menyimpan hasil...': 'Saving results...',
+  'Hasil tersimpan dan terkirim ke server.':
+      'Results saved and sent to the server.',
+  'Hasil tersimpan di perangkat dan akan dikirim ke server saat online.':
+      'Results saved on the device and will be sent to the server when online.',
+  'Hasil tersimpan di perangkat ini.': 'Results saved on this device.',
+  'Hasil tersimpan di perangkat, tetapi belum masuk antrean pengiriman.':
+      'Results are saved on the device but are not queued for sending.',
+  'Hasil belum tersimpan di perangkat.':
+      'Results have not been saved on the device.',
+  'Gagal menyinkronkan hasil. Coba lagi.': 'Failed to sync results. Try again.',
+  'Perangkat dilepas.': 'Device removed.',
+  'Pilih perangkat di tab Pasang dulu, lalu ketuk dudukannya.':
+      'Choose a device in the Install tab first, then tap its slot.',
+  'Pasang minimal satu perangkat dulu sebelum menjalankan simulasi.':
+      'Install at least one device before running the simulation.',
+  'Materi tidak tersedia.': 'Material not available.',
+  'Gagal memuat materi. Coba lagi.': 'Failed to load the material. Try again.',
+  'Semua materi selesai 🎉': 'All materials completed 🎉',
+  'Gagal menyimpan progress. Coba lagi.': 'Failed to save progress. Try again.',
+  'Belum ada {type} untuk course ini.': 'No {type} for this course yet.',
+  '{type} belum bisa dibuka. {reason}.':
+      '{type} cannot be opened yet. {reason}.',
+  'Gagal memuat test. Coba lagi.': 'Failed to load the test. Try again.',
+  'Gagal memulai test. Coba lagi.': 'Failed to start the test. Try again.',
+  'Gagal mengirim jawaban. Coba lagi.': 'Failed to submit answers. Try again.',
+  'Jawabanmu sudah terkirim, tetapi nilai belum tersimpan. {error}':
+      'Your answers were submitted, but the score was not saved. {error}',
+  'Jawabanmu sudah terkirim, tetapi nilai belum tersimpan. Coba lagi.':
+      'Your answers were submitted, but the score was not saved. Try again.',
+
+  // ---------- domain / data errors ----------
+  'Koneksi terlalu lama. Hasil akan dikirim saat internet stabil.': 'Connection timed out. Results will be sent once the connection is stable.',
+  'Tidak ada koneksi ke server. Hasil akan dikirim saat online.':
+      'No connection to the server. Results will be sent when online.',
+  'Server menolak hasil ini ({code}).':
+      'The server rejected these results ({code}).',
+  'Gagal mengirim hasil ({code}).': 'Failed to send results ({code}).',
+  'Terjadi kesalahan tak terduga saat mengirim.':
+      'An unexpected error occurred while sending.',
+  'Kunci jawaban belum lengkap. Hubungi admin.':
+      'The answer key is incomplete. Contact the admin.',
+  'Test ini sudah dikerjakan.': 'This test has already been taken.',
+  'Soal untuk test ini tidak tersedia.':
+      'Questions for this test are not available.',
+  'Soal untuk test ini belum tersedia.':
+      'Questions for this test are not available yet.',
+  'Kerjakan pre-test dulu': 'Take the pre-test first',
+  'Selesaikan semua materi dulu': 'Complete all materials first',
+  'Selesaikan simulasi 3D dulu': 'Complete the 3D simulation first',
+
+  // ---------- circuit designer messages ----------
+  'Komponen tidak ditemukan.': 'Component not found.',
+  'Pin tidak valid.': 'Invalid pin.',
+  'Pilih dua pin yang berbeda.': 'Choose two different pins.',
+  'Kedua pin itu sudah tersambung.': 'Those two pins are already connected.',
+  'Tanpa nama': 'Untitled',
+  'Pin masuk': 'Input pin',
+
+  // ---------- game domain ----------
+  'Perangkat tidak dikenal.': 'Unknown device.',
+  'Dudukan tidak dikenal.': 'Unknown slot.',
+  'Perangkat ini tidak cocok dipasang di dudukan tersebut.':
+      'This device cannot be installed in that slot.',
+  'Dudukan itu sudah dipakai perangkat lain.':
+      'That slot is already used by another device.',
+  'Pasang perangkat ke dudukannya dulu sebelum menyambung kabel.':
+      'Install the device in its slot before connecting wires.',
+  'Pin tidak dikenal.': 'Unknown pin.',
+  'Jenis pin tidak cocok untuk perangkat ini.':
+      'The pin type is incompatible with this device.',
+  'Pin itu sudah dipakai perangkat lain.':
+      'That pin is already used by another device.',
+  'Suhu': 'Temperature',
+  'Cahaya': 'Light',
+  'Gerakan': 'Motion',
+  'Dudukan sensor': 'Sensor slot',
+  'Plafon': 'Ceiling',
+  'Dinding': 'Wall',
+  'Pintu': 'Door',
+  'Buzzer Alarm': 'Alarm buzzer',
+  'Kunci Pintu (Servo)': 'Door lock (servo)',
+  'Sensor Suhu (DHT22)': 'Temperature sensor (DHT22)',
+  'Sensor Gerak (PIR)': 'Motion sensor (PIR)',
+  'Sensor Cahaya (LDR)': 'Light sensor (LDR)',
+  'Kipas': 'Fan',
+  'Menyala': 'On',
+  'Mati': 'Off',
+  'Berputar': 'Spinning',
+  'Berbunyi': 'Sounding',
+  'Diam': 'Silent',
+  'Terkunci': 'Locked',
+  'Aktif': 'Active',
+  'Nonaktif': 'Inactive',
+  'DAN': 'AND',
+  'ATAU': 'OR',
+  '{name} mendeteksi gerakan': '{name} detects motion',
+  '{name} tidak mendeteksi gerakan': '{name} does not detect motion',
+  'Perangkat': 'Device',
+  'Dudukan': 'Slot',
+  'Objektif': 'Objective',
+  '{what} ganda: {id}': 'Duplicate {what}: {id}',
+  'Total poin objektif harus 100 (sekarang {total}).':
+      'Objective points must total 100 (currently {total}).',
+  'Objektif {id}: perangkat keluaran {device} tidak ada.':
+      'Objective {id}: output device {device} does not exist.',
+  'Objektif {id}: rentang waktu tidak valid.':
+      'Objective {id}: invalid time range.',
+  'Ada aturan tanpa kondisi. Aturan itu diabaikan.':
+      'There is a rule with no condition. It is ignored.',
+  'Kondisi memakai perangkat yang tidak dikenal ({id}).':
+      'Condition uses an unknown device ({id}).',
+  '{name} bukan sensor, jadi tidak bisa dipakai sebagai kondisi.':
+      '{name} is not a sensor, so it cannot be used as a condition.',
+  '{name} belum terpasang atau belum terhubung, kondisinya dianggap salah.': '{name} is not installed or not wired, so its condition is treated as false.',
+  'Perintah memakai perangkat yang tidak dikenal ({id}).':
+      'Action uses an unknown device ({id}).',
+  '{name} adalah sensor, tidak bisa diberi perintah.':
+      '{name} is a sensor and cannot be commanded.',
+  '{name} belum terpasang atau belum terhubung, perintahnya diabaikan.':
+      '{name} is not installed or not wired, so its action is ignored.',
+
+  // ---------- formatters ----------
+  'Mei': 'May',
+  'Agu': 'Aug',
+  'Okt': 'Oct',
+  'Des': 'Dec',
+
+  // ---------- bundled missions ----------
+  'Lampu Otomatis': 'Automatic light',
+  'Buat lampu ruang tamu menyala otomatis saat ada orang dan mati saat ruangan kosong.': 'Make the living-room light turn on automatically when someone is present and off when the room is empty.',
+  'Lampu mati. Sensor gerak dan lampu belum dipasang.':
+      'The light is off. The motion sensor and light are not installed yet.',
+  'Dinding lorong': 'Hallway wall',
+  'Plafon ruang tamu': 'Living-room ceiling',
+  'Semua perangkat terpasang dan terhubung':
+      'All devices are installed and wired',
+  'Pasang sensor gerak dan lampu, lalu sambungkan keduanya ke pin papan.':
+      'Install the motion sensor and light, then wire both to board pins.',
+  'Lampu mati saat ruangan kosong': 'Light off when the room is empty',
+  'Lampu tidak boleh menyala sebelum ada gerakan.':
+      'The light must not turn on before motion is detected.',
+  'Lampu menyala saat ada gerakan': 'Light on when motion is detected',
+  'Tambahkan aturan: JIKA gerakan terdeteksi MAKA lampu ON.':
+      'Add a rule: IF motion is detected THEN the light is ON.',
+  'Lampu mati lagi setelah orang pergi':
+      'Light off again after the person leaves',
+  'Isi bagian LAINNYA supaya lampu OFF saat tidak ada gerakan.':
+      'Fill in the ELSE section so the light is OFF when there is no motion.',
+  'Kipas Pintar': 'Smart fan',
+  'Nyalakan kipas otomatis saat suhu ruangan di atas 30°C dan matikan saat sudah sejuk.': 'Turn the fan on automatically when the room temperature is above 30°C and off when it cools down.',
+  'Ruangan 26°C, kipas mati. Pada detik ke-4 suhu naik menjadi 34°C.':
+      'Room at 26°C, fan off. At second 4 the temperature rises to 34°C.',
+  'Rak sensor': 'Sensor rack',
+  'Dinding ruangan': 'Room wall',
+  'Pasang sensor suhu dan kipas, lalu sambungkan ke pin yang cocok.': 'Install the temperature sensor and fan, then wire them to the matching pins.',
+  'Kipas mati saat ruangan sejuk': 'Fan off when the room is cool',
+  'Kipas tidak boleh menyala sebelum suhu naik.':
+      'The fan must not turn on before the temperature rises.',
+  'Kipas menyala saat panas': 'Fan on when it is hot',
+  'Tambahkan aturan: JIKA suhu > 30 MAKA kipas ON.':
+      'Add a rule: IF temperature > 30 THEN the fan is ON.',
+  'Suhu terkendali di bawah 33°C': 'Temperature kept below 33°C',
+  'Kipas harus menyala cukup lama agar suhu turun.':
+      'The fan must run long enough for the temperature to drop.',
+  'Kipas mati lagi setelah ruangan sejuk':
+      'Fan off again after the room cools down',
+  'Isi bagian LAINNYA supaya kipas OFF saat suhu sudah normal.': 'Fill in the ELSE section so the fan is OFF once the temperature is normal.',
+  'Keamanan Rumah': 'Home security',
+  'Bunyikan alarm dan kunci pintu hanya jika ada gerakan saat gelap. Siang hari alarm harus diam.': 'Sound the alarm and lock the door only when there is motion in the dark. During the day the alarm must stay silent.',
+  'Siang hari (600 lux). Alarm diam, pintu terbuka. Malam tiba pada detik ke-8.':
+      'Daytime (600 lux). Alarm silent, door open. Night falls at second 8.',
+  'Dekat pintu': 'Near the door',
+  'Dekat jendela': 'Near the window',
+  'Dinding ruang tamu': 'Living-room wall',
+  'Pintu depan': 'Front door',
+  'Sensor cahaya butuh pin analog, kunci pintu butuh pin PWM.':
+      'The light sensor needs an analog pin; the door lock needs a PWM pin.',
+  'Alarm diam saat ada gerakan di siang hari':
+      'Alarm silent when there is motion during the day',
+  'Gabungkan dua kondisi dengan DAN: gerakan terdeteksi DAN cahaya rendah.':
+      'Combine two conditions with AND: motion detected AND low light.',
+  'Alarm berbunyi saat ada gerakan di malam hari':
+      'Alarm sounds when there is motion at night',
+  'JIKA gerakan terdeteksi DAN cahaya < 200 MAKA buzzer ON.':
+      'IF motion is detected AND light < 200 THEN the buzzer is ON.',
+  'Pintu terkunci saat alarm berbunyi': 'Door locked when the alarm sounds',
+  'Tambahkan perintah kunci pintu ON pada aksi MAKA.':
+      'Add a door-lock ON action to the THEN branch.',
+  'Alarm berhenti setelah gerakan selesai': 'Alarm stops after the motion ends',
+  'Isi bagian LAINNYA supaya buzzer OFF.':
+      'Fill in the ELSE section so the buzzer is OFF.',
+
+  // ---------- landing / AR entry points ----------
+  'Simulasi Perakitan IoT': 'IoT assembly simulation',
+  'AR Marker': 'AR marker',
+  'AR Scanner': 'AR scanner',
+  'Render 3D': '3D rendering',
+  'Tes Render': 'Render test',
+  'Main Game': 'Play game',
+  'Model AR': 'AR model',
+  'Lihat 3D': 'View 3D',
+  'Putar dan zoom model. Tanpa kamera dan tanpa marker.':
+      'Rotate and zoom the model. No camera or marker needed.',
+  'AR marker (eksperimental)': 'Marker-based AR (experimental)',
+  'Arahkan kamera ke gambar marker. Paling bergantung pada kualitas gambar dan HP.': 'Point the camera at the marker image. Most dependent on image quality and the phone.',
+  'Model ini belum punya marker.': 'This model has no marker yet.',
+  'Lihat gambar marker': 'View marker image',
+  'AR hanya tersedia di aplikasi Android.':
+      'AR is only available in the Android app.',
+  'Kredit model': 'Model credits',
+  'Lihat model 3D komponen komputer: putar di layar, letakkan di meja, atau scan marker.': 'View 3D models of computer components: rotate on screen, place on a table, or scan a marker.',
+  'Belum ada model AR yang tersedia.': 'No AR models available yet.',
+  'Cek apakah HP-mu bisa menampilkan 3D (tanpa internet).':
+      'Check whether your phone can render 3D (offline).',
+  'Coba': 'Try',
+  'Buka': 'Open',
+  'Demo Panggung 3D (smart home)': '3D stage demo (smart home)',
+  'Uji ruangan 3D, pemasangan perangkat, dan simulasi IoT.':
+      'Test the 3D room, device installation, and IoT simulation.',
+  'Rakit, sambung kabel, dan program rumah pintar.':
+      'Assemble, wire, and program the smart home.',
+  'Buka Circuit Designer': 'Open Circuit Designer',
+  'Rancang dan simulasikan rangkaian listrik: LED, resistor, saklar, dan lampu.': 'Design and simulate electrical circuits: LEDs, resistors, switches, and lamps.',
+  'Fitur ini hanya tersedia di aplikasi Android.':
+      'This feature is only available in the Android app.',
+
+  // ---------- AR marker dialog / cache ----------
+  'Marker: {n}': 'Marker: {n}',
+  'Gambar marker gagal dimuat.': 'Failed to load the marker image.',
+  'Gambar marker belum tersedia.': 'No marker image available yet.',
+  'Arahkan kamera HP ke gambar ini. Tampilkan di layar lain atau cetak, pastikan seluruh gambar terlihat dan pencahayaan cukup.': 'Point your phone camera at this image. Display it on another screen or print it; make sure the whole image is visible and lighting is adequate.',
+  'Kredit model 3D': '3D model credits',
+  'Link tidak valid: {url}': 'Invalid link: {url}',
+  'Unduhan terhenti (tidak ada data selama 30 detik). Periksa internet.':
+      'Download stalled (no data for 30 seconds). Check your connection.',
+  'Tidak bisa mengunduh dari {host}. Periksa internet dan link file. ({e})': 'Could not download from {host}. Check your connection and the file link. ({e})',
+  'File tidak ditemukan (404) di {host}. Periksa link atau unggah ulang.':
+      'File not found (404) at {host}. Check the link or re-upload.',
+  'Akses ke file ditolak ({code}). Pastikan file bersifat publik.':
+      'Access to the file was denied ({code}). Make sure the file is public.',
+  'Server {host} menjawab HTTP {code}.':
+      'Server {host} responded with HTTP {code}.',
+
+  // ---------- AR viewer status ----------
+  'AR tanpa marker hanya tersedia di Android.':
+      'Markerless AR is only available on Android.',
+  'Scene Viewer tidak bisa dibuka. Pastikan aplikasi Google dan "Layanan Google Play untuk AR" terpasang, dan HP mendukung ARCore.': 'Scene Viewer could not be opened. Make sure the Google app and "Google Play Services for AR" are installed, and that your phone supports ARCore.',
+  'Gagal membuka AR tanpa marker.': 'Failed to open markerless AR.',
+  'Pustaka AR (di dalam aplikasi)': 'AR libraries (bundled in the app)',
+  'Model uji (kubus bawaan)': 'Test model (built-in cube)',
+  'Unduh model 3D': 'Download 3D model',
+  'Unduh marker (.mind)': 'Download marker (.mind)',
+  'Izin kamera': 'Camera permission',
+  'Kamera dan pelacakan marker': 'Camera and marker tracking',
+  'Pustaka AR belum terpasang di aplikasi ({libs}). Salin berkas ke assets/ar/, daftarkan di pubspec.yaml, lalu jalankan ulang flutter run (bukan hot restart).': 'AR libraries are not bundled in the app ({libs}). Copy the files to assets/ar/, register them in pubspec.yaml, then run flutter run again (not hot restart).',
+  'terpasang': 'installed',
+  '{n} byte, dibuat di aplikasi': '{n} bytes, generated in the app',
+  'Berkas model bukan GLB yang valid. Biasanya link menunjuk ke halaman web, bukan ke file. Unggah ulang lewat form admin.': 'The model file is not a valid GLB. Usually the link points to a web page, not a file. Re-upload via the admin form.',
+  'Model ini belum punya marker (.mind). Unggah di form admin.':
+      'This model has no marker (.mind). Upload one via the admin form.',
+  'izin ditolak': 'permission denied',
+  'diizinkan': 'granted',
+  'menyiapkan halaman': 'preparing page',
+  'menunggu halaman': 'waiting for page',
+  'Terjadi kesalahan tak terduga: {e}': 'Unexpected error: {e}',
+  'menghubungi server...': 'contacting server...',
+  'mengunduh {n}%': 'downloading {n}%',
+  'Halaman AR gagal dimuat: {error}.': 'Failed to load the AR page: {error}.',
+  'Pustaka gagal dijalankan di halaman: {detail}.':
+      'Failed to start the library on the page: {detail}.',
+  'Model gagal dirender ({reason} {message}). Kemungkinan GLB rusak, terlalu besar, atau memakai kompresi (Draco/KTX2) yang butuh internet ke gstatic.com.': 'Failed to render the model ({reason} {message}). The GLB may be corrupt, too large, or use compression (Draco/KTX2) that needs internet access to gstatic.com.',
+  'tidak diketahui': 'unknown',
+  'model siap': 'model ready',
+  'model siap, menunggu kamera': 'model ready, waiting for camera',
+  'kamera siap': 'camera ready',
+  'kamera siap, menunggu model': 'camera ready, waiting for model',
+  'Kamera atau pelacakan gagal dimulai. Pastikan izin kamera aktif dan kamera tidak dipakai aplikasi lain. File marker (.mind) juga bisa rusak.': 'Camera or tracking failed to start. Make sure camera permission is enabled and the camera is not in use by another app. The marker file (.mind) may also be corrupted.',
+  'siap': 'ready',
+  'pustaka renderer': 'renderer library',
+  'model 3D': '3D model',
+  'kamera': 'camera',
+  'Waktu habis (60 detik) saat menunggu: {waiting}. Tekan "Salin diagnosis" dan kirim ke pengembang.': 'Timed out (60 seconds) while waiting for: {waiting}. Tap "Copy diagnostics" and send it to the developer.',
+  'halaman': 'page',
+  'Lihat marker': 'View marker',
+  'Terjadi kesalahan pada AR.': 'An error occurred with AR.',
+  'Menyiapkan AR': 'Preparing AR',
+  'Pertama kali bisa memakan waktu beberapa detik. Berikutnya lebih cepat karena file disimpan di HP.': 'The first time may take a few seconds. Subsequent loads are faster because files are stored on the phone.',
+  'Izin kamera ditolak. Aktifkan izin kamera di Pengaturan agar AR marker bisa dipakai.': 'Camera permission denied. Enable camera permission in Settings to use marker-based AR.',
+  'AR marker membutuhkan izin kamera untuk mengenali marker.':
+      'Marker-based AR needs camera permission to recognize markers.',
+  'Buka Pengaturan': 'Open Settings',
+  'Izinkan Kamera': 'Allow camera',
+  'Marker terdeteksi': 'Marker detected',
+  'Arahkan kamera ke gambar marker': 'Point the camera at the marker image',
+  'Kubus biru tampil = HP-mu bisa merender 3D':
+      'Blue cube visible = your phone can render 3D',
+  'Geser untuk memutar, cubit untuk zoom': 'Drag to rotate, pinch to zoom',
+
+  // ---------- course detail / shared cards ----------
+  '{level} · {duration} menit · {count} materi':
+      '{level} · {duration} min · {count} materials',
+  '{level} · {duration} menit': '{level} · {duration} min',
+  '{a} / {b} materi': '{a} / {b} materials',
+  'Deskripsi': 'Description',
+  'Tujuan Pembelajaran': 'Learning objectives',
+  'Nilai: {n}': 'Score: {n}',
+  'Ukur pengetahuan awalmu': 'Measure your initial knowledge',
+  'Materi ({n})': 'Materials ({n})',
+  'Simulasi selesai · nilai {n}': 'Simulation completed · score {n}',
+  'Rakit, sambung kabel, dan program rumah pintar':
+      'Assemble, wire, and program the smart home',
+  'Ukur peningkatan belajarmu': 'Measure your improvement',
+
+  // ---------- material viewer ----------
+  'Gagal memuat materi.': 'Failed to load the material.',
+  'Tandai Selesai': 'Mark complete',
+  'Tandai Selesai & Lanjut': 'Mark complete & continue',
+  'Materi {n} dari {total} · {type}': 'Material {n} of {total} · {type}',
+  'URL PDF tidak valid.': 'Invalid PDF URL.',
+  'PDF gagal dibuka. Periksa URL atau akses file.':
+      'Failed to open the PDF. Check the URL or file access.',
+  'Gagal membuka PDF: {e}': 'Failed to open the PDF: {e}',
+  'URL PDF belum tersedia.': 'No PDF URL available yet.',
+  'Materi PDF': 'PDF material',
+  'Buka dokumen untuk membaca materi.':
+      'Open the document to read the material.',
+  'Buka PDF': 'Open PDF',
+  'Isi materi belum tersedia.': 'Material content is not available yet.',
+  'Link tidak bisa dibuka.': 'The link could not be opened.',
+  'Buka link': 'Open link',
+  'Video belum tersedia.': 'Video not available yet.',
+  'Link video tidak valid.': 'Invalid video link.',
+  'Buka di YouTube': 'Open on YouTube',
+  'Gagal memuat PDF: {error}': 'Failed to load the PDF: {error}',
+  'Coba Lagi': 'Try again',
+
+  // ---------- game device states & circuit parts ----------
+  'LED': 'LED',
+  'ESP32': 'ESP32',
+  'ON': 'ON',
+  'OFF': 'OFF',
+  'Pin {n} {level}': 'Pin {n} {level}',
+
+  // ---------- splash & auth notices ----------
+  'Firebase gagal terhubung': 'Failed to connect to Firebase',
+  'Jika email terdaftar, link reset password sudah dikirim. Cek inbox atau folder spam.':
+      'If the email is registered, a password reset link has been sent. '
+      'Check your inbox or spam folder.',
 };

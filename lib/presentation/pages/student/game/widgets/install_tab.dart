@@ -126,7 +126,8 @@ class InstallTab extends StatelessWidget {
                               Text(
                                 slotLabel == null
                                     ? context.tr('Di rak · butuh {kind}', {
-                                        'kind': device.kind.slotKind.label
+                                        'kind': context
+                                            .tr(device.kind.slotKind.label)
                                             .toLowerCase(),
                                       })
                                     : context.tr('Terpasang di {slot}', {

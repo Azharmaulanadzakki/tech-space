@@ -1,3 +1,4 @@
+import '../../core/l10n/l10n.dart';
 import 'game_models.dart';
 
 /// Alasan sebuah pemasangan atau penyambungan ditolak.
@@ -14,17 +15,22 @@ enum CircuitIssue {
 
 extension CircuitIssueX on CircuitIssue {
   String get message => switch (this) {
-    CircuitIssue.unknownDevice => 'Perangkat tidak dikenal.',
-    CircuitIssue.unknownSlot => 'Dudukan tidak dikenal.',
-    CircuitIssue.slotKindMismatch =>
+    CircuitIssue.unknownDevice => L10n.t('Perangkat tidak dikenal.'),
+    CircuitIssue.unknownSlot => L10n.t('Dudukan tidak dikenal.'),
+    CircuitIssue.slotKindMismatch => L10n.t(
       'Perangkat ini tidak cocok dipasang di dudukan tersebut.',
-    CircuitIssue.slotTaken => 'Dudukan itu sudah dipakai perangkat lain.',
-    CircuitIssue.notInstalled =>
+    ),
+    CircuitIssue.slotTaken => L10n.t(
+      'Dudukan itu sudah dipakai perangkat lain.',
+    ),
+    CircuitIssue.notInstalled => L10n.t(
       'Pasang perangkat ke dudukannya dulu sebelum menyambung kabel.',
-    CircuitIssue.unknownPin => 'Pin tidak dikenal.',
-    CircuitIssue.pinIncompatible =>
+    ),
+    CircuitIssue.unknownPin => L10n.t('Pin tidak dikenal.'),
+    CircuitIssue.pinIncompatible => L10n.t(
       'Jenis pin tidak cocok untuk perangkat ini.',
-    CircuitIssue.pinTaken => 'Pin itu sudah dipakai perangkat lain.',
+    ),
+    CircuitIssue.pinTaken => L10n.t('Pin itu sudah dipakai perangkat lain.'),
   };
 
   /// Kesalahan yang berasal dari pilihan pemain dan dihitung sebagai kesalahan.

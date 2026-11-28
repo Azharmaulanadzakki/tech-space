@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/course_item.dart';
 
@@ -46,12 +47,20 @@ class RecommendedCourseTile extends StatelessWidget {
                   children: [
                     Text(
                       item.course.title,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${item.course.level} · ${item.course.duration} menit · ${item.materialCount} materi',
+                      context.tr(
+                        '{level} · {duration} menit · {count} materi',
+                        {
+                          'level': item.course.level,
+                          'duration': item.course.duration,
+                          'count': item.materialCount,
+                        },
+                      ),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

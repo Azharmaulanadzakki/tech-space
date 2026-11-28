@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../../core/l10n/l10n.dart';
+
 class ArDownloadException implements Exception {
   ArDownloadException(this.message);
 
@@ -38,7 +40,9 @@ class ArAssetCache {
   }) async {
     final uri = Uri.tryParse(url.trim());
     if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
-      throw ArDownloadException('Link tidak valid: $url');
+      throw ArDownloadException(
+        L10n.t('Link tidak valid: {url}', {'url': url}),
+      );
     }
 
     final dir = await _cacheDir();
@@ -52,8 +56,9 @@ class ArAssetCache {
     final client = http.Client();
 
     try {
-      final response =
-          await client.send(http.Request('GET', uri)).timeout(const Duration(seconds: 30));
+      final response = await client
+          .send(http.Request('GET', uri))
+          .timeout(const Duration(seconds: 30));
 
       if (response.statusCode != 200) {
         throw ArDownloadException(_httpMessage(response.statusCode, uri));
@@ -63,8 +68,9 @@ class ArAssetCache {
       var received = 0;
       final sink = part.openWrite();
       try {
-        await for (final chunk
-            in response.stream.timeout(const Duration(seconds: 30))) {
+        await for (final chunk in response.stream.timeout(
+          const Duration(seconds: 30),
+        )) {
           sink.add(chunk);
           received += chunk.length;
           onProgress?.call(
@@ -84,12 +90,17 @@ class ArAssetCache {
     } on TimeoutException {
       await _deleteQuietly(part);
       throw ArDownloadException(
-        'Unduhan terhenti (tidak ada data selama 30 detik). Periksa internet.',
+        L10n.t(
+          'Unduhan terhenti (tidak ada data selama 30 detik). Periksa internet.',
+        ),
       );
     } catch (e) {
       await _deleteQuietly(part);
       throw ArDownloadException(
-        'Tidak bisa mengunduh dari ${uri.host}. Periksa internet dan link file. ($e)',
+        L10n.t(
+          'Tidak bisa mengunduh dari {host}. Periksa internet dan link file. ({e})',
+          {'host': uri.host, 'e': e},
+        ),
       );
     } finally {
       client.close();
@@ -131,12 +142,21 @@ class ArAssetCache {
   static String _httpMessage(int code, Uri uri) {
     switch (code) {
       case 404:
-        return 'File tidak ditemukan (404) di ${uri.host}. Periksa link atau unggah ulang.';
+        return L10n.t(
+          'File tidak ditemukan (404) di {host}. Periksa link atau unggah ulang.',
+          {'host': uri.host},
+        );
       case 401:
       case 403:
-        return 'Akses ke file ditolak ($code). Pastikan file bersifat publik.';
+        return L10n.t(
+          'Akses ke file ditolak ({code}). Pastikan file bersifat publik.',
+          {'code': code},
+        );
       default:
-        return 'Server ${uri.host} menjawab HTTP $code.';
+        return L10n.t('Server {host} menjawab HTTP {code}.', {
+          'host': uri.host,
+          'code': code,
+        });
     }
   }
 }

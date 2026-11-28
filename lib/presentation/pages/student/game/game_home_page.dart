@@ -98,7 +98,7 @@ class _View extends StatelessWidget {
           }
           if (state.status == GameLoadStatus.failure) {
             return ErrorView(
-              message: state.error ?? context.tr('Gagal memuat progres game.'),
+              message: context.tr(state.error ?? 'Gagal memuat progres game.'),
               onRetry: () => cubit.load(uid),
             );
           }
