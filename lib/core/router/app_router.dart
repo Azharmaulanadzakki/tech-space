@@ -29,6 +29,7 @@ import '../../presentation/pages/student/ar/ar_item_page.dart';
 import '../../presentation/pages/student/ar/ar_view_mode.dart';
 import '../../presentation/pages/student/ar/ar_viewer_entry.dart';
 import '../../presentation/pages/student/course_detail/course_detail_page.dart';
+import '../../presentation/pages/student/edit_profile_page.dart';
 import '../../presentation/pages/student/game/course_game_page.dart';
 import '../../presentation/pages/student/game/game_home_page.dart';
 import '../../presentation/pages/student/game/mission_play_page.dart';
@@ -139,6 +140,10 @@ GoRouter createRouter({
         builder: (context, state) => const ForgotPasswordPage(),
       ),
       GoRoute(path: '/home', builder: (context, state) => const HomeGate()),
+      GoRoute(
+        path: '/profile/edit',
+        builder: (context, state) => const EditProfilePage(),
+      ),
 
       // ---------- Siswa: course ----------
       GoRoute(

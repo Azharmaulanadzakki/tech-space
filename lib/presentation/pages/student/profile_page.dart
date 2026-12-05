@@ -1,5 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/app_language.dart';
 import '../../../core/l10n/l10n.dart';
@@ -52,16 +54,9 @@ class ProfilePage extends StatelessWidget {
           children: [
             const SizedBox(height: 16),
             Center(
-              child: CircleAvatar(
-                radius: 44,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Text(
-                  initial,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: theme.colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+              child: _ProfileAvatar(
+                photoUrl: user?.photoUrl ?? '',
+                initial: initial,
               ),
             ),
             const SizedBox(height: 16),
@@ -78,11 +73,25 @@ class ProfilePage extends StatelessWidget {
             Center(
               child: Chip(
                 label: Text(
-                  user?.isAdmin == true ? context.tr('Admin') : context.tr('Siswa'),
+                  user?.isAdmin == true
+                      ? context.tr('Admin')
+                      : context.tr('Siswa'),
                 ),
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 20),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () => context.push('/profile/edit'),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(context.tr('Edit Profil')),
+            ),
+            const SizedBox(height: 24),
             const _LanguageCard(),
             const SizedBox(height: 24),
             OutlinedButton.icon(
@@ -98,6 +107,46 @@ class ProfilePage extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ProfileAvatar extends StatelessWidget {
+  const _ProfileAvatar({required this.photoUrl, required this.initial});
+
+  final String photoUrl;
+  final String initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    Widget fallback() => ColoredBox(
+      color: theme.colorScheme.primaryContainer,
+      child: Center(
+        child: Text(
+          initial,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            color: theme.colorScheme.onPrimaryContainer,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+
+    return SizedBox(
+      width: 88,
+      height: 88,
+      child: ClipOval(
+        child: photoUrl.trim().isEmpty
+            ? fallback()
+            : CachedNetworkImage(
+                imageUrl: photoUrl,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => fallback(),
+                errorWidget: (context, url, error) => fallback(),
+              ),
       ),
     );
   }
@@ -154,9 +203,8 @@ class _LanguageCard extends StatelessWidget {
                         : language.label,
                   ),
                   selected: language == current,
-                  onSelected: (_) => context
-                      .read<LanguageCubit>()
-                      .select(language),
+                  onSelected: (_) =>
+                      context.read<LanguageCubit>().select(language),
                 ),
             ],
           ),

@@ -32,6 +32,10 @@ class AuthRepositoryImpl implements AuthRepository {
   }) => _guard(() => _remote.register(name, email, password));
 
   @override
+  Future<UserEntity> updateProfile({required String name, String? photoUrl}) =>
+      _guard(() => _remote.updateProfile(name: name, photoUrl: photoUrl));
+
+  @override
   Future<void> signOut() => _guard(_remote.signOut);
 
   @override

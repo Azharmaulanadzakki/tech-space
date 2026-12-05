@@ -21,6 +21,14 @@ class CoursesPage extends StatefulWidget {
 class _CoursesPageState extends State<CoursesPage> {
   /// null = semua.
   CourseStatus? _filter;
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   void _load() {
     final uid = context.read<AuthBloc>().state.user?.uid;
@@ -52,7 +60,8 @@ class _CoursesPageState extends State<CoursesPage> {
           if (items == null) {
             if (state.status == CoursesStatus.failure) {
               return ErrorView(
-                message: state.error ?? context.tr('Gagal memuat daftar course.'),
+                message:
+                    state.error ?? context.tr('Gagal memuat daftar course.'),
                 onRetry: _load,
               );
             }
@@ -67,9 +76,14 @@ class _CoursesPageState extends State<CoursesPage> {
             );
           }
 
-          final filtered = _filter == null
-              ? items
-              : items.where((i) => i.status == _filter).toList();
+          final query = _query.trim().toLowerCase();
+          final filtered = items.where((i) {
+            if (_filter != null && i.status != _filter) return false;
+            if (query.isEmpty) return true;
+            return i.course.title.toLowerCase().contains(query) ||
+                i.course.description.toLowerCase().contains(query) ||
+                i.course.level.toLowerCase().contains(query);
+          }).toList();
 
           return RefreshIndicator(
             onRefresh: _refresh,
@@ -79,8 +93,33 @@ class _CoursesPageState extends State<CoursesPage> {
               children: [
                 Text(
                   context.tr('Kursus'),
-                  style: theme.textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    hintText: context.tr('Cari course atau materi...'),
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: context.tr('Hapus pencarian'),
+                            icon: const Icon(Icons.close),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
+                    isDense: true,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SingleChildScrollView(
@@ -109,7 +148,12 @@ class _CoursesPageState extends State<CoursesPage> {
                     padding: const EdgeInsets.symmetric(vertical: 48),
                     child: Center(
                       child: Text(
-                        context.tr('Tidak ada course di kategori ini.'),
+                        query.isEmpty
+                            ? context.tr('Tidak ada course di kategori ini.')
+                            : context.tr(
+                                'Tidak ada course yang cocok dengan "{q}".',
+                                {'q': _query.trim()},
+                              ),
                       ),
                     ),
                   )

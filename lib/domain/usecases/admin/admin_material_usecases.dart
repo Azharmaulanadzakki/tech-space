@@ -19,8 +19,9 @@ class GetMaterialFormUseCase {
     if (materialId != null) return _admin.getMaterial(materialId);
 
     final existing = await _admin.getMaterials(courseId);
-    final nextOrder =
-        existing.isEmpty ? 1 : existing.map((m) => m.order).reduce(max) + 1;
+    final nextOrder = existing.isEmpty
+        ? 1
+        : existing.map((m) => m.order).reduce(max) + 1;
 
     return CourseMaterial(
       id: '',
@@ -56,7 +57,9 @@ class SaveMaterialUseCase {
       case MaterialKind.video:
         if (url.isEmpty) {
           if (material.isPublished) {
-            throw const Failure('Link video wajib diisi sebelum dipublikasikan.');
+            throw const Failure(
+              'Link video wajib diisi sebelum dipublikasikan.',
+            );
           }
         } else if (extractYoutubeId(url) == null) {
           throw const Failure(
@@ -75,16 +78,19 @@ class SaveMaterialUseCase {
         }
     }
 
-    await _admin.saveMaterial(CourseMaterial(
-      id: material.id,
-      courseId: material.courseId,
-      title: title,
-      content: content,
-      type: material.type,
-      mediaUrl: url,
-      order: material.order,
-      isPublished: material.isPublished,
-    ));
+    await _admin.saveMaterial(
+      CourseMaterial(
+        id: material.id,
+        courseId: material.courseId,
+        title: title,
+        content: content,
+        type: material.type,
+        mediaUrl: url,
+        order: material.order,
+        description: material.description.trim(),
+        isPublished: material.isPublished,
+      ),
+    );
   }
 }
 

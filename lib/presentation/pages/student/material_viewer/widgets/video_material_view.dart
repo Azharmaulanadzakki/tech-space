@@ -8,9 +8,14 @@ import '../../../../widgets/app_snackbar.dart';
 import 'unavailable_material_view.dart';
 
 class VideoMaterialView extends StatefulWidget {
-  const VideoMaterialView({super.key, required this.url});
+  const VideoMaterialView({
+    super.key,
+    required this.url,
+    this.description = '',
+  });
 
   final String url;
+  final String description;
 
   @override
   State<VideoMaterialView> createState() => _VideoMaterialViewState();
@@ -61,6 +66,32 @@ class _VideoMaterialViewState extends State<VideoMaterialView> {
           borderRadius: BorderRadius.circular(12),
           child: YoutubePlayer(controller: controller, aspectRatio: 16 / 9),
         ),
+        if (widget.description.trim().isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.tr('Yang akan dipelajari'),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  widget.description.trim(),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(height: 1.6),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: () async {

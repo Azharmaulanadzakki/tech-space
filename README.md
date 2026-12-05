@@ -12,9 +12,13 @@ TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TK
 ### Untuk siswa
 
 - **Autentikasi** — masuk, daftar, dan reset password melalui Firebase Auth.
-- **Course & materi** — daftar course, detail course, penampil materi teks, PDF, video, dan YouTube.
+- **Profil** — edit nama dan foto profil; foto disimpan di penyimpanan aset aplikasi.
+- **Course & materi** — daftar course, detail course, penampil materi teks, PDF, video, dan YouTube. Materi video punya kolom deskripsi/poin yang perlu dipelajari.
+- **Pencarian** — cari course berdasarkan judul/deskripsi dan cari materi di dalam detail course.
+- **Rating & ulasan** — siswa dapat memberi bintang 1–5 dan komentar pada course; rata-rata rating tampil di detail course.
 - **Pre-test & post-test** — soal acak, timer opsional, pembahasan, dan perbandingan nilai pre/post.
 - **Progres belajar** — bobot aktivitas yang dapat diatur admin, riwayat aktivitas, dan kartu peningkatan nilai.
+- **Export nilai (guru)** — unduh rekap nilai per course atau gabungan semua course dalam format Excel (.xlsx) atau PDF melalui menu berbagi perangkat.
 - **Game Smart Home (IoT)** — misi pemasangan perangkat, kabel, dan blok logika `JIKA / MAKA / LAINNYA`, lengkap dengan panggung 3D A-Frame dan mode 2D sebagai fallback.
 - **Circuit Designer** — menggambar rangkaian dan mensimulasikannya langsung di perangkat:
   - tahap 1: baterai, resistor, LED, saklar, lampu;
@@ -27,6 +31,8 @@ TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TK
 ### Untuk admin
 
 - Manajemen course, materi, soal, dan test.
+- Upload gambar sampul course langsung dari form course.
+- Export rekap nilai per course atau seluruh course ke Excel/PDF untuk guru.
 - Manajemen pengguna dan peran (`student`, `teacher`, `admin`, `superadmin`).
 - Pengaturan bobot progres dan status aktif pre-test/post-test.
 - Branding aplikasi dan pengelolaan aset AR.
@@ -44,6 +50,7 @@ TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TK
 | Dependency injection | `get_it` |
 | Penyimpanan lokal | `shared_preferences`, `path_provider` |
 | 3D / AR | WebView, A-Frame, MindAR, model-viewer |
+| Export | `pdf`, `archive` (XLSX), `share_plus` |
 | Lokalisasi | `flutter_localizations` + katalog internal |
 | Testing | `flutter_test` |
 
@@ -145,7 +152,7 @@ flutter analyze
 flutter test
 ```
 
-Status terakhir: **208 test lulus** dan analyzer tidak menemukan isu pada area yang diubah. Pengujian mencakup solver rangkaian, program blok ESP32, penyimpanan proyek, kalkulasi bobot progres, sinkronisasi game, dan sakelar bahasa.
+Status terakhir: **210 test lulus** dan analyzer tidak menemukan error pada area yang diubah. Pengujian mencakup solver rangkaian, program blok ESP32, penyimpanan proyek, kalkulasi bobot progres, sinkronisasi game, export Excel/PDF, dan sakelar bahasa.
 
 ---
 

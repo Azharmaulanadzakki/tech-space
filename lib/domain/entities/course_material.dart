@@ -11,6 +11,7 @@ class CourseMaterial extends Equatable {
     required this.type,
     required this.mediaUrl,
     required this.order,
+    this.description = '',
     this.isPublished = true,
   });
 
@@ -25,9 +26,21 @@ class CourseMaterial extends Equatable {
   /// Link YouTube / PDF (untuk type video atau pdf).
   final String mediaUrl;
   final int order;
+
+  /// Ringkasan/poin yang perlu dipelajari siswa. Dipakai untuk video YouTube.
+  final String description;
   final bool isPublished;
 
   @override
-  List<Object?> get props =>
-      [id, courseId, title, content, type, mediaUrl, order, isPublished];
+  List<Object?> get props => [
+    id,
+    courseId,
+    title,
+    content,
+    type,
+    mediaUrl,
+    order,
+    description,
+    isPublished,
+  ];
 }

@@ -10,6 +10,7 @@ abstract class AuthRemoteDataSource {
   Stream<UserModel?> authStateChanges();
   Future<UserModel> signIn(String email, String password);
   Future<UserModel> register(String name, String email, String password);
+  Future<UserModel> updateProfile({required String name, String? photoUrl});
   Future<void> signOut();
   Future<void> sendPasswordReset(String email);
 }
@@ -25,9 +26,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Stream<UserModel?> authStateChanges() {
-    return _auth
-        .authStateChanges()
-        .asyncMap<UserModel?>((user) async => user == null ? null : _loadUser(user));
+    return _auth.authStateChanges().asyncMap<UserModel?>(
+      (user) async => user == null ? null : _loadUser(user),
+    );
   }
 
   /// Membaca profil dari Firestore. Saat register, event login muncul
@@ -57,7 +58,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final user = cred.user!;
 
     try {
-      await _userRef(user.uid).update({'lastLogin': FieldValue.serverTimestamp()});
+      await _userRef(user.uid)
+          .update({'lastLogin': FieldValue.serverTimestamp()});
     } catch (_) {
       // Gagal mencatat lastLogin tidak boleh menggagalkan login.
     }
@@ -94,6 +96,27 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
 
     return UserModel(uid: user.uid, name: cleanName, email: cleanEmail);
+  }
+
+  @override
+  Future<UserModel> updateProfile({
+    required String name,
+    String? photoUrl,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw StateError('Sesi login tidak ditemukan.');
+    }
+
+    final cleanName = name.trim();
+    await user.updateDisplayName(cleanName);
+    if (photoUrl != null) {
+      await user.updatePhotoURL(photoUrl);
+    }
+    await _userRef(
+      user.uid,
+    ).update({'name': cleanName, if (photoUrl != null) 'photoUrl': photoUrl});
+    return _loadUser(user);
   }
 
   @override

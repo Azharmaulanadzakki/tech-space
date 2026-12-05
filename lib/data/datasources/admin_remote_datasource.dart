@@ -12,7 +12,6 @@ import '../models/course_model.dart';
 import '../models/course_progress_model.dart';
 import '../models/quiz_test_model.dart';
 import '../models/user_model.dart';
-import '../../domain/entities/progress_weights.dart';
 
 /// Operasi Firestore khusus admin. Rules menolak semua operasi ini
 /// untuk akun yang bukan admin.
@@ -164,6 +163,7 @@ class AdminRemoteDataSource {
       'type': m.type.name,
       'mediaUrl': m.mediaUrl,
       'order': m.order,
+      'description': m.description,
       'isPublished': m.isPublished,
       'updatedAt': _now,
     };

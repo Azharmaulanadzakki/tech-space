@@ -37,6 +37,16 @@ final class AuthRegisterRequested extends AuthEvent {
   List<Object?> get props => [name, email, password];
 }
 
+final class AuthProfileUpdateRequested extends AuthEvent {
+  const AuthProfileUpdateRequested({required this.name, this.photoUrl});
+
+  final String name;
+  final String? photoUrl;
+
+  @override
+  List<Object?> get props => [name, photoUrl];
+}
+
 final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }

@@ -956,4 +956,53 @@ const Map<String, String> englishCatalog = {
   'Jika email terdaftar, link reset password sudah dikirim. Cek inbox atau folder spam.':
       'If the email is registered, a password reset link has been sent. '
       'Check your inbox or spam folder.',
+
+  // ---------- pencarian course & materi ----------
+  'Cari course atau materi...': 'Search courses or materials...',
+  'Cari materi...': 'Search materials...',
+  'Hapus pencarian': 'Clear search',
+  'Tidak ada course yang cocok dengan "{q}".': 'No course matches "{q}".',
+  'Tidak ada materi yang cocok dengan "{q}".': 'No material matches "{q}".',
+
+  // ---------- edit profil ----------
+  'Edit Profil': 'Edit profile',
+  'Ganti foto': 'Change photo',
+  'Mengunggah...': 'Uploading...',
+  'Foto diunggah. Tekan Simpan untuk menerapkan.':
+      'Photo uploaded. Press Save to apply.',
+  'Unggah foto gagal. Coba lagi.': 'Failed to upload the photo. Try again.',
+  'Simpan perubahan': 'Save changes',
+  'Nama wajib diisi.': 'Name is required.',
+  'Nama terlalu panjang (maksimal 60 karakter).':
+      'The name is too long (maximum 60 characters).',
+  'Foto profil harus berformat PNG, JPG, atau WebP.':
+      'Profile photo must be PNG, JPG, or WebP.',
+  'Ukuran foto {n} MB melebihi batas 2 MB.':
+      'The photo size {n} MB exceeds the 2 MB limit.',
+  'Isi file bukan gambar yang valid.': 'The file is not a valid image.',
+  'File kosong.': 'The file is empty.',
+  'File tidak bisa dibaca. Coba file lain.':
+      'The file could not be read. Try another file.',
+  'Tidak bisa membuka pemilih file.': 'Could not open the file picker.',
+  'Profil diperbarui.': 'Profile updated.',
+
+  // ---------- rating & ulasan course ----------
+  'Rating & Ulasan': 'Ratings & Reviews',
+  'Belum ada ulasan untuk course ini.': 'No reviews for this course yet.',
+  'Beri rating': 'Rate this course',
+  'Ubah ulasan': 'Edit review',
+  'Komentar (opsional)': 'Comment (optional)',
+  'Tulis pengalamanmu mengikuti course ini...':
+      'Share your experience taking this course...',
+  'Kirim ulasan': 'Submit review',
+  'Gagal memuat ulasan.': 'Failed to load reviews.',
+  'Gagal memuat ulasan. Coba lagi.': 'Failed to load reviews. Try again.',
+  'Gagal menyimpan ulasan. Coba lagi.': 'Failed to save the review. Try again.',
+  'Rating harus 1 sampai 5.': 'Rating must be between 1 and 5.',
+  'Komentar terlalu panjang (maksimal 500 karakter).':
+      'The comment is too long (maximum 500 characters).',
+  'Nama pengguna tidak ditemukan.': 'User name was not found.',
+
+  // ---------- deskripsi video ----------
+  'Yang akan dipelajari': 'What you will learn',
 };

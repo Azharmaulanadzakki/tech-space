@@ -9,6 +9,7 @@ class FirestorePaths {
   static const tests = 'tests';
   static const testAttempts = 'testAttempts';
   static const courseProgress = 'courseProgress';
+  static const courseReviews = 'courseReviews';
   static const gameResults = 'gameResults';
   static const announcements = 'announcements';
   static const settings = 'settings';

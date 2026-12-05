@@ -8,6 +8,7 @@ import 'data/datasources/admin_remote_datasource.dart';
 import 'data/datasources/ar_remote_datasource.dart';
 import 'data/datasources/auth_remote_datasource.dart';
 import 'data/datasources/course_remote_datasource.dart';
+import 'data/datasources/course_review_remote_datasource.dart';
 import 'data/datasources/history_remote_datasource.dart';
 import 'data/datasources/progress_remote_datasource.dart';
 import 'data/datasources/question_admin_remote_datasource.dart';
@@ -21,6 +22,7 @@ import 'data/repositories/ar_repository_impl.dart';
 import 'data/repositories/ar_storage_repository_impl.dart';
 import 'data/repositories/auth_repository_impl.dart';
 import 'data/repositories/course_repository_impl.dart';
+import 'data/repositories/course_review_repository_impl.dart';
 import 'data/repositories/history_repository_impl.dart';
 import 'data/repositories/progress_repository_impl.dart';
 import 'data/repositories/question_admin_repository_impl.dart';
@@ -33,6 +35,7 @@ import 'domain/repositories/ar_repository.dart';
 import 'domain/repositories/ar_storage_repository.dart';
 import 'domain/repositories/auth_repository.dart';
 import 'domain/repositories/course_repository.dart';
+import 'domain/repositories/course_review_repository.dart';
 import 'domain/repositories/history_repository.dart';
 import 'domain/repositories/progress_repository.dart';
 import 'domain/repositories/question_admin_repository.dart';
@@ -43,6 +46,7 @@ import 'domain/repositories/user_admin_repository.dart';
 import 'domain/usecases/admin/admin_course_usecases.dart';
 import 'domain/usecases/admin/admin_material_usecases.dart';
 import 'domain/usecases/admin/admin_overview_usecases.dart';
+import 'domain/usecases/admin/export_grades_usecase.dart';
 import 'domain/usecases/admin/admin_question_usecases.dart';
 import 'domain/usecases/admin/admin_test_usecases.dart';
 import 'domain/usecases/ar/ar_usecases.dart';
@@ -51,6 +55,7 @@ import 'domain/usecases/auth/auth_usecases.dart';
 import 'domain/usecases/course/get_course_detail.dart';
 import 'domain/usecases/course/get_course_items.dart';
 import 'domain/usecases/course/get_dashboard_data.dart';
+import 'domain/usecases/course_review/course_review_usecases.dart';
 import 'domain/usecases/progress/get_progress_overview.dart';
 import 'domain/usecases/progress/mark_material_completed.dart';
 import 'domain/usecases/progress/record_posttest_score.dart';
@@ -69,6 +74,7 @@ import 'presentation/blocs/ar/admin_ar_cubit.dart';
 import 'presentation/blocs/ar/ar_cubits.dart';
 import 'presentation/blocs/auth/auth_bloc.dart';
 import 'presentation/blocs/course_detail/course_detail_bloc.dart';
+import 'presentation/blocs/course_review/course_review_cubit.dart';
 import 'presentation/blocs/courses/courses_bloc.dart';
 import 'presentation/blocs/dashboard/dashboard_bloc.dart';
 import 'presentation/blocs/material_viewer/material_viewer_bloc.dart';
@@ -143,6 +149,10 @@ void initDependencies() {
     () => CourseRemoteDataSourceImpl(sl()),
   );
 
+  sl.registerLazySingleton<CourseReviewRemoteDataSource>(
+    () => CourseReviewRemoteDataSource(sl()),
+  );
+
   sl.registerLazySingleton<ProgressRemoteDataSource>(
     () => ProgressRemoteDataSourceImpl(sl()),
   );
@@ -184,6 +194,10 @@ void initDependencies() {
 
   sl.registerLazySingleton<CourseRepository>(() => CourseRepositoryImpl(sl()));
 
+  sl.registerLazySingleton<CourseReviewRepository>(
+    () => CourseReviewRepositoryImpl(sl()),
+  );
+
   sl.registerLazySingleton<ProgressRepository>(
     () => ProgressRepositoryImpl(sl()),
   );
@@ -210,6 +224,8 @@ void initDependencies() {
   sl.registerLazySingleton(() => WatchAuthStateUseCase(sl()));
   sl.registerLazySingleton(() => SignInUseCase(sl()));
   sl.registerLazySingleton(() => RegisterUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateProfileUseCase(sl()));
+  sl.registerLazySingleton(() => UploadProfilePhotoUseCase(sl()));
   sl.registerLazySingleton(() => SignOutUseCase(sl()));
   sl.registerLazySingleton(() => SendPasswordResetUseCase(sl()));
 
@@ -219,6 +235,9 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetDashboardDataUseCase(sl()));
 
   sl.registerLazySingleton(() => GetCourseDetailUseCase(sl(), sl(), sl()));
+
+  sl.registerLazySingleton(() => GetCourseReviewsUseCase(sl()));
+  sl.registerLazySingleton(() => SaveCourseReviewUseCase(sl()));
 
   sl.registerLazySingleton(() => MarkMaterialCompletedUseCase(sl(), sl()));
 
@@ -245,6 +264,7 @@ void initDependencies() {
 
   // Use cases: admin
   sl.registerLazySingleton(() => GetAdminCoursesUseCase(sl()));
+  sl.registerLazySingleton(() => UploadCourseCoverUseCase(sl()));
   sl.registerLazySingleton(() => GetAdminCourseDetailUseCase(sl()));
   sl.registerLazySingleton(() => GetCourseFormUseCase(sl()));
   sl.registerLazySingleton(() => SaveCourseUseCase(sl()));
@@ -261,6 +281,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => DeleteTestUseCase(sl()));
 
   sl.registerLazySingleton(() => GetClassOverviewUseCase(sl(), sl(), sl()));
+  sl.registerLazySingleton(() => BuildGradeExportUseCase());
 
   sl.registerLazySingleton(() => GetStudentUseCase(sl()));
   sl.registerLazySingleton(() => GetProgressWeightsUseCase(sl()));
@@ -288,6 +309,7 @@ void initDependencies() {
       watchAuthState: sl(),
       signIn: sl(),
       register: sl(),
+      updateProfile: sl(),
       signOut: sl(),
       sendPasswordReset: sl(),
     ),
@@ -296,6 +318,7 @@ void initDependencies() {
   sl.registerFactory(() => DashboardBloc(sl()));
   sl.registerFactory(() => CoursesBloc(sl()));
   sl.registerFactory(() => CourseDetailBloc(sl()));
+  sl.registerFactory(() => CourseReviewCubit(sl(), sl()));
 
   sl.registerFactory(
     () => MaterialViewerBloc(getCourseDetail: sl(), markCompleted: sl()),

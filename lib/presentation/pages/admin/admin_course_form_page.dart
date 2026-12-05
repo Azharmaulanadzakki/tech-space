@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/errors/failures.dart';
 import '../../../domain/entities/course.dart';
 import '../../../domain/entities/progress_weights.dart';
 import '../../../domain/game/missions.dart';
@@ -9,6 +13,7 @@ import '../../../domain/usecases/admin/admin_overview_usecases.dart';
 import '../../../injection_container.dart';
 import '../../blocs/admin/admin_form_cubit.dart';
 import '../../widgets/app_snackbar.dart';
+import '../../widgets/course_thumbnail.dart';
 import '../../widgets/state_views.dart';
 import 'admin_widgets.dart';
 import 'course_weights_card.dart';
@@ -104,6 +109,7 @@ class _CourseFormState extends State<_CourseForm> {
   late bool _isPublished;
   late bool _customWeights;
   late Set<String> _missionIds;
+  bool _uploadingCover = false;
 
   static String _fmt(double v) =>
       v == v.roundToDouble() ? v.round().toString() : v.toString();
@@ -178,15 +184,74 @@ class _CourseFormState extends State<_CourseForm> {
       );
       return;
     }
-    setState(
-      () => _setWeightTexts(
-        weights.balanced(hasGame: _hasGame) as ProgressWeights,
-      ),
-    );
+    setState(() => _setWeightTexts(weights.balanced(hasGame: _hasGame)));
   }
 
   void _copyGlobal() {
     setState(() => _setWeightTexts(widget.initial.global));
+  }
+
+  Future<void> _pickCover() async {
+    XFile? picked;
+    try {
+      picked = await openFile(
+        acceptedTypeGroups: const [
+          XTypeGroup(
+            label: 'Gambar',
+            extensions: ['png', 'jpg', 'jpeg', 'webp'],
+            mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+          ),
+        ],
+      );
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          'Tidak bisa membuka pemilih file.',
+          isError: true,
+        );
+      }
+      return;
+    }
+
+    final file = picked;
+    if (file == null) return;
+
+    final Uint8List bytes;
+    try {
+      bytes = await file.readAsBytes();
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          'File tidak bisa dibaca. Coba file lain.',
+          isError: true,
+        );
+      }
+      return;
+    }
+
+    setState(() => _uploadingCover = true);
+    try {
+      final url = await sl<UploadCourseCoverUseCase>()(
+        bytes: bytes,
+        fileName: file.name,
+      );
+      if (!mounted) return;
+      setState(() => _thumbnail.text = url);
+      showAppSnackBar(
+        context,
+        'Sampul diunggah. Tekan Simpan untuk menerapkan.',
+      );
+    } on Failure catch (f) {
+      if (mounted) showAppSnackBar(context, f.message, isError: true);
+    } catch (_) {
+      if (mounted) {
+        showAppSnackBar(context, 'Unggah gagal. Coba lagi.', isError: true);
+      }
+    } finally {
+      if (mounted) setState(() => _uploadingCover = false);
+    }
   }
 
   void _submit() {
@@ -304,9 +369,33 @@ class _CourseFormState extends State<_CourseForm> {
                     controller: _thumbnail,
                     decoration: const InputDecoration(
                       labelText: 'URL thumbnail (opsional)',
-                      helperText: 'Alamat gambar yang diawali https://',
+                      helperText: 'Bisa tempel link gambar atau unggah sampul di bawah.',
                     ),
                     keyboardType: TextInputType.url,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: CourseThumbnail(url: _thumbnail.text, height: 150),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: widget.isSaving || _uploadingCover
+                        ? null
+                        : _pickCover,
+                    icon: _uploadingCover
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.add_photo_alternate_outlined),
+                    label: Text(
+                      _uploadingCover
+                          ? 'Mengunggah sampul...'
+                          : 'Unggah sampul course',
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -386,7 +475,9 @@ class _CourseFormState extends State<_CourseForm> {
                   ),
                   const SizedBox(height: 16),
                   FilledButton(
-                    onPressed: widget.isSaving ? null : _submit,
+                    onPressed: widget.isSaving || _uploadingCover
+                        ? null
+                        : _submit,
                     child: widget.isSaving
                         ? const SizedBox(
                             height: 20,

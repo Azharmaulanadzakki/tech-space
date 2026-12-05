@@ -99,6 +99,7 @@ class _MaterialFormState extends State<_MaterialForm> {
   late final TextEditingController _title;
   late final TextEditingController _content;
   late final TextEditingController _videoUrl;
+  late final TextEditingController _videoDescription;
   late final TextEditingController _pdfUrl;
   late final TextEditingController _order;
   late MaterialKind _type;
@@ -118,6 +119,9 @@ class _MaterialFormState extends State<_MaterialForm> {
     _videoUrl = TextEditingController(
       text: m.type == MaterialKind.video ? m.mediaUrl : '',
     );
+    _videoDescription = TextEditingController(
+      text: m.type == MaterialKind.video ? m.description : '',
+    );
     _pdfUrl = TextEditingController(
       text: m.type == MaterialKind.pdf ? m.mediaUrl : '',
     );
@@ -131,6 +135,7 @@ class _MaterialFormState extends State<_MaterialForm> {
     _title.dispose();
     _content.dispose();
     _videoUrl.dispose();
+    _videoDescription.dispose();
     _pdfUrl.dispose();
     _order.dispose();
     super.dispose();
@@ -213,8 +218,9 @@ class _MaterialFormState extends State<_MaterialForm> {
     } on Failure catch (f) {
       if (mounted) showAppSnackBar(context, f.message, isError: true);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         showAppSnackBar(context, 'Unggah gagal. Coba lagi.', isError: true);
+      }
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -238,6 +244,9 @@ class _MaterialFormState extends State<_MaterialForm> {
         type: _type,
         mediaUrl: mediaUrl,
         order: int.parse(_order.text.trim()),
+        description: _type == MaterialKind.video
+            ? _videoDescription.text.trim()
+            : '',
         isPublished: _isPublished,
       ),
     );
@@ -440,6 +449,17 @@ class _MaterialFormState extends State<_MaterialForm> {
                     ),
                     const SizedBox(height: 8),
                     _videoHint(context),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _videoDescription,
+                      decoration: const InputDecoration(
+                        labelText: 'Deskripsi materi (opsional)',
+                        helperText: 'Tuliskan poin atau hal penting yang perlu dipelajari siswa dari video ini.',
+                        alignLabelWithHint: true,
+                      ),
+                      minLines: 3,
+                      maxLines: 8,
+                    ),
                   ] else
                     _pdfSection(context),
                   const SizedBox(height: 16),

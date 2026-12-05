@@ -12,6 +12,8 @@ abstract class AuthRepository {
     required String password,
   });
 
+  Future<UserEntity> updateProfile({required String name, String? photoUrl});
+
   Future<void> signOut();
 
   Future<void> sendPasswordReset(String email);

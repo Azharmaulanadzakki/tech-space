@@ -1,10 +1,12 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import '../../../core/errors/failures.dart';
 import '../../../core/utils/media_links.dart';
 import '../../entities/admin_entities.dart';
 import '../../entities/course.dart';
 import '../../repositories/admin_repository.dart';
+import '../../repositories/ar_storage_repository.dart';
 
 class GetAdminCoursesUseCase {
   const GetAdminCoursesUseCase(this._admin);
@@ -132,6 +134,67 @@ class SaveCourseUseCase {
         isPublished: course.isPublished,
       ),
     );
+  }
+}
+
+/// Mengunggah gambar sampul course ke penyimpanan aset.
+class UploadCourseCoverUseCase {
+  const UploadCourseCoverUseCase(this._storage);
+
+  final ArStorageRepository _storage;
+
+  static const _maxBytes = 3 * 1024 * 1024;
+
+  Future<String> call({
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    final dot = fileName.lastIndexOf('.');
+    final ext = dot < 0 ? '' : fileName.substring(dot + 1).toLowerCase();
+    if (!const ['png', 'jpg', 'jpeg', 'webp'].contains(ext)) {
+      throw const Failure('Sampul course harus berformat PNG, JPG, atau WebP.');
+    }
+    if (bytes.isEmpty) throw const Failure('File kosong.');
+    if (bytes.length > _maxBytes) {
+      throw Failure(
+        'Ukuran sampul ${(bytes.length / (1024 * 1024)).toStringAsFixed(1)} MB '
+        'melebihi batas 3 MB.',
+      );
+    }
+    if (!_looksLikeImage(bytes, ext)) {
+      throw const Failure('Isi file bukan gambar yang valid.');
+    }
+
+    final contentType = ext == 'png'
+        ? 'image/png'
+        : ext == 'webp'
+        ? 'image/webp'
+        : 'image/jpeg';
+    return _storage.upload(
+      bytes: bytes,
+      objectPath:
+          'images/courses/${DateTime.now().millisecondsSinceEpoch}_cover.$ext',
+      contentType: contentType,
+    );
+  }
+
+  static bool _looksLikeImage(Uint8List b, String ext) {
+    if (b.length < 12) return false;
+    switch (ext) {
+      case 'png':
+        return b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47;
+      case 'webp':
+        return b[0] == 0x52 &&
+            b[1] == 0x49 &&
+            b[2] == 0x46 &&
+            b[3] == 0x46 &&
+            b[8] == 0x57 &&
+            b[9] == 0x45 &&
+            b[10] == 0x42 &&
+            b[11] == 0x50;
+      default:
+        return b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF;
+    }
   }
 }
 

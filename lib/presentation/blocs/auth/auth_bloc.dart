@@ -15,17 +15,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required WatchAuthStateUseCase watchAuthState,
     required SignInUseCase signIn,
     required RegisterUseCase register,
+    required UpdateProfileUseCase updateProfile,
     required SignOutUseCase signOut,
     required SendPasswordResetUseCase sendPasswordReset,
   }) : _watchAuthState = watchAuthState,
        _signIn = signIn,
        _register = register,
+       _updateProfile = updateProfile,
        _signOut = signOut,
        _sendPasswordReset = sendPasswordReset,
        super(const AuthState()) {
     on<AuthStarted>(_onStarted);
     on<AuthLoginRequested>(_onLogin);
     on<AuthRegisterRequested>(_onRegister);
+    on<AuthProfileUpdateRequested>(_onProfileUpdate);
     on<AuthLogoutRequested>(_onLogout);
     on<AuthPasswordResetRequested>(_onPasswordReset);
   }
@@ -33,6 +36,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final WatchAuthStateUseCase _watchAuthState;
   final SignInUseCase _signIn;
   final RegisterUseCase _register;
+  final UpdateProfileUseCase _updateProfile;
   final SignOutUseCase _signOut;
   final SendPasswordResetUseCase _sendPasswordReset;
 
@@ -83,6 +87,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         password: event.password,
       );
       emit(state.copyWith(isLoading: false));
+    } on Failure catch (f) {
+      emit(state.copyWith(isLoading: false, error: f.message));
+    }
+  }
+
+  Future<void> _onProfileUpdate(
+    AuthProfileUpdateRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(isLoading: true));
+    try {
+      final updated = await _updateProfile(
+        name: event.name,
+        photoUrl: event.photoUrl,
+      );
+      emit(
+        state.copyWith(
+          isLoading: false,
+          user: updated,
+          info: L10n.t('Profil diperbarui.'),
+        ),
+      );
     } on Failure catch (f) {
       emit(state.copyWith(isLoading: false, error: f.message));
     }

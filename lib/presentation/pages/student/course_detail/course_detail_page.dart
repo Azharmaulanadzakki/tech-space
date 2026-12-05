@@ -11,13 +11,15 @@ import '../../../../domain/entities/course_item.dart';
 import '../../../../injection_container.dart';
 import '../../../blocs/auth/auth_bloc.dart';
 import '../../../blocs/course_detail/course_detail_bloc.dart';
+import '../../../blocs/course_review/course_review_cubit.dart';
 import '../../../widgets/app_snackbar.dart';
 import '../../../widgets/course_status_badge.dart';
 import '../../../widgets/course_thumbnail.dart';
 import '../../../widgets/improvement_card.dart';
 import '../../../widgets/state_views.dart';
 import 'widgets/activity_tile.dart';
-import 'widgets/material_tile.dart';
+import 'widgets/course_materials_section.dart';
+import 'widgets/course_reviews_section.dart';
 
 class CourseDetailPage extends StatelessWidget {
   const CourseDetailPage({super.key, required this.courseId});
@@ -28,10 +30,15 @@ class CourseDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final uid = context.read<AuthBloc>().state.user?.uid ?? '';
 
-    return BlocProvider(
-      create: (_) =>
-          sl<CourseDetailBloc>()
-            ..add(CourseDetailRequested(userId: uid, courseId: courseId)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              sl<CourseDetailBloc>()
+                ..add(CourseDetailRequested(userId: uid, courseId: courseId)),
+        ),
+        BlocProvider(create: (_) => sl<CourseReviewCubit>()..load(courseId)),
+      ],
       child: _CourseDetailView(userId: uid, courseId: courseId),
     );
   }
@@ -175,6 +182,10 @@ class _DetailContent extends StatelessWidget {
                   ),
               ],
 
+              // Rating dan ulasan
+              const SizedBox(height: 24),
+              CourseReviewsSection(courseId: course.id),
+
               // Progress
               const SizedBox(height: 24),
               _SectionTitle(context.tr('Progres')),
@@ -254,25 +265,12 @@ class _DetailContent extends StatelessWidget {
 
               // Materi
               const SizedBox(height: 24),
-              _SectionTitle(
-                context.tr('Materi ({n})', {'n': detail.materials.length}),
+              CourseMaterialsSection(
+                courseId: course.id,
+                materials: detail.materials,
+                completedIds: completedIds,
+                onReturn: onReturn,
               ),
-              if (detail.materials.isEmpty)
-                Text(context.tr('Belum ada materi untuk course ini.'))
-              else
-                for (var i = 0; i < detail.materials.length; i++) ...[
-                  MaterialTile(
-                    index: i + 1,
-                    material: detail.materials[i],
-                    done: completedIds.contains(detail.materials[i].id),
-                    onTap: () => context
-                        .push(
-                          '/course/${course.id}/material/${detail.materials[i].id}',
-                        )
-                        .then((_) => onReturn()),
-                  ),
-                  const SizedBox(height: 10),
-                ],
 
               // Game
               if (course.hasGame) ...[

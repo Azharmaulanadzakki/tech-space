@@ -109,6 +109,39 @@ service cloud.firestore {
                         || request.resource.data.get('gameCompleted', false) == true);
     }
 
+    match /courseReviews/{reviewId} {
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+                    && request.resource.data.userId == request.auth.uid
+                    && reviewId == request.auth.uid + '_' + request.resource.data.courseId
+                    && request.resource.data.keys().hasOnly([
+                         'courseId', 'userId', 'userName', 'userPhotoUrl',
+                         'rating', 'comment', 'createdAt', 'updatedAt'
+                       ])
+                    && request.resource.data.rating is int
+                    && request.resource.data.rating >= 1
+                    && request.resource.data.rating <= 5
+                    && request.resource.data.comment is string
+                    && request.resource.data.comment.size() <= 500
+                    && request.resource.data.createdAt == request.time;
+
+      allow update: if isSignedIn()
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.courseId == resource.data.courseId
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly([
+                           'userName', 'userPhotoUrl', 'rating', 'comment',
+                           'updatedAt'
+                         ])
+                    && request.resource.data.rating is int
+                    && request.resource.data.rating >= 1
+                    && request.resource.data.rating <= 5
+                    && request.resource.data.comment is string
+                    && request.resource.data.comment.size() <= 500;
+    }
+
     match /gameResults/{resultId} {
       // resource == null: dokumen belum ada (pengecekan sebelum membuat).
       allow read: if isSignedIn()

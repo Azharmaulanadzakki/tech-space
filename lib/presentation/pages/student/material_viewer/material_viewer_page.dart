@@ -66,7 +66,11 @@ class _MaterialViewerView extends StatelessWidget {
         key: key,
         content: material.content,
       ),
-      MaterialKind.video => VideoMaterialView(key: key, url: material.mediaUrl),
+      MaterialKind.video => VideoMaterialView(
+        key: key,
+        url: material.mediaUrl,
+        description: material.description,
+      ),
       MaterialKind.pdf => PdfMaterialView(key: key, url: material.mediaUrl),
     };
   }
