@@ -1023,4 +1023,7 @@ const Map<String, String> englishCatalog = {
   'Bebas': 'Free',
   'Menyiapkan pengalaman belajar...': 'Preparing your learning experience...',
   'Akun ini sudah dihapus.': 'This account has been deleted.',
+  'Gagal memuat profil akun. Periksa koneksi lalu coba lagi.': 'Failed to load the account profile. Check your connection and try again.',
+  'Profil akun tidak ditemukan. Akun mungkin sudah dihapus.':
+      'Account profile not found. The account may have been deleted.',
 };

@@ -67,7 +67,8 @@ service cloud.firestore {
     // yang masih tersisa tidak bisa masuk ke aplikasi.
     match /deletedUsers/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
-      allow write: if isSuperAdmin();
+      // Ditulis oleh Cloud Function deleteUser memakai Admin SDK.
+      allow write: if false;
     }
 
     match /courses/{courseId} {

@@ -22,4 +22,8 @@ class SupabaseConfig {
 
   static String publicUrl(String objectPath) =>
       '$baseUrl/storage/v1/object/public/$bucket/$objectPath';
+
+  /// Edge Function yang menghapus akun Firebase Auth + data pengguna.
+  static String get deleteUserFunctionUrl =>
+      '$baseUrl/functions/v1/delete-user';
 }

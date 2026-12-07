@@ -34,7 +34,7 @@ TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TK
 - Upload gambar sampul course langsung dari form course.
 - Export rekap nilai per course atau seluruh course ke Excel/PDF untuk guru.
 - Manajemen pengguna dan peran (`student`, `teacher`, `admin`, `superadmin`).
-- Hapus pengguna: profil dan data belajar dihapus, lalu login diblokir. Kredensial Firebase Auth tetap dihapus lewat Firebase Console atau `seed/delete_user.js`.
+- Hapus pengguna permanen: akun Firebase Auth, profil, progres, attempt test, hasil game, dan ulasan dihapus melalui Supabase Edge Function `delete-user`.
 - Pengaturan bobot progres dan status aktif pre-test/post-test.
 - Branding aplikasi dan pengelolaan aset AR.
 
@@ -47,7 +47,7 @@ TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TK
 | UI | Flutter, Material 3, font Poppins |
 | State management | `flutter_bloc`, `equatable` |
 | Routing | `go_router` |
-| Backend | Firebase Auth, Cloud Firestore, Firebase Storage, Firebase Hosting |
+| Backend | Firebase Auth, Cloud Firestore, Firebase Storage, Firebase Hosting, Supabase Edge Functions |
 | Dependency injection | `get_it` |
 | Penyimpanan lokal | `shared_preferences`, `path_provider` |
 | 3D / AR | WebView, A-Frame, MindAR, model-viewer |
@@ -63,6 +63,7 @@ TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TK
 - Android Studio / Xcode sesuai target build.
 - Akun Firebase dengan project yang sudah aktif.
 - Firebase CLI untuk deploy rules dan hosting.
+- Supabase CLI untuk deploy Edge Function `delete-user`.
 - Node.js jika ingin menjalankan skrip seed Firestore.
 
 ---
@@ -124,7 +125,7 @@ Skrip yang tersedia:
 | `node seed_media.js` | Media dan aset pendukung |
 | `node seed_settings.js` | Pengaturan aplikasi |
 | `node set_role.js` | Mengubah peran pengguna |
-| `node delete_user.js` | Menghapus pengguna |
+| `node delete_user.js` | Cleanup manual pengguna/Auth dari terminal |
 | `node reset_content.js` | Mereset konten uji |
 
 ---
@@ -138,11 +139,31 @@ flutter build apk --release
 # Web
 flutter build web
 
-# Firebase Hosting
-firebase deploy --only hosting
+# Firebase Hosting + Firestore Rules
+firebase deploy --only hosting,firestore:rules
 ```
 
 Konfigurasi hosting di `firebase.json` memakai `build/web` sebagai direktori publik dengan rewrite SPA ke `index.html`.
+
+### Edge Function hapus pengguna
+
+Fitur hapus permanen memakai `supabase/functions/delete-user`. Atur secret service account Firebase di Supabase (jangan commit nilainya), lalu deploy:
+
+```bash
+npx supabase secrets set \
+  FIREBASE_PROJECT_ID=smk-tkj-lms \
+  FIREBASE_CLIENT_EMAIL=firebase-adminsdk-...@smk-tkj-lms.iam.gserviceaccount.com \
+  FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n" \
+  FIREBASE_WEB_API_KEY=... \
+  --remote=<project-ref>
+
+npx supabase functions deploy delete-user \
+  --remote=<project-ref> \
+  --no-verify-jwt \
+  --use-api
+```
+
+Edge Function memverifikasi Firebase ID token pemanggil, memastikan role `superadmin`, lalu menghapus Auth user + data terkait memakai Admin REST API.
 
 ---
 

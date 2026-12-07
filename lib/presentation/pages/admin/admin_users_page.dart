@@ -157,10 +157,8 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            'Nonaktifkan membuat pengguna tidak bisa login dan bisa dibalik. '
-                            'Hapus pengguna akan menghapus profil dan data belajarnya serta '
-                            'memblokir login. Kredensial Firebase Auth tetap perlu dihapus '
-                            'lewat Firebase Console atau seed/delete_user.js.',
+                            'Hapus pengguna akan menghapus permanen profil, data '
+                            'belajar, dan akun login Firebase Auth pengguna.',
                             style: theme.textTheme.bodySmall,
                           ),
                         ),
@@ -282,8 +280,8 @@ class _UserRow extends StatelessWidget {
                     context,
                     title: 'Hapus pengguna?',
                     message:
-                        'Profil dan seluruh data belajar ${user.name} akan dihapus, '
-                        'dan akun ini tidak bisa login lagi. Tindakan ini tidak bisa dibatalkan.',
+                        'Profil, seluruh data belajar, dan akun login Firebase ${user.name} '
+                        'akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.',
                     confirmLabel: 'Hapus',
                     destructive: true,
                   );

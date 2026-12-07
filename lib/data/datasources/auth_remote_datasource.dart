@@ -53,18 +53,29 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       // Gagal membaca penanda tidak boleh menggagalkan login normal.
     }
 
+    final ref = _userRef(user.uid);
     try {
-      final ref = _userRef(user.uid);
       final snap = await ref.get();
       if (snap.exists) return UserModel.fromFirestore(snap);
+    } catch (_) {
+      await _auth.signOut();
+      throw Failure(
+        L10n.t('Gagal memuat profil akun. Periksa koneksi lalu coba lagi.'),
+      );
+    }
 
+    // Saat register, event login bisa muncul sebelum dokumen selesai ditulis.
+    try {
       final waited = await ref
           .snapshots()
           .firstWhere((s) => s.exists)
           .timeout(const Duration(seconds: 5));
       return UserModel.fromFirestore(waited);
     } catch (_) {
-      return UserModel.fallback(user);
+      await _auth.signOut();
+      throw Failure(
+        L10n.t('Profil akun tidak ditemukan. Akun mungkin sudah dihapus.'),
+      );
     }
   }
 

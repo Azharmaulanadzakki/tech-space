@@ -97,7 +97,7 @@ class UsersCubit extends Cubit<UsersState> {
   Future<void> deleteUser({required String actorUid, required String uid}) =>
       _act(
         () => _deleteUser(actorUid: actorUid, uid: uid),
-        info: 'Pengguna dihapus dan akses login diblokir.',
+        info: 'Pengguna dan akun login dihapus permanen.',
         reload: true,
       );
 

@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:http/http.dart' as http;
 
+import '../../core/config/supabase_config.dart';
 import '../../core/constants/firestore_paths.dart';
 import '../../core/errors/failures.dart';
 import '../../domain/entities/user_entity.dart';
@@ -137,48 +141,52 @@ class UserAdminRemoteDataSource {
       throw const Failure('Akun super admin tidak bisa dihapus dari aplikasi.');
     }
 
-    // Tombstone ditulis lebih dulu. Jika penghapusan data gagal di tengah
-    // jalan, akun tetap tidak bisa masuk dan admin bisa mencoba lagi.
-    await _db.collection(FirestorePaths.deletedUsers).doc(uid).set({
-      'uid': uid,
-      'name': target.name,
-      'email': target.email,
-      'role': target.role.value,
-      'deletedBy': actorUid,
-      'deletedAt': _now,
-    });
-
-    for (final collection in const [
-      FirestorePaths.courseProgress,
-      FirestorePaths.testAttempts,
-      FirestorePaths.gameResults,
-      FirestorePaths.courseReviews,
-    ]) {
-      await _deleteOwned(collection, uid);
+    // Penghapusan Auth + seluruh data dilakukan server-side. Client SDK
+    // tidak diizinkan menghapus akun Firebase Auth milik pengguna lain.
+    final current = _auth.currentUser;
+    if (current == null) {
+      throw const Failure('Sesi login tidak valid. Silakan login ulang.');
     }
 
-    await _users.doc(uid).delete();
-  }
+    final idToken = await current.getIdToken();
+    if (idToken == null || idToken.isEmpty) {
+      throw const Failure('Sesi login tidak valid. Silakan login ulang.');
+    }
 
-  /// Menghapus dokumen milik pengguna per batch agar tidak kena batas 500.
-  Future<void> _deleteOwned(String collection, String uid) async {
-    const pageSize = 400;
-    while (true) {
-      final snap = await _db
-          .collection(collection)
-          .where('userId', isEqualTo: uid)
-          .limit(pageSize)
-          .get();
-      if (snap.docs.isEmpty) return;
+    final http.Response response;
+    try {
+      response = await http
+          .post(
+            Uri.parse(SupabaseConfig.deleteUserFunctionUrl),
+            headers: {
+              'Authorization': 'Bearer $idToken',
+              'apikey': SupabaseConfig.anonKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({'uid': uid}),
+          )
+          .timeout(const Duration(seconds: 30));
+    } catch (_) {
+      throw const Failure(
+        'Tidak bisa menghubungi layanan penghapusan. Periksa internet lalu coba lagi.',
+      );
+    }
 
-      final batch = _db.batch();
-      for (final doc in snap.docs) {
-        batch.delete(doc.reference);
+    if (response.statusCode >= 200 && response.statusCode < 300) return;
+
+    var message = 'Gagal menghapus pengguna.';
+    try {
+      final data = jsonDecode(response.body);
+      if (data is Map && data['error'] is String) {
+        message = data['error'] as String;
       }
-      await batch.commit();
-
-      if (snap.docs.length < pageSize) return;
+    } catch (_) {
+      // Pakai pesan umum jika body bukan JSON.
     }
+    if (response.statusCode == 404) {
+      message = 'Fungsi hapus permanen belum di-deploy.';
+    }
+    throw Failure(message);
   }
 
   Future<void> sendPasswordReset(String email) async {
