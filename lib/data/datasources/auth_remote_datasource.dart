@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/constants/firestore_paths.dart';
+import '../../core/errors/failures.dart';
+import '../../core/l10n/l10n.dart';
 import '../models/user_model.dart';
 
 abstract class AuthRemoteDataSource {
@@ -34,6 +36,23 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   /// Membaca profil dari Firestore. Saat register, event login muncul
   /// sebelum dokumen selesai ditulis, jadi kita tunggu sebentar.
   Future<UserModel> _loadUser(User user) async {
+    // Akun yang sudah dihapus admin tidak boleh masuk lagi, meskipun
+    // kredensial Firebase Auth-nya masih ada.
+    try {
+      final deleted = await _db
+          .collection(FirestorePaths.deletedUsers)
+          .doc(user.uid)
+          .get();
+      if (deleted.exists) {
+        await _auth.signOut();
+        throw Failure(L10n.t('Akun ini sudah dihapus.'));
+      }
+    } on Failure {
+      rethrow;
+    } catch (_) {
+      // Gagal membaca penanda tidak boleh menggagalkan login normal.
+    }
+
     try {
       final ref = _userRef(user.uid);
       final snap = await ref.get();

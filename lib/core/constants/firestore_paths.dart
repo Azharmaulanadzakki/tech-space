@@ -11,6 +11,7 @@ class FirestorePaths {
   static const courseProgress = 'courseProgress';
   static const courseReviews = 'courseReviews';
   static const gameResults = 'gameResults';
+  static const deletedUsers = 'deletedUsers';
   static const announcements = 'announcements';
   static const settings = 'settings';
 

@@ -158,8 +158,9 @@ class _AdminUsersPageState extends State<AdminUsersPage> {
                           ),
                           child: Text(
                             'Nonaktifkan membuat pengguna tidak bisa login dan bisa dibalik. '
-                            'Untuk menghapus akun secara permanen, gunakan skrip '
-                            'seed/delete_user.js atau Firebase Console.',
+                            'Hapus pengguna akan menghapus profil dan data belajarnya serta '
+                            'memblokir login. Kredensial Firebase Auth tetap perlu dihapus '
+                            'lewat Firebase Console atau seed/delete_user.js.',
                             style: theme.textTheme.bodySmall,
                           ),
                         ),
@@ -276,6 +277,18 @@ class _UserRow extends StatelessWidget {
                     uid: user.uid,
                     active: !user.isActive,
                   );
+                case 'delete':
+                  final deleteOk = await confirmAction(
+                    context,
+                    title: 'Hapus pengguna?',
+                    message:
+                        'Profil dan seluruh data belajar ${user.name} akan dihapus, '
+                        'dan akun ini tidak bisa login lagi. Tindakan ini tidak bisa dibatalkan.',
+                    confirmLabel: 'Hapus',
+                    destructive: true,
+                  );
+                  if (!deleteOk) return;
+                  cubit.deleteUser(actorUid: actorUid, uid: user.uid);
               }
             },
             itemBuilder: (context) => [
@@ -288,6 +301,14 @@ class _UserRow extends StatelessWidget {
                 value: 'toggle',
                 enabled: !isSelf,
                 child: Text(user.isActive ? 'Nonaktifkan' : 'Aktifkan'),
+              ),
+              PopupMenuItem(
+                value: 'delete',
+                enabled: !isSelf && user.role != UserRole.superAdmin,
+                child: Text(
+                  'Hapus pengguna',
+                  style: TextStyle(color: Colors.red.shade700),
+                ),
               ),
             ],
           ),

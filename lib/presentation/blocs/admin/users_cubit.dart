@@ -51,14 +51,17 @@ class UsersCubit extends Cubit<UsersState> {
   UsersCubit({
     required GetAllUsersUseCase getAll,
     required SetUserActiveUseCase setActive,
+    required DeleteUserUseCase deleteUser,
     required SendUserPasswordResetUseCase sendReset,
   }) : _getAll = getAll,
        _setActive = setActive,
+       _deleteUser = deleteUser,
        _sendReset = sendReset,
        super(const UsersState());
 
   final GetAllUsersUseCase _getAll;
   final SetUserActiveUseCase _setActive;
+  final DeleteUserUseCase _deleteUser;
   final SendUserPasswordResetUseCase _sendReset;
 
   Future<void> load() async {
@@ -90,6 +93,13 @@ class UsersCubit extends Cubit<UsersState> {
     info: active ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.',
     reload: true,
   );
+
+  Future<void> deleteUser({required String actorUid, required String uid}) =>
+      _act(
+        () => _deleteUser(actorUid: actorUid, uid: uid),
+        info: 'Pengguna dihapus dan akses login diblokir.',
+        reload: true,
+      );
 
   Future<void> sendReset(String email) => _act(
     () => _sendReset(email),

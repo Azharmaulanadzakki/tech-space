@@ -13,7 +13,7 @@ const confirmed = args.includes("--yes");
 const force = args.includes("--force");
 
 // Koleksi yang menyimpan data milik pengguna lewat field `userId`.
-const OWNED = ["courseProgress", "testAttempts", "gameResults"];
+const OWNED = ["courseProgress", "testAttempts", "gameResults", "courseReviews"];
 
 async function main() {
   if (!email) {

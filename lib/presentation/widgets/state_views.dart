@@ -1,13 +1,63 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import 'app_logo.dart';
 
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator());
+  Widget build(BuildContext context) => const Center(child: _LogoLoading());
+}
+
+class _LogoLoading extends StatefulWidget {
+  const _LogoLoading();
+
+  @override
+  State<_LogoLoading> createState() => _LogoLoadingState();
+}
+
+class _LogoLoadingState extends State<_LogoLoading>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) => Transform.scale(
+        scale: 0.96 + (_controller.value * 0.04),
+        child: child,
+      ),
+      child: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppLogo(size: 56),
+          SizedBox(height: 14),
+          SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class EmptyView extends StatelessWidget {

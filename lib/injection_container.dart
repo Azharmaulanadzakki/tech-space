@@ -301,6 +301,7 @@ void initDependencies() {
   sl.registerLazySingleton(() => GetUserFormUseCase(sl()));
   sl.registerLazySingleton(() => SaveUserUseCase(sl()));
   sl.registerLazySingleton(() => SetUserActiveUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteUserUseCase(sl()));
   sl.registerLazySingleton(() => SendUserPasswordResetUseCase(sl()));
 
   // BLoC: autentikasi
@@ -370,7 +371,12 @@ void initDependencies() {
 
   // Cubit users
   sl.registerFactory(
-    () => UsersCubit(getAll: sl(), setActive: sl(), sendReset: sl()),
+    () => UsersCubit(
+      getAll: sl(),
+      setActive: sl(),
+      deleteUser: sl(),
+      sendReset: sl(),
+    ),
   );
 
   // Use cases: soal (admin)

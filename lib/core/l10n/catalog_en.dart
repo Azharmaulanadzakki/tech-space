@@ -1005,4 +1005,22 @@ const Map<String, String> englishCatalog = {
 
   // ---------- deskripsi video ----------
   'Yang akan dipelajari': 'What you will learn',
+
+  // ---------- landing & splash ----------
+  'Belajar IoT · Simulasi 3D': 'Learn IoT · 3D simulation',
+  'Gratis · Tanpa instalasi': 'Free · No installation',
+  'Semua yang kamu butuhkan untuk belajar IoT.':
+      'Everything you need to learn IoT.',
+  'Siap mulai belajar?': 'Ready to start learning?',
+  'Buat akun dan mulai course pertamamu hari ini.':
+      'Create an account and start your first course today.',
+  'Buat akun': 'Create account',
+  'Dibuat untuk SMK TKJ': 'Built for SMK TKJ',
+  'Progres course': 'Course progress',
+  'Pembelajaran': 'Learning',
+  'Tantangan': 'Challenge',
+  'Perakitan': 'Assembly',
+  'Bebas': 'Free',
+  'Menyiapkan pengalaman belajar...': 'Preparing your learning experience...',
+  'Akun ini sudah dihapus.': 'This account has been deleted.',
 };

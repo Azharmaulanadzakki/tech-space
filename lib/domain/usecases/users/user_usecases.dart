@@ -85,6 +85,19 @@ class SetUserActiveUseCase {
   }
 }
 
+class DeleteUserUseCase {
+  const DeleteUserUseCase(this._repo);
+
+  final UserAdminRepository _repo;
+
+  Future<void> call({required String actorUid, required String uid}) async {
+    if (uid == actorUid) {
+      throw const Failure('Kamu tidak bisa menghapus akunmu sendiri.');
+    }
+    await _repo.deleteUser(actorUid: actorUid, uid: uid);
+  }
+}
+
 class SendUserPasswordResetUseCase {
   const SendUserPasswordResetUseCase(this._repo);
 

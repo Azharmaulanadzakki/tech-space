@@ -19,5 +19,9 @@ abstract class UserAdminRepository {
   });
 
   Future<void> setActive(String uid, bool active);
+
+  /// Menghapus profil dan seluruh data belajar pengguna, lalu memblokir login.
+  Future<void> deleteUser({required String actorUid, required String uid});
+
   Future<void> sendPasswordReset(String email);
 }

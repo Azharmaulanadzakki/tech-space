@@ -34,6 +34,7 @@ TechSpace adalah aplikasi **Flutter LMS** untuk pembelajaran teknologi di SMK TK
 - Upload gambar sampul course langsung dari form course.
 - Export rekap nilai per course atau seluruh course ke Excel/PDF untuk guru.
 - Manajemen pengguna dan peran (`student`, `teacher`, `admin`, `superadmin`).
+- Hapus pengguna: profil dan data belajar dihapus, lalu login diblokir. Kredensial Firebase Auth tetap dihapus lewat Firebase Console atau `seed/delete_user.js`.
 - Pengaturan bobot progres dan status aktif pre-test/post-test.
 - Branding aplikasi dan pengelolaan aset AR.
 

@@ -63,6 +63,13 @@ service cloud.firestore {
       allow delete: if isSuperAdmin() && uid != request.auth.uid;
     }
 
+    // Penanda akun yang sudah dihapus admin. Dipakai agar kredensial Auth
+    // yang masih tersisa tidak bisa masuk ke aplikasi.
+    match /deletedUsers/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow write: if isSuperAdmin();
+    }
+
     match /courses/{courseId} {
       allow read: if isStaff() || (isSignedIn() && resource.data.isPublished == true);
       allow write: if isStaff();
@@ -107,6 +114,9 @@ service cloud.firestore {
                             // Status simulasi tidak bisa dibatalkan setelah selesai.
                     && (resource.data.get('gameCompleted', false) == false
                         || request.resource.data.get('gameCompleted', false) == true);
+
+      // Super admin boleh membersihkan data saat menghapus pengguna.
+      allow delete: if isSuperAdmin();
     }
 
     match /courseReviews/{reviewId} {
@@ -140,6 +150,9 @@ service cloud.firestore {
                     && request.resource.data.rating <= 5
                     && request.resource.data.comment is string
                     && request.resource.data.comment.size() <= 500;
+
+      allow delete: if isSignedIn()
+                    && (resource.data.userId == request.auth.uid || isSuperAdmin());
     }
 
     match /gameResults/{resultId} {
@@ -168,8 +181,10 @@ service cloud.firestore {
                     && request.resource.data.solution is map
                     && request.resource.data.createdAt == request.time;
 
-      // Hasil tidak bisa diubah atau dihapus oleh siswa.
-      allow update, delete: if false;
+      // Hasil tidak bisa diubah siswa. Super admin boleh menghapus saat
+      // membersihkan akun pengguna.
+      allow update: if false;
+      allow delete: if isSuperAdmin();
     }
 
     match /tests/{testId} {
@@ -225,6 +240,8 @@ service cloud.firestore {
                         && request.resource.data.diff(resource.data).affectedKeys()
                              .hasOnly(['status', 'score', 'correctAnswer', 'wrongAnswer', 'completedAt']))
                     );
+
+      allow delete: if isSuperAdmin();
     }
 
     match /settings/{docId} {

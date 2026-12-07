@@ -48,6 +48,13 @@ class UserAdminRepositoryImpl implements UserAdminRepository {
       guardFirebase<void>(() => _remote.setActive(uid, active));
 
   @override
+  Future<void> deleteUser({required String actorUid, required String uid}) =>
+      guardFirebase<void>(
+        () => _remote.deleteUser(actorUid: actorUid, uid: uid),
+        timeout: const Duration(seconds: 30),
+      );
+
+  @override
   Future<void> sendPasswordReset(String email) =>
       guardFirebase<void>(() => _remote.sendPasswordReset(email));
 }

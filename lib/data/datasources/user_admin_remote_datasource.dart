@@ -124,6 +124,63 @@ class UserAdminRemoteDataSource {
     return _users.doc(uid).update({'isActive': active, 'updatedAt': _now});
   }
 
+  Future<void> deleteUser({
+    required String actorUid,
+    required String uid,
+  }) async {
+    if (uid == actorUid) {
+      throw const Failure('Kamu tidak bisa menghapus akunmu sendiri.');
+    }
+
+    final target = await getUser(uid);
+    if (target.role == UserRole.superAdmin) {
+      throw const Failure('Akun super admin tidak bisa dihapus dari aplikasi.');
+    }
+
+    // Tombstone ditulis lebih dulu. Jika penghapusan data gagal di tengah
+    // jalan, akun tetap tidak bisa masuk dan admin bisa mencoba lagi.
+    await _db.collection(FirestorePaths.deletedUsers).doc(uid).set({
+      'uid': uid,
+      'name': target.name,
+      'email': target.email,
+      'role': target.role.value,
+      'deletedBy': actorUid,
+      'deletedAt': _now,
+    });
+
+    for (final collection in const [
+      FirestorePaths.courseProgress,
+      FirestorePaths.testAttempts,
+      FirestorePaths.gameResults,
+      FirestorePaths.courseReviews,
+    ]) {
+      await _deleteOwned(collection, uid);
+    }
+
+    await _users.doc(uid).delete();
+  }
+
+  /// Menghapus dokumen milik pengguna per batch agar tidak kena batas 500.
+  Future<void> _deleteOwned(String collection, String uid) async {
+    const pageSize = 400;
+    while (true) {
+      final snap = await _db
+          .collection(collection)
+          .where('userId', isEqualTo: uid)
+          .limit(pageSize)
+          .get();
+      if (snap.docs.isEmpty) return;
+
+      final batch = _db.batch();
+      for (final doc in snap.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+
+      if (snap.docs.length < pageSize) return;
+    }
+  }
+
   Future<void> sendPasswordReset(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email);
