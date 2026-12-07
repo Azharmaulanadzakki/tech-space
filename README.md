@@ -130,6 +130,18 @@ Skrip yang tersedia:
 
 ---
 
+## Akses web guru/admin
+
+Panel guru, admin, dan super admin dapat dibuka dari browser desktop:
+
+- URL: https://smk-tkj-lms.web.app
+- Login memakai akun dengan role `teacher`, `admin`, atau `superadmin`.
+- URL langsung panel: https://smk-tkj-lms.web.app/#/admin
+
+Setelah login, aplikasi otomatis membuka `AdminShell` dengan sidebar desktop. Akun siswa tetap diarahkan ke aplikasi belajar.
+
+---
+
 ## Build dan deploy
 
 ```bash

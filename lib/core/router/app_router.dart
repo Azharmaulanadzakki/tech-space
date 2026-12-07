@@ -121,8 +121,9 @@ GoRouter createRouter({
         return null;
       }
 
-      // Belum login: boleh ke halaman publik, selain itu ke landing.
-      return publicRoutes.contains(location) ? null : '/landing';
+      // Belum login: /admin langsung ke login, halaman lain ke landing.
+      if (publicRoutes.contains(location)) return null;
+      return location == '/admin' ? '/login' : '/landing';
     },
     routes: [
       GoRoute(path: '/splash', builder: (context, state) => const SplashPage()),
@@ -140,6 +141,8 @@ GoRouter createRouter({
         builder: (context, state) => const ForgotPasswordPage(),
       ),
       GoRoute(path: '/home', builder: (context, state) => const HomeGate()),
+      // Alias web untuk guru/admin: langsung ke panel sesuai role.
+      GoRoute(path: '/admin', builder: (context, state) => const HomeGate()),
       GoRoute(
         path: '/profile/edit',
         builder: (context, state) => const EditProfilePage(),
