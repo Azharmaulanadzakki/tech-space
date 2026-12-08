@@ -1,0 +1,686 @@
+"""Generate diagram XML (.drawio) untuk dokumentasi TechSpace.
+
+Jalankan: python docs/diagrams/generate_diagrams.py
+File hasil dapat dibuka di https://app.diagrams.net atau draw.io desktop.
+"""
+
+from __future__ import annotations
+
+import html
+from datetime import datetime
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent
+
+ACTOR = (
+    "shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;"
+    "html=1;outlineConnect=0;fontSize=12;"
+)
+USECASE = (
+    "ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;"
+    "strokeColor=#82b366;fontSize=11;"
+)
+BOUNDARY = (
+    "rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#64748B;"
+    "dashed=1;verticalAlign=top;spacingTop=10;fontStyle=1;fontSize=13;"
+)
+PROCESS = (
+    "ellipse;whiteSpace=wrap;html=1;fillColor=#ffe6cc;"
+    "strokeColor=#d79b00;fontSize=12;"
+)
+EXTERNAL = (
+    "rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;"
+    "strokeColor=#666666;fontSize=11;"
+)
+STORE = (
+    "shape=datastore;whiteSpace=wrap;html=1;fillColor=#fff2cc;"
+    "strokeColor=#d6b656;fontSize=11;"
+)
+ENTITY = (
+    "rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;"
+    "strokeColor=#6c8ebf;align=left;verticalAlign=top;spacing=10;fontSize=11;"
+)
+START = (
+    "rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;"
+    "strokeColor=#82b366;fontStyle=1;fontSize=12;"
+)
+DECISION = (
+    "rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;"
+    "strokeColor=#d6b656;fontSize=11;"
+)
+FLOW = (
+    "rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;"
+    "strokeColor=#6c8ebf;fontSize=11;"
+)
+SUBPROCESS = (
+    "rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;"
+    "strokeColor=#9673a6;fontSize=11;"
+)
+NOTE = (
+    "shape=note;whiteSpace=wrap;html=1;fillColor=#fff2cc;"
+    "strokeColor=#d6b656;align=left;verticalAlign=top;spacing=8;fontSize=10;"
+)
+
+EDGE = (
+    "endArrow=classic;html=1;rounded=0;strokeColor=#334155;"
+    "fontSize=10;labelBackgroundColor=#FFFFFF;"
+)
+EDGE_ORTHO = EDGE + "edgeStyle=orthogonalEdgeStyle;"
+ASSOC = "endArrow=none;html=1;strokeColor=#64748B;fontSize=10;"
+GENERAL = "endArrow=block;endFill=0;html=1;strokeColor=#334155;"
+ER = (
+    "startArrow=ERone;startFill=0;endArrow=ERmany;endFill=0;"
+    "html=1;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#334155;"
+    "fontSize=10;labelBackgroundColor=#FFFFFF;"
+)
+
+
+def esc(value: object) -> str:
+    return html.escape(str(value), quote=True)
+
+
+class Diagram:
+    def __init__(self, name: str, width: int = 1600, height: int = 1000):
+        self.name = name
+        self.width = width
+        self.height = height
+        self.cells: list[str] = []
+        self.counter = 0
+
+    def _id(self, prefix: str) -> str:
+        self.counter += 1
+        return f"{prefix}{self.counter}"
+
+    def node(
+        self,
+        label: str,
+        style: str,
+        x: int,
+        y: int,
+        w: int,
+        h: int,
+    ) -> str:
+        cid = self._id("n")
+        self.cells.append(
+            f'<mxCell id="{cid}" value="{esc(label)}" style="{esc(style)}" '
+            f'vertex="1" parent="1"><mxGeometry x="{x}" y="{y}" '
+            f'width="{w}" height="{h}" as="geometry"/></mxCell>'
+        )
+        return cid
+
+    def edge(
+        self,
+        source: str,
+        target: str,
+        label: str = "",
+        style: str = EDGE_ORTHO,
+    ) -> str:
+        cid = self._id("e")
+        self.cells.append(
+            f'<mxCell id="{cid}" value="{esc(label)}" style="{esc(style)}" '
+            f'edge="1" parent="1" source="{source}" target="{target}">'
+            '<mxGeometry relative="1" as="geometry"/></mxCell>'
+        )
+        return cid
+
+    def xml(self) -> str:
+        body = "\n".join(self.cells)
+        return (
+            f'<diagram id="{esc(self.name.lower().replace(" ", "-"))}" '
+            f'name="{esc(self.name)}">'
+            f'<mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" '
+            f'guides="1" tooltips="1" connect="1" arrows="1" fold="1" '
+            f'page="1" pageScale="1" pageWidth="{self.width}" '
+            f'pageHeight="{self.height}" math="0" shadow="0">'
+            f"<root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"
+            f"{body}</root></mxGraphModel></diagram>"
+        )
+
+
+def mxfile(diagrams: list[Diagram]) -> str:
+    stamp = datetime.now().isoformat(timespec="seconds")
+    pages = "\n".join(d.xml() for d in diagrams)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<mxfile host="app.diagrams.net" modified="{stamp}" '
+        'agent="TechSpace documentation" version="24.7.17" type="device">\n'
+        f"{pages}\n</mxfile>\n"
+    )
+
+
+def actor(d: Diagram, label: str, x: int, y: int) -> str:
+    return d.node(label, ACTOR, x, y, 30, 60)
+
+
+def usecase(d: Diagram, label: str, x: int, y: int, w: int = 180, h: int = 58) -> str:
+    return d.node(label, USECASE, x, y, w, h)
+
+
+def entity(d: Diagram, title: str, fields: list[str], x: int, y: int) -> str:
+    label = f"<b>{title}</b><br>" + "<br>".join(fields)
+    height = 42 + len(fields) * 17
+    return d.node(label, ENTITY, x, y, 280, height)
+
+
+def use_case_diagram() -> Diagram:
+    d = Diagram("01 Use Case Diagram", 1600, 1080)
+    d.node("Sistem LMS TechSpace", BOUNDARY, 240, 50, 900, 980)
+
+    siswa = actor(d, "Siswa", 80, 380)
+    guru = actor(d, "Guru", 1200, 300)
+    admin = actor(d, "Admin", 1200, 520)
+    superadmin = actor(d, "Super Admin", 1200, 740)
+
+    login = usecase(d, "Login", 500, 90, 140, 52)
+    daftar = usecase(d, "Daftar", 660, 90, 140, 52)
+    reset = usecase(d, "Reset Password", 820, 90, 150, 52)
+    profil = usecase(d, "Edit Profil", 660, 170, 160, 52)
+
+    lihat_course = usecase(d, "Melihat Course", 300, 280)
+    cari = usecase(d, "Mencari Course / Materi", 300, 360)
+    materi = usecase(d, "Membuka Materi", 300, 440)
+    pretest = usecase(d, "Mengerjakan Pre-Test", 300, 520)
+    posttest = usecase(d, "Mengerjakan Post-Test", 300, 600)
+    hasil = usecase(d, "Melihat Hasil Test", 300, 680)
+    progress = usecase(d, "Melihat Progress", 300, 760)
+    rating = usecase(d, "Memberi Rating & Ulasan", 300, 840)
+    game = usecase(d, "Bermain Simulasi 3D", 540, 840)
+    circuit = usecase(d, "Menggunakan Circuit Designer", 740, 840)
+    ar = usecase(d, "Melihat Model AR", 740, 760)
+
+    dashboard = usecase(d, "Melihat Dashboard", 760, 280)
+    kelola_course = usecase(d, "Mengelola Course", 760, 360)
+    kelola_materi = usecase(d, "Mengelola Materi", 760, 440)
+    kelola_soal = usecase(d, "Mengelola Soal & Test", 760, 520)
+    lihat_progress = usecase(d, "Melihat Progress Siswa", 760, 600)
+    export = usecase(d, "Export Nilai", 760, 680)
+    bobot = usecase(d, "Mengatur Bobot Progress", 960, 360, 170, 58)
+    branding = usecase(d, "Mengelola Branding", 960, 440, 170, 58)
+    kelola_ar = usecase(d, "Mengelola Model AR", 960, 520, 170, 58)
+    pengguna = usecase(d, "Mengelola Pengguna", 960, 600, 170, 58)
+    hapus = usecase(d, "Menghapus Pengguna", 960, 680, 170, 58)
+
+    for target in [
+        login, daftar, reset, profil, lihat_course, cari, materi, pretest,
+        posttest, hasil, progress, rating, game, circuit, ar,
+    ]:
+        d.edge(siswa, target, style=ASSOC)
+
+    for target in [
+        login, reset, profil, dashboard, kelola_course, kelola_materi,
+        kelola_soal, lihat_progress, export, bobot, kelola_ar,
+    ]:
+        d.edge(guru, target, style=ASSOC)
+
+    for target in [branding]:
+        d.edge(admin, target, style=ASSOC)
+
+    for target in [pengguna, hapus]:
+        d.edge(superadmin, target, style=ASSOC)
+
+    d.edge(admin, guru, "inherits", GENERAL)
+    d.edge(superadmin, admin, "inherits", GENERAL)
+
+    d.node(
+        "Guru, Admin, dan Super Admin memakai panel yang sama.\n"
+        "Hak akses bertingkat: Guru < Admin < Super Admin.",
+        NOTE,
+        300,
+        930,
+        300,
+        80,
+    )
+    return d
+
+
+def dfd_level0() -> Diagram:
+    d = Diagram("02 DFD Level 0", 1500, 920)
+    proses = d.node(
+        "0<br><b>Sistem LMS TechSpace</b>",
+        PROCESS,
+        600,
+        370,
+        280,
+        150,
+    )
+
+    siswa = d.node("Siswa", EXTERNAL, 70, 150, 180, 70)
+    guru = d.node("Guru", EXTERNAL, 70, 390, 180, 70)
+    admin = d.node("Admin / Super Admin", EXTERNAL, 70, 630, 180, 70)
+    auth = d.node("Firebase Auth", EXTERNAL, 1180, 130, 200, 70)
+    firestore = d.node("Cloud Firestore", EXTERNAL, 1180, 330, 200, 70)
+    storage = d.node("Supabase Storage", EXTERNAL, 1180, 530, 200, 70)
+    edge_fn = d.node("Supabase Edge Function\ndelete-user", EXTERNAL, 1180, 730, 200, 70)
+
+    d.edge(
+        siswa,
+        proses,
+        "login, buka course, jawab test,\nprogress, ulasan, game/AR",
+    )
+    d.edge(
+        proses,
+        siswa,
+        "course, materi, soal, hasil,\nprogress, 3D/AR",
+    )
+    d.edge(guru, proses, "kelola course, materi, soal")
+    d.edge(proses, guru, "rekap progress & file export")
+    d.edge(admin, proses, "kelola pengguna, bobot,\nbranding, AR")
+    d.edge(proses, admin, "laporan & konfigurasi")
+    d.edge(proses, auth, "kredensial & sesi")
+    d.edge(auth, proses, "token / status login")
+    d.edge(proses, firestore, "baca/tulis data")
+    d.edge(firestore, proses, "data course, test, progress")
+    d.edge(proses, storage, "unggah/ambil aset")
+    d.edge(storage, proses, "URL file & gambar")
+    d.edge(proses, edge_fn, "perintah hapus pengguna")
+    d.edge(edge_fn, auth, "hapus akun Auth")
+    d.edge(edge_fn, firestore, "hapus profil & data")
+    return d
+
+
+def dfd_level1() -> Diagram:
+    d = Diagram("03 DFD Level 1", 1800, 1320)
+
+    siswa = d.node("Siswa", EXTERNAL, 40, 100, 190, 60)
+    guru = d.node("Guru", EXTERNAL, 40, 330, 190, 60)
+    admin = d.node("Admin / Super Admin", EXTERNAL, 40, 560, 190, 60)
+    auth = d.node("Firebase Auth", EXTERNAL, 40, 790, 190, 60)
+    storage = d.node("Supabase Storage", EXTERNAL, 40, 980, 190, 60)
+    edge_fn = d.node("Supabase Edge Function", EXTERNAL, 40, 1160, 190, 60)
+
+    p1 = d.node("1<br><b>Autentikasi & Profil</b>", PROCESS, 420, 90, 240, 90)
+    p2 = d.node("2<br><b>Kelola Course & Materi</b>", PROCESS, 420, 230, 240, 90)
+    p3 = d.node("3<br><b>Test & Penilaian</b>", PROCESS, 420, 370, 240, 90)
+    p4 = d.node("4<br><b>Progress & Simulasi</b>", PROCESS, 420, 510, 240, 90)
+    p5 = d.node("5<br><b>Rating & Ulasan</b>", PROCESS, 420, 650, 240, 90)
+    p6 = d.node("6<br><b>Panel Admin & Pengguna</b>", PROCESS, 420, 790, 240, 90)
+    p7 = d.node("7<br><b>AR & Circuit Designer</b>", PROCESS, 420, 930, 240, 90)
+
+    d1 = d.node("D1 | users", STORE, 980, 100, 320, 48)
+    d2 = d.node("D2 | courses", STORE, 980, 180, 320, 48)
+    d3 = d.node("D3 | materials", STORE, 980, 260, 320, 48)
+    d4 = d.node("D4 | tests & questions", STORE, 980, 360, 320, 48)
+    d5 = d.node("D5 | testAttempts", STORE, 980, 440, 320, 48)
+    d6 = d.node("D6 | courseProgress", STORE, 980, 540, 320, 48)
+    d7 = d.node("D7 | gameResults", STORE, 980, 620, 320, 48)
+    d8 = d.node("D8 | courseReviews", STORE, 980, 720, 320, 48)
+    d9 = d.node("D9 | settings", STORE, 980, 800, 320, 48)
+    d10 = d.node("D10 | arItems", STORE, 980, 900, 320, 48)
+    d11 = d.node("D11 | deletedUsers", STORE, 980, 980, 320, 48)
+    d12 = d.node("D12 | proyek circuit lokal", STORE, 980, 1060, 320, 48)
+
+    d.edge(siswa, p1, "email / password")
+    d.edge(p1, siswa, "sesi & profil")
+    d.edge(p1, d1, "baca/tulis profil")
+    d.edge(p1, auth, "verifikasi kredensial")
+    d.edge(auth, p1, "token / status")
+
+    d.edge(guru, p2, "course & materi")
+    d.edge(guru, p3, "soal & test")
+    d.edge(p2, d2, "tulis course")
+    d.edge(p2, d3, "tulis materi")
+    d.edge(p2, storage, "upload cover / PDF")
+    d.edge(p2, siswa, "course & materi published")
+
+    d.edge(siswa, p3, "jawaban test")
+    d.edge(p3, d4, "baca soal & kunci")
+    d.edge(p3, d5, "tulis attempt & nilai")
+    d.edge(p3, d6, "update nilai pre/post")
+    d.edge(p3, siswa, "hasil & pembahasan")
+
+    d.edge(siswa, p4, "aktivitas materi & game")
+    d.edge(p4, d6, "baca/tulis progress")
+    d.edge(p4, d7, "tulis hasil game")
+    d.edge(p4, siswa, "progress & rekomendasi")
+
+    d.edge(siswa, p5, "rating & komentar")
+    d.edge(p5, d8, "baca/tulis ulasan")
+    d.edge(p5, siswa, "daftar ulasan")
+
+    d.edge(admin, p6, "user, bobot, branding")
+    d.edge(guru, p6, "filter export nilai")
+    d.edge(p6, d1, "kelola pengguna")
+    d.edge(p6, d9, "bobot & branding")
+    d.edge(p6, d11, "tombstone hapus")
+    d.edge(p6, edge_fn, "hapus permanen")
+    d.edge(edge_fn, auth, "hapus akun Auth")
+    d.edge(edge_fn, d1, "hapus profil")
+    d.edge(edge_fn, d11, "tulis tombstone")
+    d.edge(p6, guru, "file Excel / PDF")
+
+    d.edge(siswa, p7, "buka AR / circuit")
+    d.edge(p7, d10, "baca model AR")
+    d.edge(p7, d12, "baca/tulis proyek")
+    d.edge(p7, storage, "ambil model & marker")
+    d.edge(p7, siswa, "3D / editor rangkaian")
+
+    d.node(
+        "Catatan: panah baca/tulis ke data store bersifat konseptual.\n"
+        "Firestore adalah NoSQL, sehingga relasi tidak memakai foreign key fisik.",
+        NOTE,
+        420,
+        1080,
+        430,
+        80,
+    )
+    return d
+
+
+def erd() -> Diagram:
+    d = Diagram("04 ERD", 1800, 1320)
+
+    users = entity(
+        d,
+        "users",
+        [
+            "PK  uid",
+            "    name",
+            "    email (unique)",
+            "    role: student|teacher|admin|superadmin",
+            "    photoUrl",
+            "    isActive",
+            "    createdAt",
+            "    lastLogin",
+        ],
+        40,
+        40,
+    )
+    courses = entity(
+        d,
+        "courses",
+        [
+            "PK  courseId",
+            "    title",
+            "    description",
+            "    thumbnailUrl",
+            "    level",
+            "    duration (menit)",
+            "    order",
+            "    objectives[]",
+            "    hasGame",
+            "    missionIds[]",
+            "    weights",
+            "    isPublished",
+        ],
+        480,
+        40,
+    )
+    materials = entity(
+        d,
+        "materials",
+        [
+            "PK  materialId",
+            "FK  courseId",
+            "    title",
+            "    content",
+            "    type: text|video|pdf",
+            "    mediaUrl",
+            "    order",
+            "    description",
+            "    isPublished",
+        ],
+        920,
+        40,
+    )
+    tests = entity(
+        d,
+        "tests",
+        [
+            "PK  testId",
+            "FK  courseId",
+            "    type: pre|post",
+            "    title",
+            "    questionCount",
+            "    durationMinutes",
+            "    isActive",
+        ],
+        1360,
+        40,
+    )
+    questions = entity(
+        d,
+        "questions",
+        [
+            "PK  questionId",
+            "FK  testId",
+            "FK  courseId",
+            "    text",
+            "    options[]",
+            "    points",
+            "    order",
+        ],
+        40,
+        330,
+    )
+    question_keys = entity(
+        d,
+        "questionKeys",
+        [
+            "PK/FK questionId",
+            "    correctIndex",
+            "    explanation",
+        ],
+        480,
+        330,
+    )
+    attempts = entity(
+        d,
+        "testAttempts",
+        [
+            "PK  attemptId (userId_testId)",
+            "FK  userId",
+            "FK  courseId",
+            "FK  testId",
+            "    type, status",
+            "    questionIds[]",
+            "    answers{}",
+            "    score, correctCount, wrongCount",
+            "    startedAt, submittedAt, completedAt",
+        ],
+        920,
+        330,
+    )
+    progress = entity(
+        d,
+        "courseProgress",
+        [
+            "PK  progressId (userId_courseId)",
+            "FK  userId",
+            "FK  courseId",
+            "    completedMaterialIds[]",
+            "    materialProgress",
+            "    preTestCompleted, preTestScore",
+            "    postTestCompleted, postTestScore",
+            "    gameCompleted, gameScore",
+            "    progressPercentage",
+            "    startedAt, completedAt",
+        ],
+        1360,
+        330,
+    )
+    game_results = entity(
+        d,
+        "gameResults",
+        [
+            "PK  resultId",
+            "FK  userId",
+            "FK  courseId",
+            "    missionId",
+            "    score, durationSec, errors",
+            "    status",
+            "    playedAt, createdAt",
+            "    solution",
+        ],
+        40,
+        600,
+    )
+    reviews = entity(
+        d,
+        "courseReviews",
+        [
+            "PK  reviewId (userId_courseId)",
+            "FK  courseId",
+            "FK  userId",
+            "    userName, userPhotoUrl",
+            "    rating (1..5)",
+            "    comment",
+            "    createdAt, updatedAt",
+        ],
+        480,
+        600,
+    )
+    settings = entity(
+        d,
+        "settings",
+        [
+            "PK  docId",
+            "    appName",
+            "    logoUrl",
+            "    progressWeights:",
+            "      preTest, materials, game, postTest",
+        ],
+        920,
+        600,
+    )
+    ar_items = entity(
+        d,
+        "arItems",
+        [
+            "PK  itemId",
+            "    title, description",
+            "    markerUrl, modelUrl",
+            "    markerImageUrl",
+            "    credit",
+            "    scale, offsetY",
+            "    rotationX/Y/Z",
+            "    animate, order",
+            "    isPublished",
+        ],
+        1360,
+        600,
+    )
+    deleted = entity(
+        d,
+        "deletedUsers",
+        [
+            "PK  uid",
+            "    name, email, role",
+            "    deletedBy",
+            "    deletedAt",
+        ],
+        40,
+        880,
+    )
+
+    d.edge(users, progress, "1 : N", ER)
+    d.edge(users, attempts, "1 : N", ER)
+    d.edge(users, game_results, "1 : N", ER)
+    d.edge(users, reviews, "1 : N", ER)
+    d.edge(users, deleted, "1 : 0..1", ER)
+    d.edge(courses, materials, "1 : N", ER)
+    d.edge(courses, tests, "1 : N", ER)
+    d.edge(courses, progress, "1 : N", ER)
+    d.edge(courses, game_results, "1 : N", ER)
+    d.edge(courses, reviews, "1 : N", ER)
+    d.edge(tests, questions, "1 : N", ER)
+    d.edge(questions, question_keys, "1 : 1", ER)
+    d.edge(tests, attempts, "1 : N", ER)
+
+    d.node(
+        "Catatan: Firestore adalah NoSQL. Relasi di atas adalah model konseptual;\n"
+        "ID komposit dipakai untuk progress, attempt, dan review.",
+        NOTE,
+        480,
+        900,
+        420,
+        70,
+    )
+    return d
+
+
+def flowchart() -> Diagram:
+    d = Diagram("05 Flowchart", 1500, 1250)
+
+    start = d.node("Mulai", START, 660, 30, 160, 48)
+    splash = d.node("Splash / cek sesi", FLOW, 660, 110, 160, 50)
+    login_q = d.node("Sudah login?", DECISION, 650, 200, 180, 90)
+    landing = d.node("Landing page", FLOW, 360, 340, 180, 50)
+    auth_page = d.node("Login / Daftar /\nReset password", FLOW, 360, 430, 180, 60)
+    auth_q = d.node("Kredensial valid?", DECISION, 350, 530, 200, 90)
+    error = d.node("Tampilkan pesan\nerror", FLOW, 100, 540, 180, 55)
+    role_q = d.node("Role pengguna?", DECISION, 830, 340, 200, 90)
+    student = d.node(
+        "MainShell Siswa\nBeranda · Kursus · Progress · LAB · Profil",
+        SUBPROCESS,
+        300,
+        500,
+        280,
+        80,
+    )
+    staff = d.node(
+        "AdminShell\nDashboard · Course · Soal · Siswa · Progress",
+        SUBPROCESS,
+        980,
+        500,
+        300,
+        80,
+    )
+    student_course = d.node("Pilih course & buka materi", FLOW, 300, 620, 280, 50)
+    student_test = d.node("Pre-Test / Post-Test", FLOW, 300, 700, 280, 50)
+    student_game = d.node("Game 3D / Circuit Designer", FLOW, 300, 780, 280, 50)
+    student_ar = d.node("Lihat AR / beri ulasan", FLOW, 300, 860, 280, 50)
+    progress = d.node("Progress & riwayat diperbarui", SUBPROCESS, 600, 960, 280, 55)
+    staff_content = d.node("Kelola course, materi,\nsoal & test", FLOW, 980, 620, 300, 60)
+    staff_student = d.node("Lihat siswa & progress", FLOW, 980, 700, 300, 50)
+    staff_export = d.node("Export nilai Excel / PDF", FLOW, 980, 780, 300, 50)
+    staff_user = d.node("Super Admin?\nKelola / hapus pengguna", DECISION, 980, 860, 300, 100)
+    logout_q = d.node("Logout?", DECISION, 650, 1080, 180, 80)
+    end = d.node("Selesai", START, 660, 1180, 160, 48)
+
+    d.edge(start, splash)
+    d.edge(splash, login_q)
+    d.edge(login_q, landing, "Tidak")
+    d.edge(login_q, role_q, "Ya")
+    d.edge(landing, auth_page)
+    d.edge(auth_page, auth_q)
+    d.edge(auth_q, error, "Tidak")
+    d.edge(error, auth_page, "coba lagi")
+    d.edge(auth_q, role_q, "Ya")
+    d.edge(role_q, student, "Siswa")
+    d.edge(role_q, staff, "Guru / Admin /\nSuper Admin")
+    d.edge(student, student_course)
+    d.edge(student_course, student_test)
+    d.edge(student_test, student_game)
+    d.edge(student_game, student_ar)
+    d.edge(student_ar, progress)
+    d.edge(progress, logout_q)
+    d.edge(staff, staff_content)
+    d.edge(staff_content, staff_student)
+    d.edge(staff_student, staff_export)
+    d.edge(staff_export, staff_user)
+    d.edge(staff_user, logout_q)
+    d.edge(logout_q, landing, "Ya")
+    d.edge(logout_q, end, "Tidak")
+    d.edge(student, logout_q, "keluar", EDGE_ORTHO)
+    d.edge(staff, logout_q, "keluar", EDGE_ORTHO)
+    return d
+
+
+def main() -> None:
+    diagrams = {
+        "01-use-case.drawio": use_case_diagram(),
+        "02-dfd-level-0.drawio": dfd_level0(),
+        "03-dfd-level-1.drawio": dfd_level1(),
+        "04-erd.drawio": erd(),
+        "05-flowchart.drawio": flowchart(),
+    }
+    for filename, diagram in diagrams.items():
+        (OUT / filename).write_text(mxfile([diagram]), encoding="utf-8")
+    (OUT / "techspace-all-diagrams.drawio").write_text(
+        mxfile(list(diagrams.values())), encoding="utf-8"
+    )
+    print("Generated:", ", ".join(diagrams))
+
+
+if __name__ == "__main__":
+    main()
