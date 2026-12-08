@@ -11,6 +11,7 @@ import '../../../../../core/l10n/l10n.dart';
 import '../../../../../domain/game/game_models.dart';
 import '../../../../../domain/game/simulation_engine.dart';
 import '../../../../widgets/app_snackbar.dart';
+import '../../../../widgets/skeleton.dart';
 import '../../ar/native/ar_local_server.dart';
 import 'stage_html.dart';
 
@@ -315,7 +316,18 @@ class _SmartHomeStageState extends State<SmartHomeStage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const CircularProgressIndicator(color: Colors.white),
+                    const SkeletonBox(
+                      width: 220,
+                      height: 120,
+                      radius: 16,
+                      color: Color(0x33FFFFFF),
+                    ),
+                    const SizedBox(height: 16),
+                    const SkeletonBox(
+                      width: 180,
+                      height: 12,
+                      color: Color(0x33FFFFFF),
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       context.tr('Menyiapkan panggung 3D...'),

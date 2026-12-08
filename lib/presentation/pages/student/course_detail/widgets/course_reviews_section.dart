@@ -8,6 +8,7 @@ import '../../../../../domain/entities/user_entity.dart';
 import '../../../../blocs/auth/auth_bloc.dart';
 import '../../../../blocs/course_review/course_review_cubit.dart';
 import '../../../../widgets/app_snackbar.dart';
+import '../../../../widgets/skeleton.dart';
 
 class CourseReviewsSection extends StatelessWidget {
   const CourseReviewsSection({super.key, required this.courseId});
@@ -71,15 +72,12 @@ class CourseReviewsSection extends StatelessWidget {
         if ((state.status == CourseReviewStatus.initial ||
                 state.status == CourseReviewStatus.loading) &&
             state.reviews.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Center(
-              child: SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
+          const Column(
+            children: [
+              SkeletonListTile(),
+              SizedBox(height: 10),
+              SkeletonListTile(),
+            ],
           )
         else if (state.status == CourseReviewStatus.failure &&
             state.reviews.isEmpty)
@@ -334,11 +332,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
           FilledButton(
             onPressed: _saving ? null : _submit,
             child: _saving
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? Text(context.tr('Menyimpan...'))
                 : Text(context.tr('Kirim ulasan')),
           ),
         ],

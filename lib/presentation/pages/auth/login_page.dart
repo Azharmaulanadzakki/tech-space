@@ -104,13 +104,7 @@ class _LoginPageState extends State<LoginPage> {
                         builder: (context, state) => FilledButton(
                           onPressed: state.isLoading ? null : _submit,
                           child: state.isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
+                              ? Text(context.tr('Memproses...'))
                               : Text(context.tr('Masuk')),
                         ),
                       ),

@@ -281,11 +281,7 @@ class _QuestionFormState extends State<_QuestionForm> {
                   FilledButton(
                     onPressed: widget.isSaving ? null : _submit,
                     child: widget.isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const Text('Menyimpan...')
                         : const Text('Simpan'),
                   ),
                 ],

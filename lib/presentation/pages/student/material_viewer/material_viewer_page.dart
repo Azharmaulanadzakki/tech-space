@@ -240,13 +240,7 @@ class _MaterialViewerView extends StatelessWidget {
                       child: FilledButton(
                         onPressed: state.isSaving ? null : onPrimary,
                         child: state.isSaving
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
+                            ? Text(context.tr('Menyimpan...'))
                             : Text(primaryLabel),
                       ),
                     ),

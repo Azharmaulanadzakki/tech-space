@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/entities/ar_item.dart';
+import 'skeleton.dart';
 
 /// Gambar kecil marker. Jika URL kosong atau gagal dimuat, tampil ikon AR.
 class MarkerThumb extends StatelessWidget {
@@ -55,10 +56,8 @@ Future<void> showMarkerDialog(BuildContext context, ArItem item) {
                 child: CachedNetworkImage(
                   imageUrl: item.markerImageUrl,
                   fit: BoxFit.contain,
-                  placeholder: (context, url) => const SizedBox(
-                    height: 160,
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
+                  placeholder: (context, url) =>
+                      const SkeletonBox(height: 160, radius: 12),
                   errorWidget: (context, url, error) => SizedBox(
                     height: 160,
                     child: Center(

@@ -23,35 +23,40 @@ class AdminWeightsPage extends StatelessWidget {
       )..init(),
       child: Scaffold(
         appBar: AppBar(title: const Text('Bobot Progress Bawaan')),
-        body: BlocConsumer<AdminFormCubit<ProgressWeights>,
-            AdminFormState<ProgressWeights>>(
-          listenWhen: (prev, curr) =>
-              prev.status != curr.status || curr.error != null,
-          listener: (context, state) => handleAdminFormState(
-            context,
-            state,
-            savedMessage: 'Bobot tersimpan. Berlaku untuk semua tampilan progress.',
-          ),
-          builder: (context, state) {
-            final initial = state.initial;
+        body:
+            BlocConsumer<
+              AdminFormCubit<ProgressWeights>,
+              AdminFormState<ProgressWeights>
+            >(
+              listenWhen: (prev, curr) =>
+                  prev.status != curr.status || curr.error != null,
+              listener: (context, state) => handleAdminFormState(
+                context,
+                state,
+                savedMessage:
+                    'Bobot tersimpan. Berlaku untuk semua tampilan progress.',
+              ),
+              builder: (context, state) {
+                final initial = state.initial;
 
-            if (initial == null) {
-              if (state.status == AdminFormStatus.failure) {
-                return ErrorView(
-                  message: state.loadError ?? 'Gagal memuat bobot.',
-                  onRetry: () =>
-                      context.read<AdminFormCubit<ProgressWeights>>().init(),
+                if (initial == null) {
+                  if (state.status == AdminFormStatus.failure) {
+                    return ErrorView(
+                      message: state.loadError ?? 'Gagal memuat bobot.',
+                      onRetry: () => context
+                          .read<AdminFormCubit<ProgressWeights>>()
+                          .init(),
+                    );
+                  }
+                  return const LoadingView();
+                }
+
+                return _WeightsForm(
+                  initial: initial,
+                  isSaving: state.status == AdminFormStatus.saving,
                 );
-              }
-              return const LoadingView();
-            }
-
-            return _WeightsForm(
-              initial: initial,
-              isSaving: state.status == AdminFormStatus.saving,
-            );
-          },
-        ),
+              },
+            ),
       ),
     );
   }
@@ -123,13 +128,13 @@ class _WeightsFormState extends State<_WeightsForm> {
     if (!_formKey.currentState!.validate()) return;
 
     context.read<AdminFormCubit<ProgressWeights>>().submit(
-          ProgressWeights(
-            preTest: _parse(_pre)!,
-            materials: _parse(_materials)!,
-            game: _parse(_game)!,
-            postTest: _parse(_post)!,
-          ),
-        );
+      ProgressWeights(
+        preTest: _parse(_pre)!,
+        materials: _parse(_materials)!,
+        game: _parse(_game)!,
+        postTest: _parse(_post)!,
+      ),
+    );
   }
 
   Widget _field(TextEditingController controller, String label) {
@@ -155,7 +160,7 @@ class _WeightsFormState extends State<_WeightsForm> {
             Text(
               'Bobot bawaan dipakai oleh semua course yang tidak punya bobot khusus.'
               'Untuk course dengan bobot khusus, atur di halaman edit course. Angkanya'
-              'tidak harus berjumlah 100, hasilnya otomatis dinormalkan. Bobot 0 berarti' 
+              'tidak harus berjumlah 100, hasilnya otomatis dinormalkan. Bobot 0 berarti'
               'aktivitas itu tidak dihitung dan tidak wajib. Course tanpa simulasi tidak'
               'memakai bobot simulasi game.',
               style: theme.textTheme.bodyMedium,
@@ -186,14 +191,21 @@ class _WeightsFormState extends State<_WeightsForm> {
                       children: [
                         Text(
                           'Pratinjau',
-                          style: theme.textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 8),
-                        Text('Course dengan game', style: theme.textTheme.labelLarge),
+                        Text(
+                          'Course dengan game',
+                          style: theme.textTheme.labelLarge,
+                        ),
                         Text(_preview(withGame: true)),
                         const SizedBox(height: 8),
-                        Text('Course tanpa game', style: theme.textTheme.labelLarge),
+                        Text(
+                          'Course tanpa game',
+                          style: theme.textTheme.labelLarge,
+                        ),
                         Text(_preview(withGame: false)),
                       ],
                     ),
@@ -202,11 +214,7 @@ class _WeightsFormState extends State<_WeightsForm> {
                   FilledButton(
                     onPressed: widget.isSaving ? null : _submit,
                     child: widget.isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const Text('Menyimpan...')
                         : const Text('Simpan Bobot'),
                   ),
                 ],

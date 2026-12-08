@@ -19,11 +19,7 @@ class SyncAction extends StatelessWidget {
 
         if (state.syncing) {
           tooltip = context.tr('Mengirim hasil...');
-          icon = const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          );
+          icon = const Icon(Icons.cloud_upload_outlined);
         } else if (state.blocked > 0) {
           tooltip = context.tr('{n} hasil ditolak server', {
             'n': state.blocked,

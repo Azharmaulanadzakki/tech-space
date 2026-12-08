@@ -33,12 +33,12 @@ class _RegisterPageState extends State<RegisterPage> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     context.read<AuthBloc>().add(
-          AuthRegisterRequested(
-            name: _nameCtrl.text,
-            email: _emailCtrl.text,
-            password: _passCtrl.text,
-          ),
-        );
+      AuthRegisterRequested(
+        name: _nameCtrl.text,
+        email: _emailCtrl.text,
+        password: _passCtrl.text,
+      ),
+    );
   }
 
   @override
@@ -105,11 +105,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         builder: (context, state) => FilledButton(
                           onPressed: state.isLoading ? null : _submit,
                           child: state.isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
+                              ? Text(context.tr('Memproses...'))
                               : Text(context.tr('Daftar')),
                         ),
                       ),

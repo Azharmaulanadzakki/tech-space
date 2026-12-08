@@ -1026,4 +1026,6 @@ const Map<String, String> englishCatalog = {
   'Gagal memuat profil akun. Periksa koneksi lalu coba lagi.': 'Failed to load the account profile. Check your connection and try again.',
   'Profil akun tidak ditemukan. Akun mungkin sudah dihapus.':
       'Account profile not found. The account may have been deleted.',
+  'Memproses...': 'Processing...',
+  'Memuat data...': 'Loading data...',
 };

@@ -13,7 +13,9 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/ar_widgets.dart';
 import '../../widgets/state_views.dart';
 import 'admin_widgets.dart';
+
 import 'dart:typed_data';
+
 import 'package:file_selector/file_selector.dart';
 
 class AdminArFormPage extends StatelessWidget {
@@ -36,7 +38,8 @@ class AdminArFormPage extends StatelessWidget {
           title: Text(itemId == null ? 'Tambah Model AR' : 'Edit Model AR'),
         ),
         body: BlocConsumer<AdminFormCubit<ArItem>, AdminFormState<ArItem>>(
-          listenWhen: (prev, curr) => prev.status != curr.status || curr.error != null,
+          listenWhen: (prev, curr) =>
+              prev.status != curr.status || curr.error != null,
           listener: (context, state) => handleAdminFormState(
             context,
             state,
@@ -144,7 +147,7 @@ class _ArFormState extends State<_ArForm> {
     super.dispose();
   }
 
-    Future<void> _pickAndUpload(
+  Future<void> _pickAndUpload(
     ArAssetKind kind,
     TextEditingController target,
   ) async {
@@ -154,7 +157,11 @@ class _ArFormState extends State<_ArForm> {
       picked = await openFile();
     } catch (_) {
       if (mounted) {
-        showAppSnackBar(context, 'Tidak bisa membuka pemilih file.', isError: true);
+        showAppSnackBar(
+          context,
+          'Tidak bisa membuka pemilih file.',
+          isError: true,
+        );
       }
       return;
     }
@@ -167,7 +174,11 @@ class _ArFormState extends State<_ArForm> {
       bytes = await file.readAsBytes();
     } catch (_) {
       if (mounted) {
-        showAppSnackBar(context, 'File tidak bisa dibaca. Coba file lain.', isError: true);
+        showAppSnackBar(
+          context,
+          'File tidak bisa dibaca. Coba file lain.',
+          isError: true,
+        );
       }
       return;
     }
@@ -185,7 +196,8 @@ class _ArFormState extends State<_ArForm> {
     } on Failure catch (f) {
       if (mounted) showAppSnackBar(context, f.message, isError: true);
     } catch (_) {
-      if (mounted) showAppSnackBar(context, 'Unggah gagal. Coba lagi.', isError: true);
+      if (mounted)
+        showAppSnackBar(context, 'Unggah gagal. Coba lagi.', isError: true);
     } finally {
       if (mounted) setState(() => _uploading = null);
     }
@@ -195,24 +207,24 @@ class _ArFormState extends State<_ArForm> {
     if (!_formKey.currentState!.validate()) return;
 
     context.read<AdminFormCubit<ArItem>>().submit(
-          ArItem(
-            id: widget.initial.id,
-            title: _title.text,
-            description: _description.text,
-            markerUrl: _markerUrl.text,
-            modelUrl: _modelUrl.text,
-            markerImageUrl: _markerImageUrl.text,
-            credit: _credit.text,
-            scale: _parse(_scale.text)!,
-            offsetY: _parse(_offsetY.text)!,
-            rotationX: _parse(_rotX.text)!,
-            rotationY: _parse(_rotY.text)!,
-            rotationZ: _parse(_rotZ.text)!,
-            animate: _animate,
-            order: int.parse(_order.text.trim()),
-            isPublished: _isPublished,
-          ),
-        );
+      ArItem(
+        id: widget.initial.id,
+        title: _title.text,
+        description: _description.text,
+        markerUrl: _markerUrl.text,
+        modelUrl: _modelUrl.text,
+        markerImageUrl: _markerImageUrl.text,
+        credit: _credit.text,
+        scale: _parse(_scale.text)!,
+        offsetY: _parse(_offsetY.text)!,
+        rotationX: _parse(_rotX.text)!,
+        rotationY: _parse(_rotY.text)!,
+        rotationZ: _parse(_rotZ.text)!,
+        animate: _animate,
+        order: int.parse(_order.text.trim()),
+        isPublished: _isPublished,
+      ),
+    );
   }
 
   Widget _numField(
@@ -224,7 +236,10 @@ class _ArFormState extends State<_ArForm> {
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(labelText: label, helperText: helper),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+      keyboardType: const TextInputType.numberWithOptions(
+        decimal: true,
+        signed: true,
+      ),
       validator: (v) {
         final n = _parse(v);
         if (n == null) return 'Harus berupa angka';
@@ -257,22 +272,25 @@ class _ArFormState extends State<_ArForm> {
         Align(
           alignment: Alignment.centerLeft,
           child: OutlinedButton.icon(
-            onPressed: _uploading != null ? null : () => _pickAndUpload(kind, controller),
-            icon: uploading
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.upload_file),
-            label: Text(uploading ? 'Mengunggah...' : 'Unggah ${kind.label} dari perangkat'),
+            onPressed: _uploading != null
+                ? null
+                : () => _pickAndUpload(kind, controller),
+            icon: const Icon(Icons.upload_file),
+            label: Text(
+              uploading
+                  ? 'Mengunggah...'
+                  : 'Unggah ${kind.label} dari perangkat',
+            ),
           ),
         ),
         if (kind == ArAssetKind.image && controller.text.trim().isNotEmpty) ...[
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: MarkerThumb(url: normalizeAssetUrl(controller.text), size: 96),
+            child: MarkerThumb(
+              url: normalizeAssetUrl(controller.text),
+              size: 96,
+            ),
           ),
         ],
       ],
@@ -332,7 +350,9 @@ class _ArFormState extends State<_ArForm> {
                     controller: _title,
                     decoration: const InputDecoration(labelText: 'Judul'),
                     textInputAction: TextInputAction.next,
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Judul wajib diisi' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Judul wajib diisi'
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -366,7 +386,10 @@ class _ArFormState extends State<_ArForm> {
                             ? null
                             : 'Wajib diisi jika memakai marker (.mind)';
                       }
-                      return validateOptionalUrl(url, label: 'Link gambar marker');
+                      return validateOptionalUrl(
+                        url,
+                        label: 'Link gambar marker',
+                      );
                     },
                   ),
                   const SizedBox(height: 24),
@@ -378,7 +401,11 @@ class _ArFormState extends State<_ArForm> {
                     validator: (v) {
                       final url = (v ?? '').trim();
                       if (url.isEmpty) return null;
-                      return validateAssetUrl(url, label: 'Link marker', extension: '.mind');
+                      return validateAssetUrl(
+                        url,
+                        label: 'Link marker',
+                        extension: '.mind',
+                      );
                     },
                   ),
                   const SizedBox(height: 24),
@@ -386,7 +413,8 @@ class _ArFormState extends State<_ArForm> {
                     controller: _credit,
                     decoration: const InputDecoration(
                       labelText: 'Kredit model (opsional)',
-                      helperText: 'Contoh: "Nama Model" oleh Nama Pembuat (CC BY 4.0)',
+                      helperText:
+                          'Contoh: "Nama Model" oleh Nama Pembuat (CC BY 4.0)',
                     ),
                     minLines: 1,
                     maxLines: 3,
@@ -394,7 +422,9 @@ class _ArFormState extends State<_ArForm> {
                   const SizedBox(height: 24),
                   Text(
                     'Penyesuaian AR marker',
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -404,9 +434,18 @@ class _ArFormState extends State<_ArForm> {
                     style: theme.textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
-                  _numField(_scale, 'Skala', helper: '1 = selebar marker', positive: true),
+                  _numField(
+                    _scale,
+                    'Skala',
+                    helper: '1 = selebar marker',
+                    positive: true,
+                  ),
                   const SizedBox(height: 16),
-                  _numField(_offsetY, 'Geser naik/turun', helper: '0 = menempel di marker'),
+                  _numField(
+                    _offsetY,
+                    'Geser naik/turun',
+                    helper: '0 = menempel di marker',
+                  ),
                   const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -429,7 +468,9 @@ class _ArFormState extends State<_ArForm> {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Putar animasi model'),
-                    subtitle: const Text('Hanya berpengaruh jika model punya animasi bawaan.'),
+                    subtitle: const Text(
+                      'Hanya berpengaruh jika model punya animasi bawaan.',
+                    ),
                     value: _animate,
                     onChanged: (v) => setState(() => _animate = v),
                   ),
@@ -446,11 +487,7 @@ class _ArFormState extends State<_ArForm> {
                   FilledButton(
                     onPressed: busy ? null : _submit,
                     child: widget.isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const Text('Menyimpan...')
                         : const Text('Simpan'),
                   ),
                 ],

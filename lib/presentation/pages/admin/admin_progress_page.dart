@@ -451,13 +451,7 @@ class _ExportSheetState extends State<_ExportSheet> {
               minimumSize: const Size.fromHeight(50),
             ),
             onPressed: _busy ? null : _export,
-            icon: _busy
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.ios_share),
+            icon: const Icon(Icons.ios_share),
             label: Text(_busy ? 'Menyiapkan file...' : 'Export & Bagikan'),
           ),
           const SizedBox(height: 6),

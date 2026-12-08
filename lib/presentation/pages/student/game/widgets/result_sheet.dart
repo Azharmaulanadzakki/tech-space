@@ -5,6 +5,7 @@ import '../../../../../core/l10n/l10n.dart';
 import '../../../../../domain/game/game_models.dart';
 // import '../../../../../domain/game/missions.dart';
 import '../../../../blocs/game/game_cubits.dart';
+import '../../../../widgets/skeleton.dart';
 
 enum ResultAction { edit, next, leave }
 
@@ -26,8 +27,19 @@ class ResultSheet extends StatelessWidget {
         final outcome = state.outcome;
         if (outcome == null) {
           return const Padding(
-            padding: EdgeInsets.all(32),
-            child: Center(child: CircularProgressIndicator()),
+            padding: EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SkeletonBox(width: 64, height: 64, radius: 32),
+                SizedBox(height: 16),
+                SkeletonLine(width: 200, height: 18),
+                SizedBox(height: 8),
+                SkeletonLine(width: 260),
+                SizedBox(height: 20),
+                SkeletonBox(height: 48, radius: 12),
+              ],
+            ),
           );
         }
 

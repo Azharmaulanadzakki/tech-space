@@ -384,13 +384,7 @@ class _CourseFormState extends State<_CourseForm> {
                     onPressed: widget.isSaving || _uploadingCover
                         ? null
                         : _pickCover,
-                    icon: _uploadingCover
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.add_photo_alternate_outlined),
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
                     label: Text(
                       _uploadingCover
                           ? 'Mengunggah sampul...'
@@ -479,11 +473,7 @@ class _CourseFormState extends State<_CourseForm> {
                         ? null
                         : _submit,
                     child: widget.isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const Text('Menyimpan...')
                         : const Text('Simpan'),
                   ),
                 ],

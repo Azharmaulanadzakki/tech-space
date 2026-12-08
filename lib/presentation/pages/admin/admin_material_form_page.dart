@@ -333,13 +333,7 @@ class _MaterialFormState extends State<_MaterialForm> {
           children: [
             OutlinedButton.icon(
               onPressed: busy ? null : _pickPdf,
-              icon: _uploading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.upload_file),
+              icon: const Icon(Icons.upload_file),
               label: Text(
                 _uploading
                     ? 'Mengunggah...'
@@ -483,11 +477,7 @@ class _MaterialFormState extends State<_MaterialForm> {
                   FilledButton(
                     onPressed: busy ? null : _submit,
                     child: widget.isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const Text('Menyimpan...')
                         : const Text('Simpan'),
                   ),
                 ],

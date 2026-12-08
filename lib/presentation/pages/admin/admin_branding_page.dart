@@ -252,15 +252,7 @@ class _BrandingFormState extends State<_BrandingForm> {
                     children: [
                       OutlinedButton.icon(
                         onPressed: busy ? null : _pickAndUpload,
-                        icon: _uploading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.upload_file),
+                        icon: const Icon(Icons.upload_file),
                         label: Text(
                           _uploading ? 'Mengunggah...' : 'Unggah logo',
                         ),
@@ -288,11 +280,7 @@ class _BrandingFormState extends State<_BrandingForm> {
                   FilledButton(
                     onPressed: busy ? null : _submit,
                     child: widget.isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const Text('Menyimpan...')
                         : const Text('Simpan'),
                   ),
                 ],

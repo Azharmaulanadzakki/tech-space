@@ -220,13 +220,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     const SizedBox(height: 8),
                     TextButton.icon(
                       onPressed: _uploading || _saving ? null : _pickPhoto,
-                      icon: _uploading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.photo_camera_outlined),
+                      icon: const Icon(Icons.photo_camera_outlined),
                       label: Text(
                         _uploading
                             ? context.tr('Mengunggah...')
@@ -271,11 +265,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 ),
                 onPressed: _saving || _uploading ? null : _save,
                 child: _saving
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? Text(context.tr('Menyimpan...'))
                     : Text(context.tr('Simpan perubahan')),
               ),
             ],

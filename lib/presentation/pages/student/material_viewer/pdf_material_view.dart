@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../widgets/skeleton.dart';
 
 class PdfMaterialView extends StatefulWidget {
   const PdfMaterialView({super.key, required this.url});
@@ -116,8 +117,7 @@ class _PdfMaterialViewState extends State<PdfMaterialView> {
           )
         else
           WebViewWidget(controller: _controller),
-        if (_isLoading && _error == null)
-          const Center(child: CircularProgressIndicator()),
+        if (_isLoading && _error == null) const SkeletonPage(),
       ],
     );
   }

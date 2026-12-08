@@ -9,6 +9,7 @@ import '../../../blocs/auth/auth_bloc.dart';
 import '../../../blocs/test/test_bloc.dart';
 import '../../../widgets/app_snackbar.dart';
 import '../../../widgets/state_views.dart';
+import '../../../widgets/skeleton.dart';
 import 'widgets/quiz_view.dart';
 import 'widgets/result_view.dart';
 import 'widgets/test_dialogs.dart';
@@ -120,7 +121,7 @@ class _TestView extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const CircularProgressIndicator(),
+                        const SkeletonBox(width: 180, height: 12),
                         const SizedBox(height: 16),
                         Text(
                           context.tr(

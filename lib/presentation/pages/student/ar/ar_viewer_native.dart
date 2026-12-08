@@ -22,6 +22,7 @@ import '../../../blocs/ar/ar_cubits.dart';
 import '../../../widgets/app_snackbar.dart';
 import '../../../widgets/ar_widgets.dart';
 import '../../../widgets/state_views.dart';
+import '../../../widgets/skeleton.dart';
 import 'ar_view_mode.dart';
 import 'native/ar_asset_cache.dart';
 import 'native/ar_local_server.dart';
@@ -719,10 +720,11 @@ class _StepRow extends StatelessWidget {
           color: Colors.white38,
         );
       case _StepState.running:
-        icon = const SizedBox(
+        icon = const SkeletonBox(
           width: 20,
           height: 20,
-          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+          radius: 10,
+          color: Colors.white24,
         );
       case _StepState.done:
         icon = Icon(Icons.check_circle, size: 20, color: Colors.green.shade400);

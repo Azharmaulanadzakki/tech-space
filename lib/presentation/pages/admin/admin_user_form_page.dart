@@ -231,11 +231,7 @@ class _UserFormState extends State<_UserForm> {
                   FilledButton(
                     onPressed: widget.isSaving ? null : _submit,
                     child: widget.isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const Text('Menyimpan...')
                         : Text(isNew ? 'Buat Akun' : 'Simpan'),
                   ),
                 ],

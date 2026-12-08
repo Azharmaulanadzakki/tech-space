@@ -103,16 +103,16 @@ class _TestFormState extends State<_TestForm> {
 
     final t = widget.initial;
     context.read<AdminFormCubit<QuizTest>>().submit(
-          QuizTest(
-            id: t.id,
-            courseId: t.courseId,
-            type: t.type,
-            title: _title.text,
-            questionCount: int.parse(_questionCount.text.trim()),
-            durationMinutes: int.parse(_duration.text.trim()),
-            isActive: _isActive,
-          ),
-        );
+      QuizTest(
+        id: t.id,
+        courseId: t.courseId,
+        type: t.type,
+        title: _title.text,
+        questionCount: int.parse(_questionCount.text.trim()),
+        durationMinutes: int.parse(_duration.text.trim()),
+        isActive: _isActive,
+      ),
+    );
   }
 
   @override
@@ -173,11 +173,7 @@ class _TestFormState extends State<_TestForm> {
                   FilledButton(
                     onPressed: widget.isSaving ? null : _submit,
                     child: widget.isSaving
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const Text('Menyimpan...')
                         : const Text('Simpan'),
                   ),
                 ],

@@ -92,11 +92,7 @@ class TestIntroView extends StatelessWidget {
           FilledButton(
             onPressed: isBusy ? null : onStart,
             child: isBusy
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? Text(context.tr('Memproses...'))
                 : Text(resume ? context.tr('Lanjutkan') : context.tr('Mulai')),
           ),
         ],
