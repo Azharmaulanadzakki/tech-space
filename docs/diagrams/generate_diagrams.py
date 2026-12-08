@@ -162,75 +162,122 @@ def entity(d: Diagram, title: str, fields: list[str], x: int, y: int) -> str:
     return d.node(label, ENTITY, x, y, 280, height)
 
 
-def use_case_diagram() -> Diagram:
-    d = Diagram("01 Use Case Diagram", 1600, 1080)
-    d.node("Sistem LMS TechSpace", BOUNDARY, 240, 50, 900, 980)
+def role_use_case(
+    title: str,
+    actor_label: str,
+    items: list[str],
+    note: str,
+    *,
+    super_items: list[str] | None = None,
+) -> Diagram:
+    d = Diagram(title, 1200, 1000)
+    d.node(f"Sistem LMS TechSpace — {title.split('Use Case ', 1)[-1]}", BOUNDARY, 230, 40, 900, 920)
+    actor_id = actor(d, actor_label, 70, 430)
 
-    siswa = actor(d, "Siswa", 80, 380)
-    guru = actor(d, "Guru", 1200, 300)
-    admin = actor(d, "Admin", 1200, 520)
-    superadmin = actor(d, "Super Admin", 1200, 740)
+    cols = [280, 540, 800]
+    row_gap = 140
+    for i, item in enumerate(items):
+        col = i % 3
+        row = i // 3
+        uc = usecase(d, item, cols[col], 80 + row * row_gap)
+        d.edge(actor_id, uc, style=ASSOC)
 
-    login = usecase(d, "Login", 500, 90, 140, 52)
-    daftar = usecase(d, "Daftar", 660, 90, 140, 52)
-    reset = usecase(d, "Reset Password", 820, 90, 150, 52)
-    profil = usecase(d, "Edit Profil", 660, 170, 160, 52)
+    if super_items:
+        group = d.node(
+            "Khusus Super Admin",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#B91C1C;"
+            "dashed=1;verticalAlign=top;spacingTop=8;fontStyle=1;fontSize=12;",
+            280,
+            720,
+            710,
+            150,
+        )
+        for i, item in enumerate(super_items):
+            uc = d.node(
+                item,
+                "ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;"
+                "strokeColor=#b85450;fontSize=11;",
+                320 + i * 300,
+                770,
+                260,
+                58,
+            )
+            d.edge(group, uc, style="endArrow=none;html=1;strokeColor=#B91C1C;")
 
-    lihat_course = usecase(d, "Melihat Course", 300, 280)
-    cari = usecase(d, "Mencari Course / Materi", 300, 360)
-    materi = usecase(d, "Membuka Materi", 300, 440)
-    pretest = usecase(d, "Mengerjakan Pre-Test", 300, 520)
-    posttest = usecase(d, "Mengerjakan Post-Test", 300, 600)
-    hasil = usecase(d, "Melihat Hasil Test", 300, 680)
-    progress = usecase(d, "Melihat Progress", 300, 760)
-    rating = usecase(d, "Memberi Rating & Ulasan", 300, 840)
-    game = usecase(d, "Bermain Simulasi 3D", 540, 840)
-    circuit = usecase(d, "Menggunakan Circuit Designer", 740, 840)
-    ar = usecase(d, "Melihat Model AR", 740, 760)
-
-    dashboard = usecase(d, "Melihat Dashboard", 760, 280)
-    kelola_course = usecase(d, "Mengelola Course", 760, 360)
-    kelola_materi = usecase(d, "Mengelola Materi", 760, 440)
-    kelola_soal = usecase(d, "Mengelola Soal & Test", 760, 520)
-    lihat_progress = usecase(d, "Melihat Progress Siswa", 760, 600)
-    export = usecase(d, "Export Nilai", 760, 680)
-    bobot = usecase(d, "Mengatur Bobot Progress", 960, 360, 170, 58)
-    branding = usecase(d, "Mengelola Branding", 960, 440, 170, 58)
-    kelola_ar = usecase(d, "Mengelola Model AR", 960, 520, 170, 58)
-    pengguna = usecase(d, "Mengelola Pengguna", 960, 600, 170, 58)
-    hapus = usecase(d, "Menghapus Pengguna", 960, 680, 170, 58)
-
-    for target in [
-        login, daftar, reset, profil, lihat_course, cari, materi, pretest,
-        posttest, hasil, progress, rating, game, circuit, ar,
-    ]:
-        d.edge(siswa, target, style=ASSOC)
-
-    for target in [
-        login, reset, profil, dashboard, kelola_course, kelola_materi,
-        kelola_soal, lihat_progress, export, bobot, kelola_ar,
-    ]:
-        d.edge(guru, target, style=ASSOC)
-
-    for target in [branding]:
-        d.edge(admin, target, style=ASSOC)
-
-    for target in [pengguna, hapus]:
-        d.edge(superadmin, target, style=ASSOC)
-
-    d.edge(admin, guru, "inherits", GENERAL)
-    d.edge(superadmin, admin, "inherits", GENERAL)
-
-    d.node(
-        "Guru, Admin, dan Super Admin memakai panel yang sama.\n"
-        "Hak akses bertingkat: Guru < Admin < Super Admin.",
-        NOTE,
-        300,
-        930,
-        300,
-        80,
-    )
+    d.node(note, NOTE, 280, 880, 700, 60)
     return d
+
+
+def use_case_user() -> Diagram:
+    return role_use_case(
+        "01a Use Case User",
+        "User (Siswa)",
+        [
+            "Login",
+            "Daftar",
+            "Reset Password",
+            "Edit Profil",
+            "Melihat Course",
+            "Mencari Course / Materi",
+            "Membuka Materi",
+            "Mengerjakan Pre-Test",
+            "Mengerjakan Post-Test",
+            "Melihat Hasil Test",
+            "Melihat Progress",
+            "Bermain Simulasi 3D",
+            "Circuit Designer",
+            "Melihat Model AR",
+            "Memberi Rating & Ulasan",
+            "Logout",
+        ],
+        "User adalah siswa. Hanya course/materi yang dipublikasikan yang tampil.",
+    )
+
+
+def use_case_guru() -> Diagram:
+    return role_use_case(
+        "01b Use Case Guru",
+        "Guru",
+        [
+            "Login",
+            "Reset Password",
+            "Edit Profil",
+            "Melihat Dashboard",
+            "Mengelola Course",
+            "Mengelola Materi",
+            "Mengelola Soal & Test",
+            "Melihat Progress Siswa",
+            "Export Nilai",
+            "Mengatur Bobot Progress",
+            "Mengelola Model AR",
+            "Logout",
+        ],
+        "Guru memakai AdminShell. Branding dan manajemen pengguna bukan hak Guru.",
+    )
+
+
+def use_case_admin() -> Diagram:
+    return role_use_case(
+        "01c Use Case Admin",
+        "Admin",
+        [
+            "Login",
+            "Reset Password",
+            "Edit Profil",
+            "Melihat Dashboard",
+            "Mengelola Course",
+            "Mengelola Materi",
+            "Mengelola Soal & Test",
+            "Melihat Progress Siswa",
+            "Export Nilai",
+            "Mengatur Bobot Progress",
+            "Mengelola Model AR",
+            "Mengelola Branding",
+            "Logout",
+        ],
+        "Admin = seluruh akses Guru + branding. Super Admin punya akses pengguna.",
+        super_items=["Mengelola Pengguna", "Menghapus Pengguna"],
+    )
 
 
 def dfd_level0() -> Diagram:
@@ -668,7 +715,9 @@ def flowchart() -> Diagram:
 
 def main() -> None:
     diagrams = {
-        "01-use-case.drawio": use_case_diagram(),
+        "01-use-case-user.drawio": use_case_user(),
+        "01-use-case-guru.drawio": use_case_guru(),
+        "01-use-case-admin.drawio": use_case_admin(),
         "02-dfd-level-0.drawio": dfd_level0(),
         "03-dfd-level-1.drawio": dfd_level1(),
         "04-erd.drawio": erd(),
