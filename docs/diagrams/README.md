@@ -2,7 +2,7 @@
 
 Kumpulan diagram untuk dokumentasi/manual book aplikasi TechSpace.
 
-Use case dipisah per role: **User/Siswa**, **Guru**, dan **Admin**. Hak Super Admin ditandai pada diagram Admin.
+Use case dan flowchart dipisah per role: **User/Siswa**, **Guru**, dan **Admin**. Hak Super Admin ditandai pada diagram Admin.
 
 ## File
 
@@ -14,8 +14,10 @@ Use case dipisah per role: **User/Siswa**, **Guru**, dan **Admin**. Hak Super Ad
 | `02-dfd-level-0.drawio` | Context diagram / DFD Level 0 |
 | `03-dfd-level-1.drawio` | DFD Level 1 dengan proses dan data store |
 | `04-erd.drawio` | ERD konseptual koleksi Firestore |
-| `05-flowchart.drawio` | Flowchart alur utama aplikasi |
-| `techspace-all-diagrams.drawio` | Semua diagram dalam satu file, 7 halaman |
+| `05-flowchart-siswa.drawio` | Flowchart alur User/Siswa |
+| `05-flowchart-guru.drawio` | Flowchart alur Guru |
+| `05-flowchart-admin.drawio` | Flowchart alur Admin + Super Admin |
+| `techspace-all-diagrams.drawio` | Semua diagram dalam satu file, 9 halaman |
 
 ## Cara membuka dan mengedit
 

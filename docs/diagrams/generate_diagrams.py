@@ -645,71 +645,248 @@ def erd() -> Diagram:
     return d
 
 
-def flowchart() -> Diagram:
-    d = Diagram("05 Flowchart", 1500, 1250)
+def flowchart_siswa() -> Diagram:
+    d = Diagram("05a Flowchart Siswa", 1500, 1400)
 
-    start = d.node("Mulai", START, 660, 30, 160, 48)
-    splash = d.node("Splash / cek sesi", FLOW, 660, 110, 160, 50)
-    login_q = d.node("Sudah login?", DECISION, 650, 200, 180, 90)
-    landing = d.node("Landing page", FLOW, 360, 340, 180, 50)
-    auth_page = d.node("Login / Daftar /\nReset password", FLOW, 360, 430, 180, 60)
-    auth_q = d.node("Kredensial valid?", DECISION, 350, 530, 200, 90)
-    error = d.node("Tampilkan pesan\nerror", FLOW, 100, 540, 180, 55)
-    role_q = d.node("Role pengguna?", DECISION, 830, 340, 200, 90)
-    student = d.node(
+    start = d.node("Mulai", START, 650, 30, 160, 48)
+    splash = d.node("Splash / cek sesi", FLOW, 650, 110, 160, 50)
+    login = d.node("Login", FLOW, 650, 190, 160, 50)
+    auth_q = d.node("Kredensial valid?", DECISION, 630, 280, 200, 90)
+    error = d.node("Tampilkan pesan error", FLOW, 380, 290, 180, 55)
+    role_q = d.node("Role = Siswa?", DECISION, 630, 410, 200, 90)
+    other = d.node("Panel staf / role lain", FLOW, 360, 420, 180, 55)
+    other_end = d.node("Selesai", START, 370, 510, 160, 48)
+
+    main = d.node(
         "MainShell Siswa\nBeranda · Kursus · Progress · LAB · Profil",
         SUBPROCESS,
-        300,
-        500,
+        600,
+        540,
         280,
         80,
     )
-    staff = d.node(
-        "AdminShell\nDashboard · Course · Soal · Siswa · Progress",
-        SUBPROCESS,
+    menu_q = d.node("Pilih menu?", DECISION, 620, 660, 220, 100)
+
+    course = d.node("Beranda / Kursus", FLOW, 300, 800, 200, 55)
+    detail = d.node("Detail course", FLOW, 300, 890, 200, 55)
+    learn = d.node(
+        "Materi / Pre-Test / Post-Test /\nGame 3D / AR / Circuit Designer",
+        FLOW,
+        300,
         980,
-        500,
+        240,
+        75,
+    )
+    progress_tab = d.node("Tab Progress", FLOW, 800, 800, 200, 55)
+    lab = d.node("LAB: AR / Circuit Designer", FLOW, 800, 890, 220, 55)
+    profile = d.node("Profil / Edit Profil", FLOW, 800, 980, 200, 55)
+
+    update = d.node("Progress & riwayat diperbarui", SUBPROCESS, 600, 1110, 240, 55)
+    logout_q = d.node("Logout?", DECISION, 620, 1200, 220, 90)
+    landing = d.node("Landing page", FLOW, 930, 1210, 180, 50)
+    end = d.node("Selesai", START, 940, 1300, 160, 48)
+
+    d.edge(start, splash)
+    d.edge(splash, login)
+    d.edge(login, auth_q)
+    d.edge(auth_q, error, "Tidak")
+    d.edge(error, login, "coba lagi")
+    d.edge(auth_q, role_q, "Ya")
+    d.edge(role_q, other, "Tidak")
+    d.edge(other, other_end)
+    d.edge(role_q, main, "Ya")
+
+    d.edge(main, menu_q)
+    d.edge(menu_q, course, "Beranda / Kursus")
+    d.edge(course, detail)
+    d.edge(detail, learn)
+    d.edge(learn, update)
+    d.edge(menu_q, progress_tab, "Progress")
+    d.edge(progress_tab, update)
+    d.edge(menu_q, lab, "LAB")
+    d.edge(lab, update)
+    d.edge(menu_q, profile, "Profil")
+    d.edge(profile, logout_q, "Logout")
+    d.edge(menu_q, logout_q, "Logout")
+    d.edge(update, menu_q, "kembali")
+    d.edge(logout_q, landing, "Ya")
+    d.edge(logout_q, main, "Tidak")
+    d.edge(landing, end)
+    return d
+
+
+def flowchart_guru() -> Diagram:
+    d = Diagram("05b Flowchart Guru", 1500, 1450)
+
+    start = d.node("Mulai", START, 650, 30, 160, 48)
+    splash = d.node("Splash / cek sesi", FLOW, 650, 110, 160, 50)
+    login = d.node("Login", FLOW, 650, 190, 160, 50)
+    auth_q = d.node("Kredensial valid?", DECISION, 630, 280, 200, 90)
+    error = d.node("Tampilkan pesan error", FLOW, 380, 290, 180, 55)
+    role_q = d.node("Role staf?", DECISION, 630, 410, 200, 90)
+    other = d.node("Aplikasi siswa", FLOW, 360, 420, 180, 55)
+    other_end = d.node("Selesai", START, 370, 510, 160, 48)
+
+    shell = d.node(
+        "AdminShell Guru\nDashboard · Course · Soal · Siswa · Progress",
+        SUBPROCESS,
+        600,
+        540,
         300,
         80,
     )
-    student_course = d.node("Pilih course & buka materi", FLOW, 300, 620, 280, 50)
-    student_test = d.node("Pre-Test / Post-Test", FLOW, 300, 700, 280, 50)
-    student_game = d.node("Game 3D / Circuit Designer", FLOW, 300, 780, 280, 50)
-    student_ar = d.node("Lihat AR / beri ulasan", FLOW, 300, 860, 280, 50)
-    progress = d.node("Progress & riwayat diperbarui", SUBPROCESS, 600, 960, 280, 55)
-    staff_content = d.node("Kelola course, materi,\nsoal & test", FLOW, 980, 620, 300, 60)
-    staff_student = d.node("Lihat siswa & progress", FLOW, 980, 700, 300, 50)
-    staff_export = d.node("Export nilai Excel / PDF", FLOW, 980, 780, 300, 50)
-    staff_user = d.node("Super Admin?\nKelola / hapus pengguna", DECISION, 980, 860, 300, 100)
-    logout_q = d.node("Logout?", DECISION, 650, 1080, 180, 80)
-    end = d.node("Selesai", START, 660, 1180, 160, 48)
+    dashboard = d.node("Dashboard guru", FLOW, 640, 650, 220, 55)
+    menu_q = d.node("Pilih menu?", DECISION, 620, 750, 220, 100)
+
+    course = d.node("Kelola Course", FLOW, 250, 900, 200, 55)
+    material = d.node("Kelola Materi", FLOW, 250, 990, 200, 55)
+    test = d.node("Kelola Soal & Test", FLOW, 250, 1080, 200, 55)
+    publish = d.node("Simpan / Publish", FLOW, 250, 1170, 200, 55)
+
+    students = d.node("Lihat Siswa", FLOW, 550, 900, 200, 55)
+    progress = d.node("Lihat Progress Siswa", FLOW, 550, 990, 200, 55)
+    export = d.node("Export Nilai\nExcel / PDF", FLOW, 550, 1080, 200, 70)
+
+    settings = d.node("Kelola AR /\nAtur Bobot", FLOW, 850, 900, 200, 70)
+    save_settings = d.node("Simpan pengaturan", FLOW, 850, 990, 200, 55)
+
+    logout_q = d.node("Logout?", DECISION, 620, 1260, 220, 90)
+    landing = d.node("Landing page", FLOW, 930, 1270, 180, 50)
+    end = d.node("Selesai", START, 940, 1360, 160, 48)
 
     d.edge(start, splash)
-    d.edge(splash, login_q)
-    d.edge(login_q, landing, "Tidak")
-    d.edge(login_q, role_q, "Ya")
-    d.edge(landing, auth_page)
-    d.edge(auth_page, auth_q)
+    d.edge(splash, login)
+    d.edge(login, auth_q)
     d.edge(auth_q, error, "Tidak")
-    d.edge(error, auth_page, "coba lagi")
+    d.edge(error, login, "coba lagi")
     d.edge(auth_q, role_q, "Ya")
-    d.edge(role_q, student, "Siswa")
-    d.edge(role_q, staff, "Guru / Admin /\nSuper Admin")
-    d.edge(student, student_course)
-    d.edge(student_course, student_test)
-    d.edge(student_test, student_game)
-    d.edge(student_game, student_ar)
-    d.edge(student_ar, progress)
-    d.edge(progress, logout_q)
-    d.edge(staff, staff_content)
-    d.edge(staff_content, staff_student)
-    d.edge(staff_student, staff_export)
-    d.edge(staff_export, staff_user)
-    d.edge(staff_user, logout_q)
+    d.edge(role_q, other, "Tidak")
+    d.edge(other, other_end)
+    d.edge(role_q, shell, "Ya (Guru/Admin)")
+
+    d.edge(shell, dashboard)
+    d.edge(dashboard, menu_q)
+    d.edge(menu_q, course, "Course")
+    d.edge(course, material)
+    d.edge(material, test)
+    d.edge(test, publish)
+    d.edge(publish, dashboard, "kembali")
+
+    d.edge(menu_q, students, "Siswa / Progress")
+    d.edge(students, progress)
+    d.edge(progress, export)
+    d.edge(export, dashboard, "kembali")
+
+    d.edge(menu_q, settings, "AR / Bobot")
+    d.edge(settings, save_settings)
+    d.edge(save_settings, dashboard, "kembali")
+
+    d.edge(menu_q, logout_q, "Logout")
     d.edge(logout_q, landing, "Ya")
-    d.edge(logout_q, end, "Tidak")
-    d.edge(student, logout_q, "keluar", EDGE_ORTHO)
-    d.edge(staff, logout_q, "keluar", EDGE_ORTHO)
+    d.edge(logout_q, dashboard, "Tidak")
+    d.edge(landing, end)
+    return d
+
+
+def flowchart_admin() -> Diagram:
+    d = Diagram("05c Flowchart Admin", 1600, 1550)
+
+    start = d.node("Mulai", START, 700, 30, 160, 48)
+    splash = d.node("Splash / cek sesi", FLOW, 700, 110, 160, 50)
+    login = d.node("Login", FLOW, 700, 190, 160, 50)
+    auth_q = d.node("Kredensial valid?", DECISION, 680, 280, 200, 90)
+    error = d.node("Tampilkan pesan error", FLOW, 420, 290, 180, 55)
+    role_q = d.node("Role Admin /\nSuper Admin?", DECISION, 680, 410, 220, 100)
+    other = d.node("Panel Guru / Siswa", FLOW, 400, 420, 180, 55)
+    other_end = d.node("Selesai", START, 410, 510, 160, 48)
+
+    shell = d.node(
+        "AdminShell Admin\nDashboard · Course · Soal · Siswa · Progress · Pengguna",
+        SUBPROCESS,
+        650,
+        550,
+        340,
+        85,
+    )
+    dashboard = d.node("Dashboard admin", FLOW, 690, 670, 220, 55)
+    menu_q = d.node("Pilih menu?", DECISION, 670, 770, 240, 110)
+
+    course = d.node("Kelola Course", FLOW, 230, 930, 190, 55)
+    material = d.node("Kelola Materi", FLOW, 230, 1020, 190, 55)
+    test = d.node("Kelola Soal & Test", FLOW, 230, 1110, 190, 55)
+    publish = d.node("Simpan / Publish", FLOW, 230, 1200, 190, 55)
+
+    students = d.node("Lihat Siswa", FLOW, 480, 930, 190, 55)
+    progress = d.node("Lihat Progress", FLOW, 480, 1020, 190, 55)
+    export = d.node("Export Nilai", FLOW, 480, 1110, 190, 55)
+
+    settings = d.node("Bobot / AR / Branding", FLOW, 730, 930, 220, 55)
+    save_settings = d.node("Simpan pengaturan", FLOW, 730, 1020, 220, 55)
+
+    users = d.node("Kelola Pengguna", FLOW, 1030, 930, 200, 55)
+    super_q = d.node("Super Admin?", DECISION, 1020, 1020, 220, 90)
+    denied = d.node("Kembali ke dashboard", FLOW, 700, 1130, 220, 55)
+    add_user = d.node("Tambah / Edit user", FLOW, 930, 1130, 200, 55)
+    delete_user = d.node("Hapus user", FLOW, 1220, 1130, 180, 55)
+    user_form = d.node("Simpan user", FLOW, 900, 1220, 200, 55)
+    confirm = d.node("Konfirmasi hapus", FLOW, 1220, 1220, 180, 55)
+    edge_fn = d.node("Edge Function: hapus Auth + data", SUBPROCESS, 1160, 1310, 280, 70)
+
+    logout_q = d.node("Logout?", DECISION, 690, 1330, 220, 90)
+    landing = d.node("Landing page", FLOW, 980, 1340, 180, 50)
+    end = d.node("Selesai", START, 1010, 1430, 160, 48)
+
+    d.edge(start, splash)
+    d.edge(splash, login)
+    d.edge(login, auth_q)
+    d.edge(auth_q, error, "Tidak")
+    d.edge(error, login, "coba lagi")
+    d.edge(auth_q, role_q, "Ya")
+    d.edge(role_q, other, "Tidak")
+    d.edge(other, other_end)
+    d.edge(role_q, shell, "Ya")
+
+    d.edge(shell, dashboard)
+    d.edge(dashboard, menu_q)
+    d.edge(menu_q, course, "Course")
+    d.edge(course, material)
+    d.edge(material, test)
+    d.edge(test, publish)
+    d.edge(publish, dashboard, "kembali")
+
+    d.edge(menu_q, students, "Siswa / Progress")
+    d.edge(students, progress)
+    d.edge(progress, export)
+    d.edge(export, dashboard, "kembali")
+
+    d.edge(menu_q, settings, "Bobot / AR / Branding")
+    d.edge(settings, save_settings)
+    d.edge(save_settings, dashboard, "kembali")
+
+    d.edge(menu_q, users, "Pengguna")
+    d.edge(users, super_q)
+    d.edge(super_q, denied, "Tidak")
+    d.edge(denied, dashboard, "kembali")
+    d.edge(super_q, add_user, "Ya — tambah/edit")
+    d.edge(add_user, user_form)
+    d.edge(user_form, dashboard, "kembali")
+    d.edge(super_q, delete_user, "Ya — hapus")
+    d.edge(delete_user, confirm)
+    d.edge(confirm, edge_fn)
+    d.edge(edge_fn, dashboard, "kembali")
+
+    d.edge(menu_q, logout_q, "Logout")
+    d.edge(logout_q, landing, "Ya")
+    d.edge(logout_q, dashboard, "Tidak")
+    d.node(
+        "Branding hanya untuk Admin. Manajemen pengguna hanya untuk Super Admin.",
+        NOTE,
+        120,
+        1400,
+        560,
+        55,
+    )
+    d.edge(landing, end)
     return d
 
 
@@ -721,7 +898,9 @@ def main() -> None:
         "02-dfd-level-0.drawio": dfd_level0(),
         "03-dfd-level-1.drawio": dfd_level1(),
         "04-erd.drawio": erd(),
-        "05-flowchart.drawio": flowchart(),
+        "05-flowchart-siswa.drawio": flowchart_siswa(),
+        "05-flowchart-guru.drawio": flowchart_guru(),
+        "05-flowchart-admin.drawio": flowchart_admin(),
     }
     for filename, diagram in diagrams.items():
         (OUT / filename).write_text(mxfile([diagram]), encoding="utf-8")

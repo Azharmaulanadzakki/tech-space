@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-12-08T15:56:50" agent="TechSpace documentation" version="24.7.17" type="device">
+<mxfile host="app.diagrams.net" modified="2026-12-08T17:16:12" agent="TechSpace documentation" version="24.7.17" type="device">
 <diagram id="01b-use-case-guru" name="01b Use Case Guru"><mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1000" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="n1" value="Sistem LMS TechSpace — Guru" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#64748B;dashed=1;verticalAlign=top;spacingTop=10;fontStyle=1;fontSize=13;" vertex="1" parent="1"><mxGeometry x="230" y="40" width="900" height="920" as="geometry"/></mxCell>
 <mxCell id="n2" value="Guru" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;" vertex="1" parent="1"><mxGeometry x="70" y="430" width="30" height="60" as="geometry"/></mxCell>
 <mxCell id="n3" value="Login" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1"><mxGeometry x="280" y="80" width="180" height="58" as="geometry"/></mxCell>
